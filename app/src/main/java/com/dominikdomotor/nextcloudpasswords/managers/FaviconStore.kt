@@ -42,7 +42,14 @@ class FaviconStore @Inject constructor(private val encryptedFileManager: Encrypt
 
     private val _updates = MutableSharedFlow<String>(extraBufferCapacity = UPDATE_BUFFER)
 
-    /** Emits a password id whenever its favicon becomes available. */
+    /**
+     * Emits a password id whenever its favicon becomes available.
+     *
+     * Emitted rather than offered: the offering form drops the id once the buffer is full, and a dropped id is a row
+     * left showing the placeholder until something else happens to rebind it - which is exactly what a burst of
+     * parallel downloads produces. Suspending instead costs nothing when nothing is listening, because a shared flow
+     * with no subscribers accepts every value immediately.
+     */
     val updates: SharedFlow<String> = _updates.asSharedFlow()
 
     /** The decoded favicon if it is already in memory. Cheap; safe to call while binding a row. */
@@ -86,7 +93,7 @@ class FaviconStore @Inject constructor(private val encryptedFileManager: Encrypt
             for (id in orderedIds) {
                 currentCoroutineContext().ensureActive()
                 if (cache.get(id) != null || id in known404) continue
-                if (decodeAndCache(id) != null) _updates.tryEmit(id)
+                if (decodeAndCache(id) != null) _updates.emit(id)
                 yield()
             }
         }
@@ -99,7 +106,7 @@ class FaviconStore @Inject constructor(private val encryptedFileManager: Encrypt
         withContext(Dispatchers.IO) { encryptedFileManager.storeBytes(path(passwordId), bitmap.toPngBytes()) }
         cache.put(passwordId, bitmap)
         known404.remove(passwordId)
-        _updates.tryEmit(passwordId)
+        _updates.emit(passwordId)
     }
 
     suspend fun clear() {

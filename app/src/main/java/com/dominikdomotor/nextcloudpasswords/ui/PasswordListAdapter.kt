@@ -44,7 +44,7 @@ class PasswordListAdapter(
     /** Rebinds just the row showing [passwordId], if it is currently in the list. */
     fun notifyFaviconChanged(passwordId: String) {
         val index = currentList.indexOfFirst { it.id == passwordId }
-        if (index >= 0) notifyItemChanged(index)
+        if (index >= 0) notifyItemChanged(index, FAVICON_ARRIVED)
     }
 
     /**
@@ -104,6 +104,22 @@ class PasswordListAdapter(
     }
 
     /**
+     * Swaps in a favicon that has just arrived, leaving the rest of the row alone.
+     *
+     * The payload is what stops the ghosts. A payload-free `notifyItemChanged` is a content change, and
+     * `DefaultItemAnimator` renders one of those by cross-fading a copy of the old row against the new one - so with
+     * favicons landing in a steady stream during a sync, the list ends up carrying a pile of half-faded leftovers. A
+     * change that carries a payload is one the animator is allowed to apply to the same holder in place, so there is
+     * never a second view to leave behind.
+     *
+     * Anything else, including a payload-free change, falls through to the full bind.
+     */
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: MutableList<Any>) {
+        if (payloads.isNotEmpty() && payloads.all { it == FAVICON_ARRIVED }) holder.bindFavicon(getItem(position).id, favicons)
+        else super.onBindViewHolder(holder, position, payloads)
+    }
+
+    /**
      * One fade in and out of [MaterialR.attr.colorSecondaryContainer].
      *
      * It runs on the row's own overlay view rather than on its background, which carries the ripple and the row's
@@ -139,6 +155,8 @@ class PasswordListAdapter(
 
         fun setHighlight(@ColorInt color: Int) = highlight.setBackgroundColor(color)
 
+        fun bindFavicon(passwordId: String, favicons: FaviconBinder) = favicons.bind(icon, passwordId)
+
         fun bind(
             password: Password,
             favicons: FaviconBinder,
@@ -148,7 +166,7 @@ class PasswordListAdapter(
         ) {
             label.text = password.label
             username.text = password.username
-            favicons.bind(icon, password.id)
+            bindFavicon(password.id, favicons)
 
             val status = PasswordStatus.from(password.status)
             copyPassword.setColorFilter(ContextCompat.getColor(itemView.context, status.colorResId))
@@ -163,6 +181,9 @@ class PasswordListAdapter(
 
     private companion object {
         const val HIGHLIGHT_FADE_MILLIS = 500L
+
+        /** Marks a change as "only the favicon", so the row updates in place instead of being animated. */
+        val FAVICON_ARRIVED = Any()
 
         val DIFF =
             object : DiffUtil.ItemCallback<Password>() {

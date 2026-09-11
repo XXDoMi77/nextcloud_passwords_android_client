@@ -42,7 +42,24 @@ class FoldersRecyclerViewAdapter(
     /** Rebinds just the row showing [passwordId], if it is currently in the list. */
     fun notifyFaviconChanged(passwordId: String) {
         val index = currentList.indexOfFirst { it is FolderListItem.PasswordRow && it.password.id == passwordId }
-        if (index >= 0) notifyItemChanged(index)
+        if (index >= 0) notifyItemChanged(index, FAVICON_ARRIVED)
+    }
+
+    /**
+     * Swaps in a favicon that has just arrived, leaving the rest of the row alone.
+     *
+     * The payload is what stops the ghosts. A payload-free change is a content change to RecyclerView, so
+     * `DefaultItemAnimator` cross-fades a copy of the old row against the new one - and with favicons landing in a
+     * stream during a sync, those half-faded copies pile up as leftovers on the list. A change carrying a payload may
+     * be applied to the same holder in place, so there is no second view to leave behind.
+     */
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int, payloads: MutableList<Any>) {
+        val item = getItem(position)
+        if (payloads.isNotEmpty() && payloads.all { it == FAVICON_ARRIVED } && item is FolderListItem.PasswordRow) {
+            (holder as PasswordViewHolder).bindFavicon(item.password.id)
+        } else {
+            super.onBindViewHolder(holder, position, payloads)
+        }
     }
 
     override fun getItemViewType(position: Int): Int =
@@ -93,11 +110,13 @@ class FoldersRecyclerViewAdapter(
         private val copyPassword: ImageButton = view.findViewById(R.id.imagebutton_copy_password)
         private val icon: ImageView = view.findViewById(R.id.imageview_password_listview_item)
 
+        fun bindFavicon(passwordId: String) = favicons.bind(icon, passwordId)
+
         fun bind(item: FolderListItem.PasswordRow) {
             val password = item.password
             label.text = password.label
             username.text = password.username
-            favicons.bind(icon, password.id)
+            bindFavicon(password.id)
 
             val status = PasswordStatus.from(password.status)
             copyPassword.setColorFilter(ContextCompat.getColor(itemView.context, status.colorResId))
@@ -111,6 +130,9 @@ class FoldersRecyclerViewAdapter(
     }
 
     private companion object {
+        /** Marks a change as "only the favicon", so the row updates in place instead of being animated. */
+        val FAVICON_ARRIVED = Any()
+
         const val VIEW_TYPE_FOLDER = 0
         const val VIEW_TYPE_PASSWORD = 1
 
