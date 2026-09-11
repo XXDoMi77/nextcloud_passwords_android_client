@@ -63,7 +63,7 @@
     <string name="chrome_autofill_step_4">Tippe auf „Chrome neu starten“. Die Änderung greift erst nach dem Neustart.</string>
     <string name="clear_offline_password_storage">Leere den Offline-Passwortspeicher</string>
     <string name="expand_bottom_sheet">Bottom Sheet erweitern</string>
-    <string name="expand_bottom_sheet_description">Das Passwort-Details-Bottom-Sheet automatisch im Vollbildmodus öffnen</string>
+    <string name="expand_bottom_sheet_description">Die Passwort-Bottom-Sheets automatisch im Vollbildmodus öffnen</string>
     <string name="inline_autofill_suggestions">Inline-Vorschläge der Tastatur</string>
     <string name="inline_autofill_suggestions_description">Autofill-Vorschläge in der Tastatur statt im Feld-Popup anzeigen</string>
     <string name="manual_autofill_fallback">Manuelle Autofill-Auswahl</string>

@@ -6,7 +6,6 @@ import android.text.InputType
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -108,15 +107,7 @@ class PasswordEditorSheet(
         }
 
         dialog.setContentView(view)
-        val sheet = dialog.findViewById<FrameLayout>(com.google.android.material.R.id.design_bottom_sheet)!!
-        sheet.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-        val behavior = BottomSheetBehavior.from(sheet)
-        if (settings.expandBottomSheet) {
-            behavior.state = BottomSheetBehavior.STATE_EXPANDED
-        } else {
-            behavior.peekHeight = (activity.resources.displayMetrics.heightPixels * COLLAPSED_FRACTION).toInt()
-            behavior.state = BottomSheetBehavior.STATE_COLLAPSED
-        }
+        val behavior = dialog.openAtHeightFor(settings)
 
         val inputs = listOf(label, username, password, url, notes)
         // The same switch the details sheet uses for its read-only state; disabling the EditText alone leaves the box
@@ -233,7 +224,6 @@ class PasswordEditorSheet(
 
     private companion object {
         const val NOTES_MIN_LINES = 3
-        const val COLLAPSED_FRACTION = 0.6
     }
 }
 

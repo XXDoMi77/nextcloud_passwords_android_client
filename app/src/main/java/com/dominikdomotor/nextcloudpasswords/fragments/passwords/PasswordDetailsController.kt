@@ -6,7 +6,6 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.text.InputType
 import android.view.View
-import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
@@ -21,7 +20,6 @@ import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.padBottomForSystemBars
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.textfield.TextInputLayout
 
@@ -109,10 +107,7 @@ class PasswordDetailsController(
         }
 
         dialog.setContentView(view)
-        dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)?.let { sheet ->
-            sheet.layoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
-            BottomSheetBehavior.from(sheet).state = BottomSheetBehavior.STATE_EXPANDED
-        }
+        dialog.openAtHeightFor(actions.settings)
         dialog.show()
     }
 

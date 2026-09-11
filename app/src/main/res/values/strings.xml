@@ -63,7 +63,7 @@
     <string name="chrome_autofill_step_4">Tap “Restart Chrome”. The change only takes effect once Chrome has restarted.</string>
     <string name="clear_offline_password_storage">Clear offline password storage</string>
     <string name="expand_bottom_sheet">Expand bottom sheet</string>
-    <string name="expand_bottom_sheet_description">Automatically expand the password details bottom sheet to full screen</string>
+    <string name="expand_bottom_sheet_description">Automatically expand the password bottom sheets to full screen</string>
     <string name="inline_autofill_suggestions">Keyboard inline suggestions</string>
     <string name="inline_autofill_suggestions_description">Show Autofill suggestions in the keyboard instead of the field popup</string>
     <string name="manual_autofill_fallback">Manual Autofill fallback</string>
