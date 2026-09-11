@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The app's own theme attributes, for the few colours Material has no role for.
+-->
+<resources>
+    <!--
+        The bottom navigation's background. Not a Material role, because none of them is right in
+        all three modes: light wants more of the seed than any container carries, pure black wants
+        black. PaletteGenerator decides per mode, and the layout and the system bar code both read
+        this so the gesture pill is judged against what is actually painted.
+    -->
+    <attr name="colorNavigationBar" format="color" />
+</resources>

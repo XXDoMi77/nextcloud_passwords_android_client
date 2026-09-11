@@ -7,6 +7,7 @@ import com.google.android.material.color.utilities.TonalPalette
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.roundToInt
 
 /**
  * Turns one seed colour into the full set of Material 3 roles the app paints with.
@@ -69,9 +70,13 @@ object PaletteGenerator {
                 "npac_error_container" to scheme.errorContainer,
                 "npac_on_error_container" to scheme.onErrorContainer,
             )
-        val readable = palette + readableOnContainers(scheme)
-        val surfaced = if (isAmoled) readable + amoledSurfaces(scheme) else readable
-        val texted = if (tintedText) surfaced else surfaced + neutralBodyText(surfaced)
+        // Order matters. The surfaces come first because the containers are toned against them, and the containers
+        // come before their text because the text is chosen against the container that actually ends up on screen.
+        val surfaced = if (isAmoled) palette + amoledSurfaces(scheme) else palette
+        val barred = surfaced + ("npac_navigation_bar" to navigationBar(scheme, isAmoled))
+        val contained = barred + separatedContainers(scheme, barred)
+        val readable = contained + readableOnContainers(scheme, contained)
+        val texted = if (tintedText) readable else readable + neutralBodyText(readable)
         val opaqued = texted.mapValues { (_, value) -> opaque(value) }
         // The ripple is the one slot that must stay translucent: it is drawn over whatever it touches, so an opaque
         // value would blank out the row, button or icon underneath instead of tinting it.
@@ -88,35 +93,89 @@ object PaletteGenerator {
     val SLOTS: Set<String> by lazy { generate(NEXTCLOUD_BLUE, isDark = false, isAmoled = false).keys }
 
     /**
-     * Makes the filled containers readable, which for the secondary one means moving the container too.
+     * Tones the filled containers so they stand out from the surface each one sits on.
+     *
+     * A container is only a container if it can be seen against its background, and `SchemeContent` does not promise
+     * that. It puts `secondaryContainer` at tone 90 in light mode - two tones from the dialog surface at 92 - and relies
+     * on the container carrying more chroma than the surface to tell them apart. That holds for a colourful seed and
+     * fails for anything muted: with a grey seed, or a saturated red one whose light tones all clamp to the same pink,
+     * every tonal button and every row of the folder picker vanished into the dialog behind it at 1.05:1. Nextcloud's
+     * own default theming colour, `#232629`, is one of the seeds this happens to.
+     *
+     * So each container starts at Material's standard tone and is walked away from its surface - darker in light mode,
+     * lighter in dark - until the two are at least [CONTAINER_SEPARATION] apart. Luminance contrast rather than a colour
+     * distance, because it is the one measure that is not fooled by hue: a red at the same lightness as its pink
+     * background is still invisible. In practice light mode settles at tone 80 and dark mode stays at 30.
+     *
+     * The same walk covers `errorContainer`, which is the destructive dialog button and has the same problem with a
+     * warm seed, and `primaryContainer`, which under `SchemeContent` is the source colour itself. That last one is the
+     * floating action button, and a pale or near-black seed produced one the same tone as the list it floats over. It
+     * starts from the seed rather than a standard tone so a seed that already stands out is kept exactly as it is.
+     */
+    private fun separatedContainers(scheme: SchemeContent, palette: Map<String, Int>): Map<String, Int> {
+        val dialog = palette.getValue("npac_surface_container_high")
+        val window = palette.getValue("npac_surface")
+        val standard = if (scheme.isDark) DARK_CONTAINER_TONE else LIGHT_CONTAINER_TONE
+        return mapOf(
+            "npac_secondary_container" to
+                separated(scheme.secondaryPalette, standard, host = dialog, isDark = scheme.isDark),
+            "npac_error_container" to separated(scheme.errorPalette, standard, host = dialog, isDark = scheme.isDark),
+            "npac_primary_container" to
+                separated(
+                    scheme.primaryPalette,
+                    Hct.fromInt(scheme.primaryContainer).tone.roundToInt(),
+                    host = window,
+                    isDark = scheme.isDark,
+                    initial = scheme.primaryContainer,
+                ),
+        )
+    }
+
+    /**
+     * The first tone from [tone] outwards that clears [CONTAINER_SEPARATION] against [host].
+     *
+     * Steps of [TONE_STEP], so the result is one of a handful of predictable tones rather than a different colour for
+     * every seed. Stops at the end of the tone range in the unlikely case nothing on the way clears it.
+     */
+    private fun separated(
+        palette: TonalPalette,
+        tone: Int,
+        host: Int,
+        isDark: Boolean,
+        initial: Int = palette.tone(tone),
+    ): Int {
+        val step = if (isDark) TONE_STEP else -TONE_STEP
+        var candidateTone = tone
+        var candidate = initial
+        while (contrast(candidate, host) < CONTAINER_SEPARATION && candidateTone + step in MIN_TONE..MAX_TONE) {
+            candidateTone += step
+            candidate = palette.tone(candidateTone)
+        }
+        return candidate
+    }
+
+    /**
+     * Makes the filled containers readable.
      *
      * `SchemeContent` aims its on-container colours at roughly 4.5:1 - the WCAG floor, and no more. That is a
      * defensible choice for a scheme meant to stay faithful to one source colour, but it is thin for text, and this app
      * puts text on `secondaryContainer` more than anywhere else: every row of the folder picker, the share list and the
      * blocked-apps list, plus every tonal button in a dialog. At 4.5:1 those rows read as washed out.
      *
-     * Two steps, because fixing only the text is not enough. Each on-container role is taken from its own tonal palette
-     * at whichever end reads best against the container - decided per container, since `primaryContainer` under
-     * `SchemeContent` is the source colour itself and may be light or dark, so one fixed tone would be right for one
-     * seed and unreadable for the next.
-     *
-     * `secondaryContainer` is then also put back on Material's own tones, 90 in light and 30 in dark. A container that
-     * lands mid-tone cannot carry readable text at all - a pure red seed produced one where even black-or-white only
-     * reached 5.4:1 - so no choice of text colour would have fixed it. At the standard tones the pair clears 8:1 for
-     * every seed. The vivid containers are left alone: `primaryContainer` is the floating action button, where being
-     * eye-catching is the job and the only thing on it is an icon.
+     * Each on-container role is taken from its own tonal palette at whichever end reads best against the container -
+     * decided per container, and against the container as [separatedContainers] left it, since `primaryContainer`
+     * under `SchemeContent` is the source colour itself and may be light or dark, so one fixed tone would be right for
+     * one seed and unreadable for the next.
      */
-    private fun readableOnContainers(scheme: SchemeContent): Map<String, Int> {
-        val secondaryContainer =
-            scheme.secondaryPalette.tone(if (scheme.isDark) DARK_CONTAINER_TONE else LIGHT_CONTAINER_TONE)
-        return mapOf(
-            "npac_secondary_container" to secondaryContainer,
-            "npac_on_primary_container" to readableOn(scheme.primaryContainer, scheme.primaryPalette),
-            "npac_on_secondary_container" to readableOn(secondaryContainer, scheme.secondaryPalette),
+    private fun readableOnContainers(scheme: SchemeContent, palette: Map<String, Int>): Map<String, Int> =
+        mapOf(
+            "npac_on_primary_container" to
+                readableOn(palette.getValue("npac_primary_container"), scheme.primaryPalette),
+            "npac_on_secondary_container" to
+                readableOn(palette.getValue("npac_secondary_container"), scheme.secondaryPalette),
             "npac_on_tertiary_container" to readableOn(scheme.tertiaryContainer, scheme.tertiaryPalette),
-            "npac_on_error_container" to readableOn(scheme.errorContainer, scheme.errorPalette),
+            "npac_on_error_container" to readableOn(palette.getValue("npac_error_container"), scheme.errorPalette),
         )
-    }
 
     /**
      * The most readable text tone for a filled container, preferring one that still carries the hue.
@@ -156,6 +215,23 @@ object PaletteGenerator {
         }
         return RED_LUMA * channel(RED_SHIFT) + GREEN_LUMA * channel(GREEN_SHIFT) + BLUE_LUMA * channel(0)
     }
+
+    /**
+     * The bottom navigation's own colour, which no single Material role gets right in all three modes.
+     *
+     * Three different answers, decided by looking. In light mode the container roles carry too little of the seed -
+     * the lowest is plain white, and even `surfaceContainer` reads as grey - so the bar takes the neutral *variant*
+     * palette, which keeps a few more points of chroma, one step below the dialog tone. In dark mode
+     * `surfaceContainer` is right as it is. In pure black the bar is black: the ramp above the window keeps its
+     * near-black tints so that cards and sheets have an edge, but the bar is not stacked on anything, it is the
+     * bottom of the screen, and a band there is exactly the lit strip the mode exists to switch off.
+     */
+    private fun navigationBar(scheme: SchemeContent, isAmoled: Boolean): Int =
+        when {
+            isAmoled -> BLACK
+            scheme.isDark -> scheme.surfaceContainer
+            else -> scheme.neutralVariantPalette.tone(LIGHT_NAVIGATION_BAR_TONE)
+        }
 
     /**
      * Pushes the surfaces to true black without flattening the ramp.
@@ -213,6 +289,15 @@ object PaletteGenerator {
     /** The app's own colour, and the default seed when the server has none. */
     const val NEXTCLOUD_BLUE: Int = 0xFF0082C9.toInt()
 
+    /**
+     * What turns a slot name into its static dark twin: `npac_surface` has `npac_night_surface`.
+     *
+     * A second set of names rather than a `values-night` qualifier, because a resource loader only writes the default
+     * configuration and a night-qualified entry in the APK out-ranks it whenever the phone is dark. The twins exist
+     * for Android 10 alone, where there is no loader and `ThemeApplier` points the theme at them by overlay.
+     */
+    const val NIGHT_PREFIX: String = "night_"
+
     private const val OPAQUE = 0xFF000000.toInt()
     private const val BLACK = 0xFF000000.toInt()
     private const val RGB_MASK = 0x00FFFFFF
@@ -227,10 +312,23 @@ object PaletteGenerator {
     /** Material's neutral contrast. Positive values raise it; the roles already meet WCAG AA at zero. */
     private const val CONTRAST_DEFAULT = 0.0
 
-    /** Above this the container is light enough for dark text; below it, the other way round. */
-    /** Material's own container tones, which are chosen to carry text. */
+    /** Material's own container tones, which are chosen to carry text. Where [separated] starts from. */
     private const val LIGHT_CONTAINER_TONE = 90
     private const val DARK_CONTAINER_TONE = 30
+
+    /**
+     * How far a container has to be from the surface under it, as luminance contrast.
+     *
+     * 1.35 is what one step past Material's standard tone reaches in light mode - tone 80 against a dialog at 92 - and
+     * about what the unchanged dark-mode pair already had. Enough to find a button by its edge without turning it into
+     * a filled one.
+     */
+    private const val CONTAINER_SEPARATION = 1.35
+
+    /** The tone granularity [separated] walks in. Coarse on purpose, so every seed lands on one of a few tones. */
+    private const val TONE_STEP = 5
+    private const val MIN_TONE = 0
+    private const val MAX_TONE = 100
 
     /** Tones that keep the palette's hue, so a readable label is still a tinted one wherever it can be. */
     private val TINTED_TEXT_TONES = listOf(10, 98)
@@ -253,6 +351,9 @@ object PaletteGenerator {
 
     private val BODY_TEXT_SLOTS =
         listOf("npac_on_surface", "npac_on_surface_variant", "npac_on_background", "npac_inverse_on_surface")
+
+    /** One step below the dialog surface, on the more saturated of the two neutral palettes. */
+    private const val LIGHT_NAVIGATION_BAR_TONE = 92
 
     private const val AMOLED_CONTAINER_LOW = 6
     private const val AMOLED_CONTAINER = 9

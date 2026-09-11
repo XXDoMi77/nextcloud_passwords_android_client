@@ -61,7 +61,9 @@ object AppearanceDialog {
                     sources.getOrElse(sourceGroup.checkedRadioButtonId) { source },
                 )
             }
-            .show()
+            // Seven radio buttons, not a list: sized to them rather than to the shared three-quarter-screen footprint,
+            // which left the lower half of the dialog empty.
+            .showCompact()
     }
 
     /** The description under the settings row: the mode, and what it is taking its colour from. */

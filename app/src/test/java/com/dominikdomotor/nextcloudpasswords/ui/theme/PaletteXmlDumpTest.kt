@@ -5,12 +5,12 @@ import org.junit.Ignore
 import org.junit.Test
 
 /**
- * Regenerates the static default palettes in `values/theme_colors.xml` and its night twin.
+ * Regenerates the static default palettes in `values/theme_colors.xml`.
  *
- * Not a test - a tool, which is why it is `@Ignore`d and never runs in the suite. Those XML files are the palette the
- * app paints on Android 10 and on the first frame of every start, and they have to be byte-for-byte what
- * [PaletteGenerator] produces; `PaletteGeneratorTest` asserts exactly that and will fail if they drift. This is how to
- * make them agree again after a change to the generator or the default seed:
+ * Not a test - a tool, which is why it is `@Ignore`d and never runs in the suite. That XML file is the palette the app
+ * paints on Android 10, and it has to be byte-for-byte what [PaletteGenerator] produces; `PaletteGeneratorTest`
+ * asserts exactly that and will fail if it drifts. This is how to make them agree again after a change to the
+ * generator or the default seed:
  * ```
  * ./gradlew :app:testDebugUnitTest --tests '*PaletteXmlDumpTest*' -Dtest.single.ignored=true
  * ```
@@ -22,18 +22,17 @@ import org.junit.Test
 class PaletteXmlDumpTest {
     @Test
     fun regenerateStaticDefaults() {
-        write("src/main/res/values/theme_colors.xml", dark = false)
-        write("src/main/res/values-night/theme_colors.xml", dark = true)
+        val light = entries(dark = false, prefix = "")
+        val dark = entries(dark = true, prefix = PaletteGenerator.NIGHT_PREFIX)
+        File("src/main/res/values/theme_colors.xml")
+            .writeText(HEADER + "<resources>\n" + light + "\n\n" + NIGHT_HEADER + dark + "\n</resources>\n")
     }
 
-    private fun write(path: String, dark: Boolean) {
-        val palette = PaletteGenerator.generate(PaletteGenerator.NEXTCLOUD_BLUE, dark, isAmoled = false)
-        val body =
-            palette.entries.joinToString("\n") { (name, value) ->
-                "    <color name=\"$name\">#%08X</color>".format(value)
-            }
-        File(path).writeText(HEADER + "<resources>\n" + body + "\n</resources>\n")
-    }
+    private fun entries(dark: Boolean, prefix: String): String =
+        PaletteGenerator.generate(PaletteGenerator.NEXTCLOUD_BLUE, dark, isAmoled = false).entries.joinToString("\n") {
+            (name, value) ->
+            "    <color name=\"${name.replaceFirst("npac_", "npac_$prefix")}\">#%08X</color>".format(value)
+        }
 
     private companion object {
         val HEADER =
@@ -44,8 +43,13 @@ class PaletteXmlDumpTest {
 
                 Every value here is generated from the app's own #0082C9 by PaletteGenerator, and replaced at
                 runtime by ThemeApplier once a seed is known. They are what the app paints with on Android 10,
-                where there is no ResourcesLoader, and on the first frame of every start before the seed has
-                been read.
+                where there is no ResourcesLoader.
+
+                Deliberately no values-night twin. A resource loader only writes the default configuration, and a
+                night-qualified entry in the APK is a better match than a loader's entry in the dark - so a
+                values-night file would beat the generated palette every time the phone was in dark mode. The
+                dark defaults are a second set of slots instead, and ThemeApplier applies them through
+                ThemeOverlay.NextcloudPasswords.NightDefaults where there is no loader.
 
                 Do not hand-edit: regenerate with PaletteXmlDumpTest.
             -->
@@ -53,5 +57,7 @@ class PaletteXmlDumpTest {
             """
                 .trimIndent()
                 .trimStart() + "\n"
+
+        const val NIGHT_HEADER = "    <!-- The same seed in dark mode, for the overlay. -->\n"
     }
 }

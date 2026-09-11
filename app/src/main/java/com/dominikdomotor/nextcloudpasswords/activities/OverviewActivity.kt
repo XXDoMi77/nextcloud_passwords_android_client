@@ -123,16 +123,17 @@ class OverviewActivity : BaseActivity() {
     }
 
     /**
-     * The two bars sit on different tones here, so they are told apart.
+     * The two bars can sit on different tones, so each decides its own icon colour.
      *
-     * The status bar is over the window surface; the gesture bar is over the bottom navigation, which is a container
-     * tone above it. A single decision for both - which is what reading the night mode amounted to - got one of them
-     * wrong whenever a seed made those two tones fall on opposite sides of readable.
+     * The status bar is over the window surface; the gesture bar is over the bottom navigation, which has a colour of
+     * its own because no Material role suits it in all three modes. A single decision for both - which is what
+     * reading the night mode amounted to - got one of them wrong whenever a seed made those two tones fall on opposite
+     * sides of readable. The attribute named here is the one `activity_overview.xml` paints, so the two cannot drift.
      */
     private fun applySystemBars() {
         applySystemBarAppearance(
             statusBarBackground = themeColor(MaterialR.attr.colorSurface),
-            navigationBarBackground = themeColor(MaterialR.attr.colorSurfaceContainer),
+            navigationBarBackground = themeColor(R.attr.colorNavigationBar),
         )
     }
 

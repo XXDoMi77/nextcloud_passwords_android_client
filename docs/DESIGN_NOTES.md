@@ -22,7 +22,21 @@ On Android 10 there is no loader, so the static defaults in `values/theme_colors
 app paints with. They are generated from the same default seed by the same generator, so that build
 is a coherent palette — it just cannot be re-seeded.
 
-### Overriding both id sets is not belt and braces, it is required
+### The static palette must never get a `values-night` twin
+
+A resource loader writes only the default configuration. When the phone is dark, a night-qualified
+entry in the APK is a *better match* than the loader's entry, and the resource system picks it. So
+`values-night/theme_colors.xml` silently beat the generated palette in dark mode on every version.
+Dark mode only looked right because Material's overlay re-pointed every role at its own unqualified
+`material_personalized_color_*` resources, which the loader could override: one accident holding up
+another. The instrumented test found it the moment the overlay was undone.
+
+The dark defaults are therefore a second set of slots in the same file, `npac_night_*`, and
+`ThemeOverlay.NextcloudPasswords.NightDefaults` points every attribute the theme maps at them.
+`ThemeApplier` applies that overlay in code on Android 10 when the phone is dark, and nowhere else.
+`PaletteGeneratorTest` fails if the night file reappears or the overlay stops mirroring the theme.
+
+### Material's overlay is undone by re-applying our theme, and both id sets are overridden
 
 `ColorResourcesLoaderCreator` — the class that builds the in-memory ARSC — is **package-private**, so
 the only way in is `ColorResourcesOverride.applyIfPossible`. That method also force-applies
@@ -30,9 +44,17 @@ the only way in is `ColorResourcesOverride.applyIfPossible`. That method also fo
 `material_personalized_color_*` resources. Left alone it would undo the mapping our theme declares
 and hand the app baseline purple.
 
-The fix is to override **both** id sets with the same values, which is what
-`ThemeApplier.materialTwinsOf` is for. Material's resources are private, but private only blocks a
-compile-time `R` reference — they are merged into our package, so a runtime lookup by name works.
+Overriding the roles is not the whole story. The same overlay also replaces the platform text
+attributes with Material's own selectors: `android:textColorHint` became on-background at 38%
+opacity where the theme asks for the opaque on-surface-variant, and `textColorPrimary` grew a
+disabled state. So the runtime palette and the static one resolved through different attributes.
+
+Two answers, layered, in `ThemeApplier.attach`. The generated values are written to **both** id
+sets, ours and Material's (`materialTwinsOf`); Material's resources are private, but private only
+blocks a compile-time `R` reference, and a runtime lookup by name works. Then `Theme.NextcloudPasswords`
+is applied again with `force`, on the context's theme and on the window decor's if it exists, so
+every attribute the overlay touched points back at the `npac_*` resource the theme names. The
+instrumented test asserts the hint and text attributes come back as those slots.
 
 ### `AlertDialogStyle` must be a `ThemeOverlay`
 
@@ -48,15 +70,31 @@ With a saturated seed the toolbar came out visibly redder than the window behind
 seam under the status bar. Material 3 separates surfaces with the `surfaceContainer` ramp, which this
 app maps in full, so the overlay has nothing left to do.
 
-### On-container text is re-toned, and so is `secondaryContainer`
+### Containers are toned to stand out from their surface, then their text is chosen
 
-`SchemeContent` aims its on-container colours at roughly 4.5:1 — the WCAG floor and no more. The
-grouped lists put labels straight onto `secondaryContainer`, and at 4.5:1 they read as washed out.
+`SchemeContent` promises nothing about a container being visible against the surface under it. It
+puts `secondaryContainer` at tone 90 in light mode, two tones from the dialog surface at 92, and
+relies on chroma to tell them apart. That fails for any muted seed. Nextcloud's own default theming
+colour `#232629` gave dialog buttons and folder-picker rows at 1.05:1 against the dialog; a pure red
+did the same because all its light tones clamp to one pink. The tonal buttons were simply gone.
 
-Two steps, because moving only the text is not enough: a container that lands mid-tone cannot carry
-readable text at all (a pure red seed produced one where even black-or-white reached only 5.4:1). So
-the on-colour is chosen by measuring contrast, and `secondaryContainer` itself is put back on
-Material's tones — 90 in light, 30 in dark.
+So `PaletteGenerator.separatedContainers` walks each filled container away from its surface, darker
+in light mode and lighter in dark, in steps of five tones until the luminance contrast clears 1.35.
+Luminance rather than a colour distance, because hue cannot rescue a red at the same lightness as a
+pink. `secondaryContainer` and `errorContainer` are checked against `surfaceContainerHigh` (the
+dialog); `primaryContainer`, which is the seed itself and paints the floating action button, against
+`surface`. In practice light mode lands on tone 80 and dark stays on 30.
+
+Only then is each on-container colour chosen, by measuring contrast against the container that
+actually ends up on screen. `SchemeContent` aims those at roughly 4.5:1, the WCAG floor and no more,
+and the grouped lists put labels straight onto `secondaryContainer`, where that reads as washed out.
+
+### The destructive button is the error container, not a literal
+
+`AppDialogButton.Destructive` used to carry literal pinks on the theory that a seed could tint the
+error roles. It cannot: the generator builds the error palette from a fixed hue for every seed. The
+literal was the same pink as a red-seeded dialog surface, so the Cancel button vanished. Using
+`?attr/colorErrorContainer` keeps the signal red and gets the separation above for free.
 
 ### Body text is neutral by default
 
@@ -67,22 +105,9 @@ chroma 0 at the same HCT tone, so contrast is unchanged — there is a test asse
 
 ### Regenerating the static defaults
 
-`values/theme_colors.xml` and its night twin are generated, not hand-written. `PaletteGeneratorTest`
-fails if they drift. To regenerate, remove the `@Ignore` from `PaletteXmlDumpTest` for one run.
-
-### The theme cache is a file, not `SharedPreferences`
-
-The theme must be read synchronously in `onCreate`, but `StorageManager` publishes asynchronously
-after decrypting. `AutofillPickerActivity` runs in `:autofill_process`, where preferences cache per
-process and would serve a stale theme for as long as that process lived. A file is re-read each
-time. None of the three cached values is a secret.
-
-### Where the palette is applied
-
-`BaseActivity.onCreate`, immediately after `super.onCreate()`. That is the only safe window:
-`OverviewActivity` calls `installSplashScreen()` *before* `super.onCreate()` (which swaps the theme
-to `postSplashScreenTheme`) and inflates its binding *after*. All four activities extend
-`BaseActivity`, so `:autofill_process` is covered too.
+`values/theme_colors.xml` is generated, not hand-written, light and dark slots alike.
+`PaletteGeneratorTest` fails if it drifts. To regenerate, remove the `@Ignore` from
+`PaletteXmlDumpTest` for one run.
 
 ---
 

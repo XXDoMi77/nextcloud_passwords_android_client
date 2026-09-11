@@ -284,9 +284,15 @@ class SettingsFragment : Fragment() {
      * holds exactly the values that change how the app is painted, so "did the cache change" is the same question as
      * "does anything need repainting", and no caller has to work that out for itself.
      *
-     * Setting the night mode already triggers a restart, which is why the explicit one is in the `else` - doing both
-     * restarts the activity twice and flashes the old colours in between. This lives in a click handler and not in the
-     * settings observer on purpose: `render()` runs on every emission, and recreating from there would loop forever.
+     * Setting the night mode can trigger a restart of its own, which is why the explicit one is conditional - doing both
+     * restarts the activity twice and flashes the old colours in between. It only restarts when the night state it is
+     * about to apply actually differs from the one on screen, though, and a changed night *mode* does not always mean
+     * that: system and AMOLED are different modes that resolve to the same dark state on a phone already in dark mode,
+     * so switching between those two used to leave the palette untouched in both directions. Asking what each mode
+     * resolves to, rather than trusting that the mode changed, covers that case as well.
+     *
+     * This lives in a click handler and not in the settings observer on purpose: `render()` runs on every emission, and
+     * recreating from there would loop forever.
      */
     private fun applyAppearance(update: (Settings) -> Unit) {
         val before = ThemeCache.read(requireContext())
@@ -294,9 +300,14 @@ class SettingsFragment : Fragment() {
         ThemeCache.write(requireContext(), viewModel.settings.value)
         if (ThemeCache.read(requireContext()) == before) return
 
-        val nightMode = ThemeApplier.nightModeFor(viewModel.settings.value.themeMode)
-        if (AppCompatDelegate.getDefaultNightMode() != nightMode) AppCompatDelegate.setDefaultNightMode(nightMode)
-        else requireActivity().recreate()
+        val activity = requireActivity()
+        val mode = viewModel.settings.value.themeMode
+        val nightMode = ThemeApplier.nightModeFor(mode)
+        val nightModeChanged = AppCompatDelegate.getDefaultNightMode() != nightMode
+        val restartsItself =
+            nightModeChanged && ThemeApplier.resolvesToDark(activity, mode) != ThemeApplier.isDark(activity)
+        if (nightModeChanged) AppCompatDelegate.setDefaultNightMode(nightMode)
+        if (!restartsItself) activity.recreate()
     }
 
     private fun showAppearanceDialog() {

@@ -29,6 +29,8 @@ class PaletteGeneratorTest {
             "near black" to 0xFF050505.toInt(),
             "near white" to 0xFFFAFAFA.toInt(),
             "mid grey" to 0xFF808080.toInt(),
+            // Nextcloud's own default theming colour, which a server that has never been re-themed reports.
+            "server grey" to 0xFF232629.toInt(),
         )
 
     private val modes = listOf(Triple("light", false, false), Triple("dark", true, false), Triple("amoled", true, true))
@@ -89,6 +91,43 @@ class PaletteGeneratorTest {
                     ratio >= SURFACE_SEPARATION_MINIMUM,
                 )
             }
+        }
+    }
+
+    @Test
+    fun `filled containers stand out from the surfaces they sit on`() {
+        // A tonal button on a dialog, a folder row in the picker, the floating action button over the list: each is
+        // told apart from its background by tone alone once the seed is muted, because a grey seed gives the container
+        // and the surface the same hue. The server's own default grey and a saturated red both once put the dialog
+        // buttons at 1.05:1 against the dialog - present, but not findable.
+        val hosted =
+            listOf(
+                "npac_secondary_container" to "npac_surface_container_high",
+                "npac_error_container" to "npac_surface_container_high",
+                "npac_primary_container" to "npac_surface",
+            )
+        forEachPalette { name, palette ->
+            hosted.forEach { (container, host) ->
+                val ratio = contrast(palette.getValue(container), palette.getValue(host))
+                assertTrue(
+                    "$container on $host in $name is only ${"%.2f".format(ratio)}:1, below $CONTAINER_MINIMUM:1",
+                    ratio >= CONTAINER_MINIMUM,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `the navigation bar is tinted in the light, lifted in the dark, and black in pure black`() {
+        // Decided by looking at the tour, one answer per mode. In pure black the bar is the bottom of the screen,
+        // not a card on it, so it gets no lift: a lit band there is what the mode exists to switch off.
+        seeds.forEach { (seedName, seed) ->
+            val light = PaletteGenerator.generate(seed, isDark = false, isAmoled = false)
+            val dark = PaletteGenerator.generate(seed, isDark = true, isAmoled = false)
+            val amoled = PaletteGenerator.generate(seed, isDark = true, isAmoled = true)
+            assertReadable("$seedName / light", light, "npac_navigation_bar", "npac_surface", SURFACE_SEPARATION_MINIMUM)
+            assertReadable("$seedName / dark", dark, "npac_navigation_bar", "npac_surface", SURFACE_SEPARATION_MINIMUM)
+            assertEquals("the pure black bar is not black for $seedName", BLACK, amoled.getValue("npac_navigation_bar"))
         }
     }
 
@@ -168,26 +207,54 @@ class PaletteGeneratorTest {
     fun `the generator's slots are exactly the ones the XML declares`() {
         // The two halves are wired by name, and a name that exists on only one side fails silently: the generator's
         // value goes nowhere, or the theme keeps painting a static default. This is the check that catches it.
-        listOf("src/main/res/values/theme_colors.xml", "src/main/res/values-night/theme_colors.xml").forEach { path ->
-            val declared = COLOR_ENTRY.findAll(File(path).readText()).map { it.groupValues[1] }.toSet()
-            assertEquals("$path does not match PaletteGenerator's slots", PaletteGenerator.SLOTS, declared)
-        }
+        val declared = COLOR_ENTRY.findAll(File(STATIC_PALETTE).readText()).map { it.groupValues[1] }.toSet()
+        val expected = PaletteGenerator.SLOTS + PaletteGenerator.SLOTS.map(::nightTwin)
+        assertEquals("$STATIC_PALETTE does not match PaletteGenerator's slots", expected, declared)
     }
 
     @Test
     fun `the static defaults are what the generator produces`() {
-        // They are the Android 10 palette and the first frame of every start, so a hand-edit here would show up as the
-        // app briefly painting a colour it never generates.
-        listOf(false to "src/main/res/values/theme_colors.xml", true to "src/main/res/values-night/theme_colors.xml")
-            .forEach { (dark, path) ->
-                val declared =
-                    COLOR_ENTRY.findAll(File(path).readText()).associate {
-                        it.groupValues[1] to it.groupValues[2].toLong(HEX_RADIX).toInt()
-                    }
-                val generated = PaletteGenerator.generate(PaletteGenerator.NEXTCLOUD_BLUE, dark, isAmoled = false)
-                assertEquals("$path is stale - regenerate it from PaletteGenerator", generated, declared)
+        // They are the Android 10 palette, so a hand-edit here would show up as that version painting a colour the
+        // generator never produces.
+        val declared =
+            COLOR_ENTRY.findAll(File(STATIC_PALETTE).readText()).associate {
+                it.groupValues[1] to it.groupValues[2].toLong(HEX_RADIX).toInt()
             }
+        val light = PaletteGenerator.generate(PaletteGenerator.NEXTCLOUD_BLUE, isDark = false, isAmoled = false)
+        val dark = PaletteGenerator.generate(PaletteGenerator.NEXTCLOUD_BLUE, isDark = true, isAmoled = false)
+        val expected = light + dark.mapKeys { (slot, _) -> nightTwin(slot) }
+        assertEquals("$STATIC_PALETTE is stale - regenerate it from PaletteGenerator", expected, declared)
     }
+
+    @Test
+    fun `the static palette has no night-qualified twin`() {
+        // A resource loader writes only the default configuration, and a night-qualified entry in the APK is the
+        // better match whenever the phone is dark - so a values-night copy of these slots would silently beat the
+        // generated palette in dark mode on every version that has a loader. The dark defaults are the npac_night_*
+        // slots and an overlay instead.
+        assertTrue(
+            "values-night/theme_colors.xml would override the generated palette in dark mode",
+            !File("src/main/res/values-night/theme_colors.xml").exists(),
+        )
+    }
+
+    @Test
+    fun `the night overlay re-points every attribute the theme maps`() {
+        // The overlay is what Android 10 paints dark mode with. An attribute the theme maps that the overlay forgets
+        // stays on its light default, which reads as one light widget on a dark screen rather than as a mistake.
+        val themes = File("src/main/res/values/themes.xml").readText()
+        val theme = STYLE_BLOCK("Theme.NextcloudPasswords").find(themes)?.groupValues?.get(1)
+        val overlay = STYLE_BLOCK("ThemeOverlay.NextcloudPasswords.NightDefaults").find(themes)?.groupValues?.get(1)
+        val mapped = PALETTE_ITEM.findAll(theme.orEmpty()).associate { it.groupValues[1] to it.groupValues[2] }
+        val overlaid = PALETTE_ITEM.findAll(overlay.orEmpty()).associate { it.groupValues[1] to it.groupValues[2] }
+        assertEquals(
+            "ThemeOverlay.NextcloudPasswords.NightDefaults does not mirror Theme.NextcloudPasswords",
+            mapped.mapValues { (_, slot) -> nightTwin(slot) },
+            overlaid,
+        )
+    }
+
+    private fun nightTwin(slot: String): String = slot.replaceFirst("npac_", "npac_${PaletteGenerator.NIGHT_PREFIX}")
 
     private fun forEachPalette(check: (String, Map<String, Int>) -> Unit) {
         seeds.forEach { (seedName, seed) ->
@@ -229,7 +296,16 @@ class PaletteGeneratorTest {
     }
 
     private companion object {
+        const val STATIC_PALETTE = "src/main/res/values/theme_colors.xml"
         val COLOR_ENTRY = Regex("""<color name="([^"]+)">#([0-9A-Fa-f]{6,8})</color>""")
+
+        /** An attribute mapped at a palette slot: `<item name="colorSurface">@color/npac_surface</item>`. */
+        val PALETTE_ITEM = Regex("""<item name="([^"]+)">@color/(npac_[a-z_]+)</item>""")
+
+        /** The body of one named style. */
+        val STYLE_BLOCK = { name: String ->
+            Regex("""<style name="${Regex.escape(name)}"[^>]*>(.*?)</style>""", RegexOption.DOT_MATCHES_ALL)
+        }
 
         /** WCAG AA for body text. */
         const val NORMAL_TEXT_MINIMUM = 4.5
@@ -242,6 +318,9 @@ class PaletteGeneratorTest {
 
         /** Enough for an edge to be visible without the container reading as a different colour. */
         const val SURFACE_SEPARATION_MINIMUM = 1.05
+
+        /** A filled control has to be findable by tone alone, since a muted seed gives it the surface's own hue. */
+        const val CONTAINER_MINIMUM = 1.3
 
         const val BLACK = 0xFF000000.toInt()
         const val OPAQUE = 0xFF000000L

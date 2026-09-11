@@ -57,6 +57,7 @@
         <item name="colorSurfaceContainer">@color/npac_surface_container</item>
         <item name="colorSurfaceContainerHigh">@color/npac_surface_container_high</item>
         <item name="colorSurfaceContainerHighest">@color/npac_surface_container_highest</item>
+        <item name="colorNavigationBar">@color/npac_navigation_bar</item>
 
         <item name="colorOutline">@color/npac_outline</item>
         <item name="colorOutlineVariant">@color/npac_outline_variant</item>
@@ -98,6 +99,69 @@
         <item name="android:enforceNavigationBarContrast">false</item>
 
         <item name="materialAlertDialogTheme">@style/AlertDialogStyle</item>
+    </style>
+
+    <!--
+        The static dark palette, for Android 10 only.
+
+        Every role the theme above maps, pointed at the npac_night_* twin of the same slot. ThemeApplier
+        applies this over the theme when there is no ResourcesLoader and the phone is dark. It is an
+        overlay in code rather than a values-night file because a loader only writes the default
+        configuration, and a night-qualified entry in the APK would out-rank the generated palette every
+        time the phone was dark - so on every other version the theme has to keep resolving the plain
+        npac_* slots whatever the night state. PaletteGeneratorTest checks this list against the theme's.
+    -->
+    <style name="ThemeOverlay.NextcloudPasswords.NightDefaults" parent="">
+        <item name="android:windowBackground">@color/npac_night_surface</item>
+
+        <item name="colorPrimary">@color/npac_night_primary</item>
+        <item name="colorOnPrimary">@color/npac_night_on_primary</item>
+        <item name="colorPrimaryContainer">@color/npac_night_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/npac_night_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/npac_night_inverse_primary</item>
+        <item name="colorSecondary">@color/npac_night_secondary</item>
+        <item name="colorOnSecondary">@color/npac_night_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/npac_night_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/npac_night_on_secondary_container</item>
+        <item name="colorTertiary">@color/npac_night_tertiary</item>
+        <item name="colorOnTertiary">@color/npac_night_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/npac_night_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/npac_night_on_tertiary_container</item>
+
+        <item name="android:colorBackground">@color/npac_night_background</item>
+        <item name="colorOnBackground">@color/npac_night_on_background</item>
+        <item name="colorSurface">@color/npac_night_surface</item>
+        <item name="colorOnSurface">@color/npac_night_on_surface</item>
+        <item name="colorSurfaceVariant">@color/npac_night_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/npac_night_on_surface_variant</item>
+        <item name="colorSurfaceInverse">@color/npac_night_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/npac_night_inverse_on_surface</item>
+        <item name="colorSurfaceDim">@color/npac_night_surface_dim</item>
+        <item name="colorSurfaceBright">@color/npac_night_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/npac_night_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/npac_night_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/npac_night_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/npac_night_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/npac_night_surface_container_highest</item>
+        <item name="colorNavigationBar">@color/npac_night_navigation_bar</item>
+
+        <item name="colorOutline">@color/npac_night_outline</item>
+        <item name="colorOutlineVariant">@color/npac_night_outline_variant</item>
+        <item name="colorError">@color/npac_night_error</item>
+        <item name="colorOnError">@color/npac_night_on_error</item>
+        <item name="colorErrorContainer">@color/npac_night_error_container</item>
+        <item name="colorOnErrorContainer">@color/npac_night_on_error_container</item>
+        <item name="android:colorControlNormal">@color/npac_night_on_surface_variant</item>
+        <item name="colorControlNormal">@color/npac_night_on_surface_variant</item>
+        <item name="colorControlActivated">@color/npac_night_primary</item>
+        <item name="android:colorControlActivated">@color/npac_night_primary</item>
+        <item name="colorControlHighlight">@color/npac_night_ripple</item>
+        <item name="android:colorControlHighlight">@color/npac_night_ripple</item>
+        <item name="android:textColorPrimary">@color/npac_night_on_surface</item>
+        <item name="android:textColorSecondary">@color/npac_night_on_surface_variant</item>
+        <item name="android:textColorTertiary">@color/npac_night_on_surface_variant</item>
+        <item name="android:textColorHint">@color/npac_night_on_surface_variant</item>
+        <item name="android:textColorLink">@color/npac_night_primary</item>
     </style>
 
     <!--
@@ -159,13 +223,15 @@
     <!--
         For a button that discards or cancels.
 
-        Literal rather than ?attr/colorErrorContainer: "this one destroys something" is a signal, and a
-        signal that re-tints with the seed stops being one. A blue-seeded palette hands the error roles a
-        blue-leaning container, which is exactly the moment this button needs to still read as red.
+        The error roles, and deliberately so: "this one destroys something" is a signal, and the signal
+        only works if it stays red. It does. The generator builds the error palette from a fixed hue
+        regardless of the seed, so these roles never take on the theme colour - and unlike the literal
+        colours this style used to carry, they are toned by the generator to stand out from the dialog
+        they sit on. The literal was the same pink as a red-seeded dialog surface, and the button vanished.
     -->
     <style name="AppDialogButton.Destructive">
-        <item name="backgroundTint">@color/destructive_container</item>
-        <item name="android:textColor">@color/on_destructive_container</item>
+        <item name="backgroundTint">?attr/colorErrorContainer</item>
+        <item name="android:textColor">?attr/colorOnErrorContainer</item>
     </style>
 
     <!--
