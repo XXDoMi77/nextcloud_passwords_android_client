@@ -50,7 +50,7 @@ $serial = $devices | Where-Object { $_ -like "emulator-*" } | Select-Object -Fir
 if (-not $serial) { throw "Only an emulator may be toured, and none is running. Connected: $($devices -join ', ')" }
 $env:ANDROID_SERIAL = $serial
 
-$arguments = @("-Pandroid.testInstrumentationRunnerArguments.class=$package.ui.theme.ThemeTourTest")
+$arguments = @("-Pandroid.testInstrumentationRunnerArguments.class=$package.capture.ThemeTourTest")
 # Without the hashes: the arguments reach the device on a shell command line, where a # starts a
 # comment and silently drops everything after it, the test class filter included - zero tests run.
 if ($Seeds) { $arguments += "-Pandroid.testInstrumentationRunnerArguments.seeds=$($Seeds -replace '#', '')" }

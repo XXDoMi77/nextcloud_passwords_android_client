@@ -118,11 +118,14 @@ night-mode resolution and the dialog and sheet wrappers together, because none o
 the device. Run it against the emulator with `./gradlew :app:connectedDebugAndroidTest`; it puts the
 emulator's theme back when it finishes.
 
-### The theme tour
+### The cameras
 
-`ThemeTourTest` is a camera, not a test: it walks the signed-in app through every screen and dialog
-in light, dark and pure black and writes a picture of each, and `tools/Capture-ThemeTour.ps1` runs it
-and pulls the pictures into `build\theme-tour\<seed>\<mode>\`. The pictures are drawn from inside the
+Two instrumented "tests" in `app/src/androidTest/.../capture` are cameras, not tests, and share
+`AppDriver`, which drives a launched activity on the main thread without Espresso.
+
+`ThemeTourTest` walks the signed-in app through every screen and dialog in light, dark and pure
+black for seven seeds and writes a picture of each, and `tools/Capture-ThemeTour.ps1` runs it and
+pulls the pictures into `build\theme-tour\<seed>\<mode>\`. The pictures are drawn from inside the
 app, decor view into bitmap, dialog composited over it, which is what makes them immune to the app's
 secure windows: a system screenshot of a `FLAG_SECURE` window is black, and the "Allow screenshots"
 setting is not something a capture should depend on. Being drawn, they show the app's window only,
@@ -138,6 +141,16 @@ secure window. So the tour drives views on the main thread through their own cli
 scroll requests, finds dialog windows with the platform's `WindowInspector`, and sends the back key
 through the instrumentation. That works on every version, and never races a departing sheet for a
 touch either.
+
+`StoreScreenshotsTest` takes the store and README set the same way, except that the pictures are
+not drawn: they want the pinned status bar, the gesture pill and the keyboard, none of which an
+in-process drawing has. So for each shot the test raises the screen, drops `request-<name>` in its
+files directory and waits; the release folder's capture script watches that directory, takes the
+picture through the emulator console (host-side, so the secure windows do not blank it) and answers
+with `ack-<name>`. The one shot of another app, Spotify's login with the autofill suggestion, is
+still taken by hand at the end of that script. Labels with spaces reach the test URL-encoded,
+because runner arguments cross the device's shell command line, where a space splits and a `#`
+starts a comment.
 
 ### The theme cache is a file, not `SharedPreferences`
 
