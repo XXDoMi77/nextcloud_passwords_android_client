@@ -143,4 +143,9 @@ dependencies {
     // properties rather than Java fields.
     testImplementation(libs.kotlin.reflect)
     testImplementation(libs.kotlinx.coroutines.test)
+    // On-device: the theme engine is checked against real activities, since the resource loader and Material's
+    // overlay only exist there. Run with `./gradlew :app:connectedDebugAndroidTest` against the emulator; the app
+    // stays installed afterwards, see gradle.properties.
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.androidx.test.runner)
 }

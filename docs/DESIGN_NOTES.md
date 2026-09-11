@@ -109,6 +109,50 @@ chroma 0 at the same HCT tone, so contrast is unchanged — there is a test asse
 `PaletteGeneratorTest` fails if it drifts. To regenerate, remove the `@Ignore` from
 `PaletteXmlDumpTest` for one run.
 
+### The on-device test
+
+`app/src/androidTest/.../ThemeApplierTest` launches a real activity for every seed and mode and
+resolves each Material role through its theme, the way a widget does at inflation, against the
+generator's value. It is the only check that covers the loader, Material's overlay, AppCompat's
+night-mode resolution and the dialog and sheet wrappers together, because none of those exist off
+the device. Run it against the emulator with `./gradlew :app:connectedDebugAndroidTest`; it puts the
+emulator's theme back when it finishes.
+
+### The theme tour
+
+`ThemeTourTest` is a camera, not a test: it walks the signed-in app through every screen and dialog
+in light, dark and pure black and writes a picture of each, and `tools/Capture-ThemeTour.ps1` runs it
+and pulls the pictures into `build\theme-tour\<seed>\<mode>\`. The pictures are drawn from inside the
+app, decor view into bitmap, dialog composited over it, which is what makes them immune to the app's
+secure windows: a system screenshot of a `FLAG_SECURE` window is black, and the "Allow screenshots"
+setting is not something a capture should depend on. Being drawn, they show the app's window only,
+without the status bar's clock or the gesture pill. Seven seeds by default, thirty pictures each, and
+the script lays every seed out on one contact sheet so a mode can be judged at a glance; `-Seeds`
+narrows a run to the colour in question.
+
+The tour uses no Espresso, on purpose. Its actions inject touches through a hidden `InputManager`
+method that Android 17 removed, so on the Pixel 10 emulator every `perform()` failed before doing
+anything, and its window lookup stopped finding dialogs there too. Its default failure handler also
+takes a system screenshot on every failed check, which crashes the automation connection under a
+secure window. So the tour drives views on the main thread through their own click listeners and
+scroll requests, finds dialog windows with the platform's `WindowInspector`, and sends the back key
+through the instrumentation. That works on every version, and never races a departing sheet for a
+touch either.
+
+### The theme cache is a file, not `SharedPreferences`
+
+The theme must be read synchronously in `onCreate`, but `StorageManager` publishes asynchronously
+after decrypting. `AutofillPickerActivity` runs in `:autofill_process`, where preferences cache per
+process and would serve a stale theme for as long as that process lived. A file is re-read each
+time. None of the three cached values is a secret.
+
+### Where the palette is applied
+
+`BaseActivity.onCreate`, immediately after `super.onCreate()`. That is the only safe window:
+`OverviewActivity` calls `installSplashScreen()` *before* `super.onCreate()` (which swaps the theme
+to `postSplashScreenTheme`) and inflates its binding *after*. All four activities extend
+`BaseActivity`, so `:autofill_process` is covered too.
+
 ---
 
 ## Cross-process colours must stay literal
