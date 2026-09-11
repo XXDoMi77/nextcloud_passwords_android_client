@@ -117,7 +117,10 @@ class FoldersFragment : Fragment(), BackHandler {
             addSeparator()
             addBreadcrumb(folder.label, folder.id, currentId)
         }
-        binding.pathScroll.post { binding.pathScroll.fullScroll(View.FOCUS_RIGHT) }
+        // The runnable holds the view, not the binding: it runs a frame later, and if the screen is torn down in
+        // between - a theme change recreating the activity, say - the binding is already null and the app crashed
+        // on the tab that was not even showing. Scrolling a detached view is harmless.
+        binding.pathScroll.let { scroll -> scroll.post { scroll.fullScroll(View.FOCUS_RIGHT) } }
     }
 
     private fun addBreadcrumb(label: String, id: String, currentId: String) {
