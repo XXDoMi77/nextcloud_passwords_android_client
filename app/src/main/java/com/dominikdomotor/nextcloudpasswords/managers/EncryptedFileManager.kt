@@ -44,6 +44,10 @@ class EncryptedFileManager @Inject constructor(@param:ApplicationContext private
 
     fun exists(filename: String): Boolean = resolve(filename).exists()
 
+    /** The names of the finished files directly inside [directory]; a half-written `.tmp` is not one of them. */
+    fun list(directory: String): List<String> =
+        resolve(directory).listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") }?.map { it.name }.orEmpty()
+
     /** True only for a regular file, so a directory of the same name is not mistaken for content. */
     fun isFile(filename: String): Boolean = resolve(filename).isFile
 

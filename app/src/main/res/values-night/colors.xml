@@ -9,6 +9,7 @@
     <color name="password_status_secure">#00FF00</color>
     <color name="password_status_warning">#FFFF00</color>
     <color name="password_status_insecure">#FF0000</color>
+    <color name="password_status_pending">#B452FF</color>
     <color name="favorite_star">#ECA700</color>
 
     <!--

@@ -51,7 +51,10 @@ constructor(
         viewModelScope.launch {
             when (val result = repository.createPassword(password)) {
                 is ApiResult.Success -> {
-                    uiMessageManager.show(R.string.password_successfully_created)
+                    val queued = result.value == PasswordRepository.Created.QUEUED
+                    uiMessageManager.show(
+                        if (queued) R.string.password_saved_for_upload else R.string.password_successfully_created
+                    )
                     // Before the favicons, which are a separate round of requests: the editor is waiting on this to
                     // close, and the new row is already in the list.
                     onCreated()

@@ -10,6 +10,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Hidden passwords.** A password's details now open with the password masked, and the same eye as
   on the create sheet reveals it, so opening an entry next to someone gives nothing away. A new
   "Hide passwords" switch under Security sets whether they start hidden (the default) or shown.
+- **Passwords created offline are kept.** A password created without a connection used to be lost
+  with an error. It is now stored encrypted on the device and uploaded with the next sync. Until
+  then it is in the list and in autofill like any other entry, marked with a purple key, and its
+  details show a cloud icon in place of the security shield.
 
 ### Changed
 

@@ -3,6 +3,7 @@ package com.dominikdomotor.nextcloudpasswords.ui
 import androidx.annotation.ColorRes
 import androidx.annotation.StringRes
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 
 /**
  * The server's password security rating.
@@ -14,7 +15,10 @@ enum class PasswordStatus(@param:ColorRes val colorResId: Int, @param:StringRes 
     SECURE(R.color.password_status_secure, R.string.the_password_is_secure),
     WEAKENED(R.color.password_status_warning, R.string.the_password_is_either_outdated_or_a_duplicate),
     INSECURE(R.color.password_status_insecure, R.string.the_password_is_insecure),
-    UNKNOWN(R.color.password_status_warning, R.string.the_security_status_of_the_password_was_not_checked);
+    UNKNOWN(R.color.password_status_warning, R.string.the_security_status_of_the_password_was_not_checked),
+
+    /** Created on this device and not uploaded yet, so the server has had nothing to rate. */
+    PENDING(R.color.password_status_pending, R.string.password_waiting_for_upload);
 
     companion object {
         fun from(status: Int): PasswordStatus =
@@ -22,6 +26,7 @@ enum class PasswordStatus(@param:ColorRes val colorResId: Int, @param:StringRes 
                 0 -> SECURE
                 1 -> WEAKENED
                 2 -> INSECURE
+                PendingPasswordStore.PENDING_STATUS -> PENDING
                 else -> UNKNOWN
             }
     }

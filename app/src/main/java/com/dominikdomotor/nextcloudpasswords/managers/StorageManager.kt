@@ -2,6 +2,7 @@ package com.dominikdomotor.nextcloudpasswords.managers
 
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.GF
+import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Data
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
@@ -25,7 +26,12 @@ import kotlinx.coroutines.withContext
  * only change through the mutator methods, each of which persists and republishes atomically.
  */
 @Singleton
-class StorageManager @Inject constructor(private val encryptedFileManager: EncryptedFileManager) {
+class StorageManager
+@Inject
+constructor(
+    private val encryptedFileManager: EncryptedFileManager,
+    private val pendingPasswords: PendingPasswordStore,
+) {
     private val lock = Any()
     private var data: Data = Data()
 
@@ -156,6 +162,9 @@ class StorageManager @Inject constructor(private val encryptedFileManager: Encry
         data.passwords = data.passwords.filterNot { it.id == password.id }
     }
 
+    /** Republishes after the queue of not-yet-uploaded passwords changed; nothing in the document did. */
+    fun refreshPendingPasswords() = synchronized(lock) { publish() }
+
     fun clearOfflinePasswordCache() = mutate { data.passwords = emptyList() }
 
     fun deleteAllData() =
@@ -196,7 +205,12 @@ class StorageManager @Inject constructor(private val encryptedFileManager: Encry
     }
 
     private fun publish() {
-        _passwords.value = data.passwords
+        // What is waiting to be uploaded is listed with everything else: it can be read, filled and edited like any
+        // other entry, it just has not been given a place on the server yet.
+        val waiting = pendingPasswords.all()
+        _passwords.value =
+            if (waiting.isEmpty()) data.passwords
+            else (data.passwords + waiting).sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
         _folders.value = data.folders
         _shares.value = data.shares
         _settings.value = data.settings.copy()

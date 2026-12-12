@@ -18,4 +18,10 @@ object Keys {
 
     /** The entry the user picked by hand for each site or app, kept out of [DATA] so the two cannot clobber. */
     const val AUTOFILL_LINKS: String = "autofill_links"
+
+    /** One file per password that was created here and has not reached the server yet. */
+    const val PENDING_PASSWORDS_DIRECTORY: String = "pending_passwords"
+
+    /** What the autofill service captured from a form, waiting for the save screen to pick it up. */
+    const val AUTOFILL_SAVE_DRAFT: String = "autofill_save_draft"
 }

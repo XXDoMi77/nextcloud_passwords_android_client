@@ -41,6 +41,7 @@ constructor(
     private val faviconStore: FaviconStore,
     private val faviconDownloader: FaviconDownloader,
     private val e2eSessionManager: E2eSessionManager,
+    private val pendingPasswords: PendingPasswordStore,
 ) {
     val passwords: StateFlow<List<Password>> = storageManager.passwords
     val folders: StateFlow<List<Folder>> = storageManager.folders
@@ -117,12 +118,15 @@ constructor(
         }
 
         // Before the pull, so what was waiting comes back in the list the server sends.
+        uploadPendingPasswords()
 
         // Also before the pull: a password someone has just shared with this account does not exist here until
         // the server's sharing job has run, and this is what makes it run now.
         api.runSharingJob()
 
         pullPasswords().onFailure {
+            // The queue may have shrunk even though the list could not be refreshed.
+            storageManager.refreshPendingPasswords()
             return it
         }
 
@@ -183,14 +187,63 @@ constructor(
 
     // ---------------------------------------------------------------- passwords
 
-    suspend fun createPassword(password: Password): ApiResult<Unit> {
+    /** Where a newly created password ended up. */
+    enum class Created {
+        ON_SERVER,
+
+        /** The server could not be reached, so the password waits on this device for the next sync. */
+        QUEUED,
+    }
+
+    /**
+     * Creates [password] on the server, or queues it when the server cannot be reached.
+     *
+     * Only a network failure queues. Anything the server actually answered - a rejected session, a refused entry - is
+     * reported as it is, because trying the same request again later would get the same answer.
+     */
+    suspend fun createPassword(password: Password): ApiResult<Created> =
+        when (val result = upload(password)) {
+            is ApiResult.Success -> {
+                pullPasswords()
+                ApiResult.Success(Created.ON_SERVER)
+            }
+            is ApiResult.Failure ->
+                if (result.reason == FailureReason.NETWORK) {
+                    pendingPasswords.add(password)
+                    storageManager.refreshPendingPasswords()
+                    ApiResult.Success(Created.QUEUED)
+                } else {
+                    result
+                }
+        }
+
+    private suspend fun upload(password: Password): ApiResult<Unit> {
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
-        return api.call("password/create", "POST", passwordBody(payload))
-            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .also { if (it.isSuccess) pullPasswords() }
+        return api.call("password/create", "POST", passwordBody(payload)).also {
+            it.failureOrNull()?.let(::handleSessionExpiry)
+        }
+    }
+
+    /**
+     * Sends up what was created while the server was out of reach.
+     *
+     * Stops at the first network failure, since the rest would fail the same way. An entry the server refuses stays
+     * queued and visible rather than being dropped: it is the only copy there is.
+     */
+    private suspend fun uploadPendingPasswords() {
+        for (waiting in pendingPasswords.all()) {
+            val result = upload(waiting.copy(id = "", status = 0))
+            if (result.isSuccess) pendingPasswords.remove(waiting)
+            else if (result.failureOrNull()?.reason == FailureReason.NETWORK) break
+        }
     }
 
     suspend fun updatePassword(password: Password): ApiResult<Unit> {
+        if (PendingPasswordStore.isPending(password)) {
+            pendingPasswords.replace(password)
+            storageManager.refreshPendingPasswords()
+            return ApiResult.Success(Unit)
+        }
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
         val body = passwordBody(payload) + mapOf("id" to password.id, "favorite" to password.favorite)
         return api.call("password/update", "PATCH", body)
@@ -199,6 +252,15 @@ constructor(
     }
 
     suspend fun deletePassword(password: Password): ApiResult<Unit> =
+        if (PendingPasswordStore.isPending(password)) {
+            pendingPasswords.remove(password)
+            storageManager.refreshPendingPasswords()
+            ApiResult.Success(Unit)
+        } else {
+            deleteOnServer(password)
+        }
+
+    private suspend fun deleteOnServer(password: Password): ApiResult<Unit> =
         api.call("password/delete", "DELETE", mapOf("id" to password.id))
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .onSuccess { storageManager.removePassword(password) }

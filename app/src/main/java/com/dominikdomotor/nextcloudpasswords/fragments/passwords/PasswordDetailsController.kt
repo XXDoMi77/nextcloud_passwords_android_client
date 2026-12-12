@@ -235,9 +235,14 @@ class PasswordDetailsController(
         val status = PasswordStatus.from(password.status)
         view.findViewById<ImageButton>(R.id.imageButtonShield).apply {
             contentDescription = activity.getString(R.string.security_status)
+            // An entry that has not reached the server has no rating to show a shield for. It gets an icon of
+            // its own, so "not uploaded yet" never reads as a verdict on the password.
+            if (status == PasswordStatus.PENDING) setImageResource(R.drawable.icon_cloud_upload_24)
             setColorFilter(color(status.colorResId))
             setOnClickListener { uiMessageManager.show(status.explanationResId, UiMessageDuration.LONG) }
         }
+        // Said once on opening as well: the icon alone would be easy to miss.
+        if (status == PasswordStatus.PENDING) uiMessageManager.show(status.explanationResId, UiMessageDuration.LONG)
     }
 
     private fun configureFavorite(view: View, password: Password) {
