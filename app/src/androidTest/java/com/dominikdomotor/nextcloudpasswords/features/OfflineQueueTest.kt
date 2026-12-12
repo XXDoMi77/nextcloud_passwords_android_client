@@ -13,6 +13,7 @@ import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
 import com.dominikdomotor.nextcloudpasswords.ui.PullToRefreshLayout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -45,6 +46,7 @@ class OfflineQueueTest {
                 step("It can be opened while it waits") {
                     openEntry(label)
                     assertEquals("Ui-Test-Offline-1", waitForStored(label)!!.password)
+                    assertNull("A waiting entry offers sharing.", app.findOnAnyWindow(R.id.add_share_recipient))
                 }
             } finally {
                 network(on = true)

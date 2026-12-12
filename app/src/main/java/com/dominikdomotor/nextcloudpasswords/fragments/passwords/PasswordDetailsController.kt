@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.CseCryptoManager
 import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
@@ -117,7 +118,8 @@ class PasswordDetailsController(
         configureFavorite(view, password)
         configureDelete(view, dialog, password)
 
-        if (password.cseType != CseCryptoManager.CSE_TYPE) {
+        // Not for an entry still waiting to be uploaded either: the server has nothing to share yet.
+        if (password.cseType != CseCryptoManager.CSE_TYPE && !PendingPasswordStore.isPending(password)) {
             PasswordShareController(activity, actions, uiMessageManager).addSection(password, fields)
         }
 
