@@ -19,10 +19,14 @@ class SignInTest {
         val password = FeatureRun.argument("password")
         assumeTrue("No `user` and `password` arguments: cannot sign back in.", !user.isNullOrBlank() && !password.isNullOrBlank())
 
-        var server = ""
-        FeatureRun.on("sign-in") {
-            server = storage.settings.value.server
-            Account.signOut(this)
+        // With `signedOut` the app is taken to be signed out already, which is where a failed run leaves it; the
+        // address then comes from `server`, which has to be the full one.
+        var server = FeatureRun.argument("server").orEmpty()
+        if (FeatureRun.argument("signedOut") != "true") {
+            FeatureRun.on("sign-in") {
+                server = storage.settings.value.server
+                Account.signOut(this)
+            }
         }
         Account.signIn(server, user!!, password!!, "sign-in")
     }

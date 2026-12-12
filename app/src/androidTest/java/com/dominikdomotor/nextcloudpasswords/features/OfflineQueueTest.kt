@@ -90,7 +90,9 @@ class OfflineQueueTest {
         val context: Context = ApplicationProvider.getApplicationContext()
         val connectivity = context.getSystemService(ConnectivityManager::class.java)
         val capabilities = connectivity.getNetworkCapabilities(connectivity.activeNetwork) ?: return false
-        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        // A network with internet, checked or not: the emulator can take minutes to mark it as checked, and the sync
+        // below is retried anyway.
+        return capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
     }
 
     private companion object {

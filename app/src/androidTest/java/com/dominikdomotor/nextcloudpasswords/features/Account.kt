@@ -16,9 +16,9 @@ import com.dominikdomotor.nextcloudpasswords.activities.EnterServerURLActivity
 import com.dominikdomotor.nextcloudpasswords.capture.AppDriver
 import com.dominikdomotor.nextcloudpasswords.capture.ScreenCamera
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
+import com.dominikdomotor.nextcloudpasswords.managers.network.createHttpsConnection
 import java.io.File
 import java.net.URL
-import javax.net.ssl.HttpsURLConnection
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -60,7 +60,6 @@ object Account {
         shotsName: String,
         expecting: (StorageManager) -> Boolean = { it.passwords.value.isNotEmpty() },
     ) {
-        val appPassword = requestAppPassword(server, user, password)
         val context: Context = ApplicationProvider.getApplicationContext()
         val shots = File(File(context.cacheDir, "feature-shots"), shotsName)
 
@@ -75,10 +74,16 @@ object Account {
             app.type(checkNotNull(input), server)
             ScreenCamera(shots, app).shoot("sign-in-as-$user")
             app.click(R.id.enter_URL_button)
+            // A test server with a certificate of its own asks to have it trusted first, as it would a user.
+            val trust = app.string(R.string.trust_certificate)
             assertTrue(
                 "Submitting the address did not start a login.",
-                app.waitUntil(FeatureRun.SERVER_WAIT_MILLIS) { storage.settings.value.loginInProgress },
+                app.waitUntil(FeatureRun.SERVER_WAIT_MILLIS) {
+                    if (app.shownButton(trust)) app.clickButton(trust)
+                    storage.settings.value.loginInProgress
+                },
             )
+            val appPassword = requestAppPassword(storage, server, user, password)
 
             // What the server's page hands back once access is granted.
             val link = Uri.parse("nc://login/server:$server&user:$user&password:$appPassword")
@@ -115,8 +120,9 @@ object Account {
     }
 
     /** Asks the server for an app password, the way its login page does on the user's behalf. */
-    private fun requestAppPassword(server: String, user: String, password: String): String {
-        val connection = URL("$server/ocs/v2.php/core/getapppassword?format=json").openConnection() as HttpsURLConnection
+    private fun requestAppPassword(storage: StorageManager, server: String, user: String, password: String): String {
+        // Through the app's own connection, so a certificate trusted on the server screen is trusted here too.
+        val connection = createHttpsConnection(URL("$server/ocs/v2.php/core/getapppassword?format=json"), storage)
         val credentials = Base64.encodeToString("$user:$password".toByteArray(), Base64.NO_WRAP)
         connection.setRequestProperty("Authorization", "Basic $credentials")
         connection.setRequestProperty("OCS-APIRequest", "true")

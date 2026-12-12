@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Owns the shell state: whether we are still signed in, and the E2E unlock prompt. */
@@ -57,12 +59,20 @@ constructor(
      */
     fun syncIfCacheEmpty() {
         if (!repository.settings.value.loggedIn) return
-        if (repository.passwords.value.isNotEmpty() || repository.isSyncing.value) return
-        viewModelScope.launch {
-            repository.sync(showProgress = true).reportFailure(uiMessageManager)
-            repository.downloadFavicons()
-        }
+        if (repository.passwords.value.isNotEmpty() || refill?.isActive == true) return
+        refill =
+            viewModelScope.launch {
+                // A sync already under way may be past the point where it stores the list - clearing the offline
+                // copy during its last requests is enough - so its being busy is no promise of a list. Wait it out
+                // and look again.
+                repository.isSyncing.first { !it }
+                if (repository.passwords.value.isNotEmpty()) return@launch
+                repository.sync(showProgress = true).reportFailure(uiMessageManager)
+                repository.downloadFavicons()
+            }
     }
+
+    private var refill: Job? = null
 
     /** Attempts to open the E2E session; on success triggers a full sync. */
     fun unlock(passphrase: String, storePassphrase: Boolean, onResult: (E2eSessionResult) -> Unit) {

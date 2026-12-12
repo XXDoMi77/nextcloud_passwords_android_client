@@ -39,6 +39,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - After signing out, favicon downloads that were still running kept asking the server with the
   revoked login. A Nextcloud counts those as failed logins and can lock the device's address out for
   a while. They now stop as soon as the account changes.
+- Clearing the offline storage while a sync was finishing could leave the list empty until the tab
+  was pressed again. Going back to the list now waits for that sync and fetches again if needed.
 
 ## 1.0.1
 
