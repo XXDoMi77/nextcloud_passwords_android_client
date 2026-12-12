@@ -3,6 +3,18 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
+## Unreleased
+
+### Added
+
+### Changed
+
+### Fixed
+
+- The autofill popup was unreadable on Samsung devices in dark mode: One UI draws the popup white
+  while the rows used light text. Each row now paints its own background, and takes it and its text
+  colours from the app's palette, so the popup matches the theme you chose.
+
 ## 1.0.1
 
 A round of autofill work, most of it prompted by fill requests that named the wrong field or none at

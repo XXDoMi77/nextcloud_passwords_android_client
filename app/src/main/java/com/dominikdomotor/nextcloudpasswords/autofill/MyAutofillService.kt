@@ -34,6 +34,10 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
+import com.google.gson.Gson
+import com.dominikdomotor.nextcloudpasswords.ui.theme.PaletteGenerator
+import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
+import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeCache
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
 
@@ -50,6 +54,7 @@ class MyAutofillService : AutofillService() {
             // process has written.
             val startedAt = SystemClock.elapsedRealtime()
             storageManager.reloadFromStorage()
+            presentationColors = readPresentationColors()
             val loadedAt = SystemClock.elapsedRealtime()
 
             val fillContext = request.fillContexts.lastOrNull()
@@ -337,6 +342,35 @@ class MyAutofillService : AutofillService() {
             }
             .getOrDefault(structure.activityComponent.packageName)
 
+    /** What a suggestion row is painted with: the app's own palette, in the app's own light or dark mode. */
+    private class PresentationColors(val background: Int, val text: Int, val shaded: Int)
+
+    private var presentationColors: PresentationColors? = null
+
+    /**
+     * The row colours for this request, generated from the same seed and mode the app itself is showing.
+     *
+     * The rows carry their background with them, so nothing depends on what the system paints behind the popup. Null
+     * when the palette cannot be built, which leaves the layout's own black-on-white or white-on-dark pair in place.
+     */
+    private fun readPresentationColors(): PresentationColors? =
+        runCatching {
+                val theme = ThemeCache.read(this)
+                val palette =
+                    PaletteGenerator.generate(
+                        theme.seed,
+                        ThemeApplier.resolvesToDark(this, theme.mode),
+                        theme.mode.isAmoled,
+                        theme.tintedText,
+                    )
+                PresentationColors(
+                    background = palette.getValue("npac_surface_container_high"),
+                    text = palette.getValue("npac_on_surface"),
+                    shaded = palette.getValue("npac_on_surface_variant"),
+                )
+            }
+            .getOrNull()
+
     /** Which corner badge a row wears, and so which of the three choices it is. */
     private enum class Badge(val drawable: Int) {
         USERNAME(AppR.drawable.autofill_presentation_person_24),
@@ -381,6 +415,15 @@ class MyAutofillService : AutofillService() {
                 badge != null -> setImageViewResource(AppR.id.autofill_presentation_icon, badge.drawable)
                 favicon != null -> setImageViewBitmap(AppR.id.autofill_presentation_icon, favicon)
                 icon != null -> setImageViewResource(AppR.id.autofill_presentation_icon, icon)
+            }
+
+            presentationColors?.let { colors ->
+                setInt(AppR.id.autofill_presentation_root, "setBackgroundColor", colors.background)
+                setTextColor(AppR.id.autofill_presentation_title, colors.text)
+                setTextColor(AppR.id.autofill_presentation_subtitle, colors.shaded)
+                // A glyph follows the text; a favicon, badged or not, keeps its own colours.
+                val showsFavicon = composed != null || (badge == null && favicon != null)
+                if (!showsFavicon) setInt(AppR.id.autofill_presentation_icon, "setColorFilter", colors.text)
             }
         }
 

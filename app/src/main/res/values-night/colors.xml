@@ -21,6 +21,7 @@
     -->
     <color name="autofill_presentation_text">#FFFFFFFF</color>
     <color name="autofill_presentation_shaded">#99FFFFFF</color>
+    <color name="autofill_presentation_background">#FF2B2B2B</color>
 
     <!--
         The system splash background.

@@ -23,6 +23,13 @@
     <color name="autofill_presentation_shaded">#99000000</color>
 
     <!--
+        The rows paint their own background instead of trusting the popup's. The system draws that popup
+        and does not always follow night mode: One UI keeps it white while these colours resolve to their
+        night values, which left white text on white.
+    -->
+    <color name="autofill_presentation_background">#FFFFFFFF</color>
+
+    <!--
         The system splash background.
 
         Read by the system before the process starts, so it can never follow a generated palette. Sits

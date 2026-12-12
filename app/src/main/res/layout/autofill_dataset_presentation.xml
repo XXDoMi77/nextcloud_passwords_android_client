@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/autofill_presentation_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="@color/autofill_presentation_background"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingStart="16dp"
