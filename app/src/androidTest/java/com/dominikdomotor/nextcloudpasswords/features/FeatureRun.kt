@@ -2,6 +2,8 @@ package com.dominikdomotor.nextcloudpasswords.features
 
 import android.content.Context
 import android.view.View
+import android.widget.EditText
+import android.widget.ListView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -54,6 +56,12 @@ private constructor(val app: AppDriver, val storage: StorageManager, private val
     fun createPassword(label: String, username: String, secret: String): Password {
         app.click(R.id.add_password_floatingactionbutton)
         app.waitForDialog()
+        // Until the sheet's own fields are there: a message still fading from the step before is a window too, and
+        // it can be taken for the sheet.
+        assertTrue(
+            "The create sheet never showed its fields.",
+            app.waitUntil { runCatching { app.fieldWithHint(app.string(R.string.label)) }.isSuccess },
+        )
         app.type(app.fieldWithHint(app.string(R.string.label)), label)
         app.type(app.fieldWithHint(app.string(R.string.username)), username)
         app.type(app.fieldWithHint(app.string(R.string.password)), secret)
@@ -109,6 +117,54 @@ private constructor(val app: AppDriver, val storage: StorageManager, private val
             },
         )
         app.waitForDialog()
+    }
+
+    /**
+     * Shares the entry whose details card is open with [recipient], and waits for the server to have recorded it.
+     *
+     * Returns once a share with that account is among the stored shares; whether the server has also processed it
+     * is for the caller to wait on.
+     */
+    fun shareOpenEntryWith(recipient: String) {
+        app.clickOnAnyWindow(R.id.add_share_recipient)
+        assertTrue(
+            "The recipient search never opened.",
+            app.waitUntil { app.findOnAnyWindow(R.id.share_recipient_search) != null },
+        )
+        app.type(app.findOnAnyWindow(R.id.share_recipient_search) as EditText, recipient)
+        var row = -1
+        assertTrue(
+            "Searching for '$recipient' found nobody.",
+            app.waitUntil(SERVER_WAIT_MILLIS) {
+                row = recipientRow(recipient)
+                row >= 0
+            },
+        )
+        val list = app.findOnAnyWindow(R.id.share_recipient_list) as ListView
+        AppDriver.onMain {
+            list.performItemClick(list.getChildAt(row - list.firstVisiblePosition), row, list.getItemIdAtPosition(row))
+        }
+        assertTrue("Sharing did not ask first.", app.waitUntil { app.shownButton(app.string(R.string.share)) })
+        val before = storage.shares.value.size
+        app.clickButton(app.string(R.string.share))
+        assertTrue(
+            "No share with '$recipient' came back from the server.",
+            app.waitUntil(SERVER_WAIT_MILLIS) {
+                storage.shares.value.size > before && storage.shares.value.any { it.receiver.id == recipient }
+            },
+        )
+        assertTrue("The recipient search stayed open after sharing.", app.waitUntil { app.findOnAnyWindow(R.id.share_recipient_search) == null })
+    }
+
+    /** Where the suggestion for [recipient] sits in the search results, or -1 while it is not there. */
+    private fun recipientRow(recipient: String): Int {
+        val list = app.findOnAnyWindow(R.id.share_recipient_list) as? ListView ?: return -1
+        var at = -1
+        AppDriver.onMain {
+            val adapter = list.adapter ?: return@onMain
+            at = (0 until adapter.count).firstOrNull { adapter.getItem(it).toString().contains(recipient, ignoreCase = true) } ?: -1
+        }
+        return at
     }
 
     /** Deletes the entry whose details card is open, through the confirmation it asks for. */

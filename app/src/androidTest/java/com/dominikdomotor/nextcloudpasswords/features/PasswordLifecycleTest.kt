@@ -11,7 +11,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Walks one password through its whole life against a real server: created, looked at, edited, deleted.
+ * Walks one password through its whole life against a real server: created, looked at, edited, starred, deleted.
  *
  * Driven through the screens a user goes through, and checked against what the server sent back rather than against
  * what the screen shows. An entry only gets a server id by having been stored there, so "it has one, and the list
@@ -59,6 +59,15 @@ class PasswordLifecycleTest {
                 val edited = waitForStored(label) { it.username == SECOND_USERNAME }
                 assertNotNull("The edited username never reached the stored entry.", edited)
                 assertEquals("The edit made a second entry instead of changing the first.", created.id, edited!!.id)
+            }
+
+            step("Mark it as a favourite") {
+                if (app.dialogRoot() == null) openEntry(label)
+                app.clickOnAnyWindow(R.id.imageButtonStar)
+                assertNotNull(
+                    "The star never reached the stored entry.",
+                    waitForStored(label) { it.favorite },
+                )
             }
 
             step("Delete it") {

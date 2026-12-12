@@ -34,6 +34,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   yet is marked as waiting.
 - After signing in through a link that carries the login back to the app, the password list stayed
   empty until the app was left and reopened. The first sync now starts as soon as the login is saved.
+- Signing out and straight into another account could also leave the list empty, because the new
+  account's first sync waited behind the old account's favicon downloads.
 
 ## 1.0.1
 

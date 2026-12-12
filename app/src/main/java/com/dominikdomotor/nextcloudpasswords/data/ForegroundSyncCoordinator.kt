@@ -26,6 +26,21 @@ constructor(private val repository: PasswordRepository, private val uiMessageMan
 
     fun onEnterForeground() {
         if (job?.isActive == true) return
+        start()
+    }
+
+    /**
+     * Syncs for an account that has just signed in.
+     *
+     * Not guarded like the foreground sync: whatever is still running belongs to the account before this one - its
+     * favicons can take minutes to trickle in - and waiting behind it would leave the new account's list empty.
+     */
+    fun onSignedIn() {
+        job?.cancel()
+        start()
+    }
+
+    private fun start() {
         job =
             scope.launch {
                 repository.load()

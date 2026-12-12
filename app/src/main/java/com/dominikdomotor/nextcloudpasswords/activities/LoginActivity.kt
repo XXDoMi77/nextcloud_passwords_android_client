@@ -201,7 +201,7 @@ class LoginActivity : BaseActivity() {
         loginCompleted = true
         // The first sync normally rides on the app coming back to the foreground, which has already happened here:
         // the link brought this screen forward before there was an account to sync. So it is asked for by name.
-        foregroundSync.onEnterForeground()
+        foregroundSync.onSignedIn()
         val intent =
             Intent(this, OverviewActivity::class.java).apply {
                 flags =
