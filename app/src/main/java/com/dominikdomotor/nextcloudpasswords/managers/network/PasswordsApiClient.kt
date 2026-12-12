@@ -83,6 +83,20 @@ class PasswordsApiClient @Inject constructor(private val storageManager: Storage
             }
         }
 
+    /**
+     * Asks the server to process shares now rather than on its next cron tick.
+     *
+     * Sharing a password only records the share. The recipient's copy is made, and later edits carried across, by a
+     * background job, which on a server running Nextcloud's default "AJAX" cron can be minutes or hours away. The
+     * server offers this route so a client does not have to wait for it, and its own web interface calls it the same
+     * way.
+     */
+    suspend fun runSharingJob(): ApiResult<Unit> {
+        val server = storageManager.settings.value.server
+        if (server.isBlank()) return ApiResult.Failure(FailureReason.UNAUTHORIZED)
+        return requestUrl(URL("$server/index.php/apps/passwords/cron/sharing")) {}
+    }
+
     /** Issues a request whose response body is not needed. */
     suspend fun call(path: String, method: String = "GET", body: Any? = null): ApiResult<Unit> =
         request(path, method, body) {}

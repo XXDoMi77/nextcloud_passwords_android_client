@@ -17,6 +17,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - A Nextcloud on your own network whose self-signed certificate was issued for another name, as
   happens when you reach it by IP address, was refused with "doesn't seem to point to a Nextcloud
   server". The certificate prompt now appears for it too, and says that the name differs.
+- A password shared with someone could take minutes to reach them, or much longer on a server
+  without a system cron. The app now asks the server to process shares right after sharing and at
+  the start of every sync, the way the web interface does. A share the server has not carried across
+  yet is marked as waiting.
 
 ## 1.0.1
 

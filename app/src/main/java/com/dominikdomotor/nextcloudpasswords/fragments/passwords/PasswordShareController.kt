@@ -162,7 +162,11 @@ class PasswordShareController(
         actions.outgoingSharesFor(password.id).forEach { share ->
             val shareView =
                 activity.layoutInflater.inflate(R.layout.password_edit_bottom_sheet_dialog_share_item, container, false)
-            shareView.findViewById<TextView>(R.id.share_name).text = share.receiver.name
+            // Said on the row while the server has not carried the share, or a change to it, across yet: until
+            // then the recipient does not have what this row shows.
+            shareView.findViewById<TextView>(R.id.share_name).text =
+                if (share.updatePending) activity.getString(R.string.share_pending, share.receiver.name)
+                else share.receiver.name
             configurePermissionButton(shareView.findViewById(R.id.allow_edit), share.editable, R.string.allow_editing) {
                 actions.updateShare(share.id, !share.editable, share.shareable) { renderExistingShares() }
             }

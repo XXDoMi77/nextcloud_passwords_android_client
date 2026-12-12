@@ -116,6 +116,12 @@ constructor(
             E2eSessionResult.FAILED -> return ApiResult.Failure(FailureReason.NETWORK)
         }
 
+        // Before the pull, so what was waiting comes back in the list the server sends.
+
+        // Also before the pull: a password someone has just shared with this account does not exist here until
+        // the server's sharing job has run, and this is what makes it run now.
+        api.runSharingJob()
+
         pullPasswords().onFailure {
             return it
         }
@@ -271,18 +277,29 @@ constructor(
                 mapOf("password" to password.id, "receiver" to receiverId, "editable" to false, "shareable" to false),
             )
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .also { if (it.isSuccess) pullShares() }
+            .also { if (it.isSuccess) refreshSharesAfterChange() }
+    }
+
+    /**
+     * Has the server act on a share that was just created or changed, then reads the shares back.
+     *
+     * Without the first step the recipient sees nothing until the server's next cron tick. Its failure is not
+     * reported: the share itself went through, and the server will still get to it on its own schedule.
+     */
+    private suspend fun refreshSharesAfterChange() {
+        api.runSharingJob()
+        pullShares()
     }
 
     suspend fun updateShare(shareId: String, editable: Boolean, shareable: Boolean): ApiResult<Unit> =
         api.call("share/update", "PATCH", mapOf("id" to shareId, "editable" to editable, "shareable" to shareable))
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .also { if (it.isSuccess) pullShares() }
+            .also { if (it.isSuccess) refreshSharesAfterChange() }
 
     suspend fun revokeShare(shareId: String): ApiResult<Unit> =
         api.call("share/delete", "DELETE", mapOf("id" to shareId))
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .also { if (it.isSuccess) pullShares() }
+            .also { if (it.isSuccess) refreshSharesAfterChange() }
 
     suspend fun searchShareRecipients(search: String, limit: Int = 20): ApiResult<Map<String, String>> {
         val encoded = URLEncoder.encode(search, Charsets.UTF_8.name())
