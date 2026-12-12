@@ -10,10 +10,12 @@ import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.data.ForegroundSyncCoordinator
 import com.dominikdomotor.nextcloudpasswords.data.LoginCallbackParser
 import com.dominikdomotor.nextcloudpasswords.managers.network.createHttpsConnection
 import com.dominikdomotor.nextcloudpasswords.services.LoginPollingService
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 import java.io.IOException
 import java.net.URL
 import java.net.URLEncoder
@@ -25,6 +27,8 @@ import org.json.JSONObject
 
 @AndroidEntryPoint
 class LoginActivity : BaseActivity() {
+    @Inject lateinit var foregroundSync: ForegroundSyncCoordinator
+
     private var loginCompleted = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -195,6 +199,9 @@ class LoginActivity : BaseActivity() {
         }
 
         loginCompleted = true
+        // The first sync normally rides on the app coming back to the foreground, which has already happened here:
+        // the link brought this screen forward before there was an account to sync. So it is asked for by name.
+        foregroundSync.onEnterForeground()
         val intent =
             Intent(this, OverviewActivity::class.java).apply {
                 flags =

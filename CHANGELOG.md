@@ -32,6 +32,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   without a system cron. The app now asks the server to process shares right after sharing and at
   the start of every sync, the way the web interface does. A share the server has not carried across
   yet is marked as waiting.
+- After signing in through a link that carries the login back to the app, the password list stayed
+  empty until the app was left and reopened. The first sync now starts as soon as the login is saved.
 
 ## 1.0.1
 
