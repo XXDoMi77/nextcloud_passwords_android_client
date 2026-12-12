@@ -56,7 +56,22 @@ class PasswordDetailsController(
 
         val label = addField(fields, R.string.name, password.label, copyLabel = "name")
         val username = addField(fields, R.string.username, password.username, copyLabel = "username")
-        val secret = addField(fields, R.string.password, password.password, copyLabel = "password")
+        val secret =
+            addField(
+                fields,
+                R.string.password,
+                password.password,
+                copyLabel = "password",
+                inputType =
+                    InputType.TYPE_CLASS_TEXT or
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD or
+                        InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            )
+        // Masked until asked for, so opening an entry next to someone else gives nothing away. The eye is the
+        // same one the create sheet has; the setting only decides which way it starts.
+        secret.layout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+        secret.setEditable(false)
+        if (!actions.settings.hidePasswords) secret.endIcon()?.performClick()
         val url = addField(fields, R.string.url, password.url, copyLabel = null)
         val notes =
             addField(
@@ -264,7 +279,12 @@ class PasswordDetailsController(
         fun setEditable(editable: Boolean) {
             input.isEnabled = editable
             layout.isEnabled = editable
+            // Disabling the box disables the icon inside it too, and the eye has to work on a read-only card:
+            // that is when a password is looked up.
+            endIcon()?.isEnabled = true
         }
+
+        fun endIcon(): View? = layout.findViewById(com.google.android.material.R.id.text_input_end_icon)
     }
 
     private companion object {

@@ -7,6 +7,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Added
 
+- **Hidden passwords.** A password's details now open with the password masked, and the same eye as
+  on the create sheet reveals it, so opening an entry next to someone gives nothing away. A new
+  "Hide passwords" switch under Security sets whether they start hidden (the default) or shown.
+
 ### Changed
 
 ### Fixed

@@ -34,6 +34,8 @@ data class Settings(
     @SerializedName("autofillUsernameWords") var autofillUsernameWords: List<String> = HintWords.DEFAULT_USERNAME_WORDS,
     @SerializedName("autofillPasswordWords") var autofillPasswordWords: List<String> = HintWords.DEFAULT_PASSWORD_WORDS,
     @SerializedName("allowScreenshots") var allowScreenshots: Boolean = true,
+    /** Whether a password's details open with the password masked, to be revealed with the eye. */
+    @SerializedName("hidePasswords") var hidePasswords: Boolean = true,
     /** Whether a copied password is taken back out of the clipboard again. */
     @SerializedName("clearClipboard") var clearClipboard: Boolean = true,
     /** How long a copied password stays on the clipboard, in seconds. */

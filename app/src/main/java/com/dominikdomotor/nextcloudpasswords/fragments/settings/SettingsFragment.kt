@@ -90,6 +90,7 @@ class SettingsFragment : Fragment() {
         view.findViewById<SwitchCompat>(R.id.excludeSimilarCharactersSettingSwitch).isChecked =
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
+        view.findViewById<SwitchCompat>(R.id.hidePasswordsSettingSwitch).isChecked = settings.hidePasswords
         view.findViewById<SwitchCompat>(R.id.tintedTextSettingSwitch).isChecked = settings.tintedText
         view.findViewById<SwitchCompat>(R.id.clearClipboardSettingSwitch).isChecked = settings.clearClipboard
 
@@ -249,6 +250,9 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setUpSecuritySection(view: View) {
+        view.bindSwitchRow(R.id.hidePasswordsSettingSwitch) { enabled ->
+            viewModel.update { it.hidePasswords = enabled }
+        }
         view.bindSwitchRow(R.id.allowScreenshotsSettingSwitch) { enabled ->
             viewModel.update { it.allowScreenshots = enabled }
             requireActivity().window.apply {

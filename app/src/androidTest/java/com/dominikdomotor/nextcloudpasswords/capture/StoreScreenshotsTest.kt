@@ -113,6 +113,8 @@ class StoreScreenshotsTest {
 
             openEntry(app, detail)
             app.waitForDialog()
+            // The card opens with the password masked; the picture is of an entry being read.
+            if (checkNotNull(storage).settings.value.hidePasswords) app.revealPassword(app.string(R.string.password))
             camera.shoot("06-password-detail")
             app.closeDialog()
             // Back closes the search, which the list behind the next sheet should not be filtered by - twice if the

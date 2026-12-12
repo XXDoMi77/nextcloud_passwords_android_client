@@ -71,6 +71,8 @@
     <string name="manual_autofill_fallback_description">Passwortauswahl für nicht erkannte Textfelder anbieten</string>
     <string name="autofill_blocked_apps">Für Autofill gesperrte Apps</string>
     <string name="autofill_blocked_apps_description">Apps auswählen, in denen niemals Autofill-Vorschläge erscheinen sollen</string>
+    <string name="hide_passwords">Passwörter verbergen</string>
+    <string name="hide_passwords_description">Die Details eines Passworts mit verdecktem Passwort öffnen. Das Auge im Feld zeigt es an.</string>
     <string name="allow_screenshots">Screenshots erlauben</string>
     <string name="allow_screenshots_description">Screenshots und Bildschirmaufnahmen erlauben, während die App sichtbar ist</string>
     <string name="completely_logout_of_the_application">Vollständig aus der App abmelden</string>
