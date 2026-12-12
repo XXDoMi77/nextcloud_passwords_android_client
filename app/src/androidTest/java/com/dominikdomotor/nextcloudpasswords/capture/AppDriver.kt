@@ -2,12 +2,15 @@ package com.dominikdomotor.nextcloudpasswords.capture
 
 import android.app.Activity
 import android.graphics.Rect
+import android.os.Looper
 import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inspector.WindowInspector
+import android.widget.Button
 import android.widget.EditText
+import android.widget.TextView
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.FragmentActivity
@@ -132,6 +135,27 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         onMain { shown = findText(topRoot(), text) != null }
         return shown
     }
+
+    /**
+     * Whether a view on any of the app's windows reads [text].
+     *
+     * For a dialog opened over a sheet: two windows are up besides the activity's, and which of them the platform
+     * lists last is not something to lean on.
+     */
+    fun shownTextOnAnyWindow(text: String): Boolean {
+        var shown = false
+        onMain { shown = windowReading(text) != null }
+        return shown
+    }
+
+    /** Clicks the view reading [text] on whichever of the app's windows has it. */
+    fun clickTextOnAnyWindow(text: String) = onMain {
+        val window = checkNotNull(windowReading(text)) { "no window has a view reading '$text'" }
+        clickable(checkNotNull(findText(window, text))).performClick()
+    }
+
+    private fun windowReading(text: String): View? =
+        WindowInspector.getGlobalWindowViews().firstOrNull { it.isShown && findText(it, text) != null }
 
     /** Whether some view inside the view with [containerId] currently reads [text]. */
     fun shownTextIn(containerId: Int, text: String): Boolean {
@@ -270,7 +294,85 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
     }
 
     /** The window a tap would reach: the dialog if one is up, the activity otherwise. */
-    private fun topRoot(): View = dialogRoot() ?: decor
+    private fun topRoot(): View = windows().firstOrNull { it.hasWindowFocus() } ?: dialogRoot() ?: decor
+
+    /** Every window of the app that is on screen: the activity, and any sheets and dialogs over it. */
+    private fun windows(): List<View> =
+        WindowInspector.getGlobalWindowViews().filter { it.isAttachedToWindow && it.isShown }
+
+    /** The view with [id] on whichever window has one showing, or null. */
+    fun findOnAnyWindow(id: Int): View? {
+        var found: View? = null
+        onMain { found = windows().firstNotNullOfOrNull { w -> w.findViewById<View>(id)?.takeIf { it.isShown } } }
+        return found
+    }
+
+    /** Clicks the view with [id] on whichever window is showing it. */
+    fun clickOnAnyWindow(id: Int) {
+        val view = checkNotNull(findOnAnyWindow(id)) { "no window shows ${name(id)}" }
+        onMain { view.performClick() }
+    }
+
+    /**
+     * Presses the button labelled [text], on whichever window has it.
+     *
+     * A button, not any view with that text: a dialog titled "Create folder" has a button of the same name, and the
+     * title comes first in the tree.
+     */
+    fun clickButton(text: String) = onMain {
+        val button =
+            windows().firstNotNullOfOrNull { window ->
+                val found = ArrayList<View>()
+                window.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)
+                found.firstOrNull { it is Button && it.isShown && it.text.toString() == text }
+            }
+        checkNotNull(button) { "no button is labelled '$text'" }.performClick()
+    }
+
+    /** Whether a button labelled [text] is showing on any window. */
+    fun shownButton(text: String): Boolean {
+        var shown = false
+        onMain {
+            shown =
+                windows().any { window ->
+                    val found = ArrayList<View>()
+                    window.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)
+                    found.any { it is Button && it.isShown && it.text.toString() == text }
+                }
+        }
+        return shown
+    }
+
+    /**
+     * Clicks the child with [childId] of the row that reads [text] - the bin on one folder's row, say.
+     *
+     * Walks out from the text to the nearest ancestor that has such a child, so it does not need to know how a row is
+     * built.
+     */
+    fun clickInRowReading(text: String, childId: Int) = onMain {
+        val label =
+            checkNotNull(windows().firstNotNullOfOrNull { findExactText(it, text) }) { "no view reads '$text'" }
+        var ancestor: View? = label.parent as? View
+        var target: View? = null
+        while (ancestor != null && target == null) {
+            target = ancestor.findViewById(childId)
+            ancestor = ancestor.parent as? View
+        }
+        checkNotNull(target) { "the row reading '$text' has no ${name(childId)}" }.performClick()
+    }
+
+    /** Clicks the view that reads exactly [text], or the nearest clickable view around it, on any window. */
+    fun clickExactText(text: String) = onMain {
+        val label =
+            checkNotNull(windows().firstNotNullOfOrNull { findExactText(it, text) }) { "no view reads '$text'" }
+        clickable(label).performClick()
+    }
+
+    private fun findExactText(root: View, text: String): View? {
+        val found = ArrayList<View>()
+        root.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)
+        return found.firstOrNull { it.isShown && (it as? TextView)?.text?.toString() == text }
+    }
 
     private fun name(id: Int): String = InstrumentationRegistry.getInstrumentation().targetContext.resources.getResourceEntryName(id)
 
@@ -308,6 +410,16 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         const val FIRST_SYNC_MILLIS = 90_000L
         const val POLL_MILLIS = 200L
 
-        fun onMain(block: () -> Unit) = InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
+        /**
+         * Runs [block] on the main thread, from wherever it is called.
+         *
+         * Straight away when already there: [waitUntil] evaluates its condition on the main thread, and the
+         * instrumentation refuses to be asked for the main thread from the main thread. That refusal was swallowed
+         * by the wait, so a condition built from this class's own helpers was quietly never true.
+         */
+        fun onMain(block: () -> Unit) {
+            if (Looper.myLooper() == Looper.getMainLooper()) block()
+            else InstrumentationRegistry.getInstrumentation().runOnMainSync(block)
+        }
     }
 }
