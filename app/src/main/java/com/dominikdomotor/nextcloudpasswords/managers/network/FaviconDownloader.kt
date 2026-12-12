@@ -54,6 +54,7 @@ constructor(
     suspend fun downloadMissing() = coroutineScope {
         val server = storageManager.settings.value.server
         if (server.isBlank()) return@coroutineScope
+        val token = storageManager.settings.value.token
 
         // Off the caller's thread: this is one file-existence check per password, and every caller runs in a view
         // model scope, so on a large account working out what is missing was itself a stutter on the main thread.
@@ -74,6 +75,9 @@ constructor(
                     // requests, eight in flight is just eight rejections, and which of them are refused is arbitrary.
                     if (worker >= throttle.maxInFlight(CONCURRENCY)) return@launch
                     if (reportStopIfExhausted(stopReported)) return@launch
+                    // Signed out, or into another account, since this run began. Carrying on would send a revoked
+                    // token once per remaining password, and a server counts each of those as a failed login.
+                    if (storageManager.settings.value.token != token) return@launch
                     val index = next.getAndIncrement()
                     if (index >= missing.size) return@launch
                     fetchWithRetry(server, missing[index])

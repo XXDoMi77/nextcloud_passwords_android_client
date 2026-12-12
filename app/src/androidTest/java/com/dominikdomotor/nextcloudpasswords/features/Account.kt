@@ -7,6 +7,10 @@ import android.util.Base64
 import android.widget.EditText
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.dominikdomotor.nextcloudpasswords.activities.LoginActivity
+import com.dominikdomotor.nextcloudpasswords.activities.OverviewActivity
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.activities.EnterServerURLActivity
 import com.dominikdomotor.nextcloudpasswords.capture.AppDriver
@@ -58,7 +62,7 @@ object Account {
     ) {
         val appPassword = requestAppPassword(server, user, password)
         val context: Context = ApplicationProvider.getApplicationContext()
-        val shots = File(File(context.filesDir, "feature-shots"), shotsName)
+        val shots = File(File(context.cacheDir, "feature-shots"), shotsName)
 
         ActivityScenario.launch(EnterServerURLActivity::class.java).use { scenario ->
             val app = AppDriver(scenario)
@@ -90,7 +94,24 @@ object Account {
                 "Signed in as $user, but the first sync did not bring what was expected.",
                 app.waitUntil(FIRST_SYNC_MILLIS) { expecting(storage) },
             )
+            // The login screen hands over to the list on its own. Until that has happened, starting the list from a
+            // test collides with it, and the start never returns.
+            assertTrue(
+                "The app did not open its list after signing in.",
+                app.waitUntil(FeatureRun.SERVER_WAIT_MILLIS) { listIsUp() },
+            )
         }
+    }
+
+    private fun listIsUp(): Boolean {
+        var up = false
+        AppDriver.onMain {
+            val registry = ActivityLifecycleMonitorRegistry.getInstance()
+            up = Stage.entries.any { stage ->
+                stage != Stage.DESTROYED && registry.getActivitiesInStage(stage).any { it is OverviewActivity && !it.isFinishing }
+            } && registry.getActivitiesInStage(Stage.RESUMED).none { it is LoginActivity }
+        }
+        return up
     }
 
     /** Asks the server for an app password, the way its login page does on the user's behalf. */
@@ -99,6 +120,8 @@ object Account {
         val credentials = Base64.encodeToString("$user:$password".toByteArray(), Base64.NO_WRAP)
         connection.setRequestProperty("Authorization", "Basic $credentials")
         connection.setRequestProperty("OCS-APIRequest", "true")
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
         val body = connection.inputStream.bufferedReader().use { it.readText() }
         return JSONObject(body).getJSONObject("ocs").getJSONObject("data").getString("apppassword")
     }

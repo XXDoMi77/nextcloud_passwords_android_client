@@ -307,6 +307,20 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         return found
     }
 
+    /** The plain text field showing [hint] as its placeholder, on whichever window has one, or null. */
+    fun editTextWithHint(hint: String): EditText? {
+        var found: EditText? = null
+        onMain { found = windows().firstNotNullOfOrNull { findEditTextWithHint(it, hint) } }
+        return found
+    }
+
+    private fun findEditTextWithHint(view: View, hint: String): EditText? {
+        if (view is EditText && view.isShown && view.hint?.toString() == hint) return view
+        if (view !is ViewGroup) return null
+        for (i in 0 until view.childCount) findEditTextWithHint(view.getChildAt(i), hint)?.let { return it }
+        return null
+    }
+
     /** Clicks the view with [id] on whichever window is showing it. */
     fun clickOnAnyWindow(id: Int) {
         val view = checkNotNull(findOnAnyWindow(id)) { "no window shows ${name(id)}" }

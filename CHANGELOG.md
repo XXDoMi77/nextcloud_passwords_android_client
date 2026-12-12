@@ -36,6 +36,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
   empty until the app was left and reopened. The first sync now starts as soon as the login is saved.
 - Signing out and straight into another account could also leave the list empty, because the new
   account's first sync waited behind the old account's favicon downloads.
+- After signing out, favicon downloads that were still running kept asking the server with the
+  revoked login. A Nextcloud counts those as failed logins and can lock the device's address out for
+  a while. They now stop as soon as the account changes.
 
 ## 1.0.1
 

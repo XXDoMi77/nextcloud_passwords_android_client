@@ -31,11 +31,12 @@ import org.junit.Assume.assumeTrue
  *     -e server <host of the test instance>
  *
  * Every step is photographed when it ends, and photographed again with `FAILED` in the name if it throws, so a failed
- * run shows the screen it failed on rather than only the line. The pictures land in the app's files directory under
- * `feature-shots/<test name>/`, numbered in the order the steps ran.
+ * run shows the screen it failed on rather than only the line. The pictures land in the app's cache directory under
+ * `feature-shots/<test name>/` - the cache rather than the files directory, which signing out empties - numbered in the order the steps ran.
  */
 class FeatureRun
-private constructor(val app: AppDriver, val storage: StorageManager, private val camera: ScreenCamera) {
+private constructor(val app: AppDriver, val storage: StorageManager, val shots: File) {
+    private val camera = ScreenCamera(shots, app)
     private var stepNumber = 0
 
     /** Runs [action] as the step called [name], and photographs the screen it leaves behind. */
@@ -54,6 +55,14 @@ private constructor(val app: AppDriver, val storage: StorageManager, private val
 
     /** Creates an entry through the sheet the + button opens and waits for the server's copy of it. */
     fun createPassword(label: String, username: String, secret: String): Password {
+        fillAndSaveNewPassword(label, username, secret)
+        val created = waitForStored(label) { !PendingPasswordStore.isPending(it) }
+        assertNotNull("'$label' never came back from the server with an id of its own.", created)
+        return created!!
+    }
+
+    /** Fills in the sheet the + button opens and saves it, without waiting for where the entry ends up. */
+    fun fillAndSaveNewPassword(label: String, username: String, secret: String) {
         app.click(R.id.add_password_floatingactionbutton)
         app.waitForDialog()
         // Until the sheet's own fields are there: a message still fading from the step before is a window too, and
@@ -67,9 +76,6 @@ private constructor(val app: AppDriver, val storage: StorageManager, private val
         app.type(app.fieldWithHint(app.string(R.string.password)), secret)
         app.clickDescription(app.string(R.string.save_password))
         assertTrue("The create sheet did not close after saving.", app.waitUntil { app.dialogRoot() == null })
-        val created = waitForStored(label) { !PendingPasswordStore.isPending(it) }
-        assertNotNull("'$label' never came back from the server with an id of its own.", created)
-        return created!!
     }
 
     /** The stored entry labelled [label] once it satisfies [condition], or null if it never does. */
@@ -180,29 +186,52 @@ private constructor(val app: AppDriver, val storage: StorageManager, private val
 
     companion object {
         const val SERVER_WAIT_MILLIS = 30_000L
+        private const val ASK_WAIT_MILLIS = 4_000L
         private const val SHOTS_DIR = "feature-shots"
 
         fun argument(name: String): String? = InstrumentationRegistry.getArguments().getString(name)
 
         /** Launches the app, checks it is signed in to the named test server, and hands the run to [body]. */
-        fun on(testName: String, body: FeatureRun.() -> Unit) {
+        /**
+         * Types the passphrase of an end-to-end encrypted account if the app asks for it.
+         *
+         * Only with the runner argument `e2ePassphrase`, and only for the few seconds the question takes to appear;
+         * an account without encryption never asks.
+         */
+        fun unlockIfAsked(app: AppDriver, mustAsk: Boolean = false) {
+            val passphrase = argument("e2ePassphrase")
+            if (passphrase.isNullOrBlank()) return
+            val hint = app.string(R.string.e2e_passphrase)
+            val asked = app.waitUntil(if (mustAsk) SERVER_WAIT_MILLIS else ASK_WAIT_MILLIS) { app.editTextWithHint(hint) != null }
+            if (mustAsk) assertTrue("The encrypted account never asked for its passphrase.", asked)
+            if (!asked) return
+            app.type(app.editTextWithHint(hint)!!, passphrase)
+            app.clickButton(app.string(R.string.unlock))
+            assertTrue(
+                "The passphrase did not unlock the account.",
+                app.waitUntil(SERVER_WAIT_MILLIS) { app.editTextWithHint(hint) == null },
+            )
+        }
+
+        fun on(testName: String, beforeRows: (AppDriver) -> Unit = ::unlockIfAsked, body: FeatureRun.() -> Unit) {
             val expectedServer = argument("server")
             assumeTrue("No `server` argument: not touching whatever account is signed in.", !expectedServer.isNullOrBlank())
 
             val context: Context = ApplicationProvider.getApplicationContext()
-            val shots = File(File(context.filesDir, SHOTS_DIR), testName).apply { deleteRecursively() }
+            val shots = File(File(context.cacheDir, SHOTS_DIR), testName).apply { deleteRecursively() }
 
             ActivityScenario.launch(OverviewActivity::class.java).use { scenario ->
                 lateinit var storage: StorageManager
                 scenario.onActivity { storage = it.storageManager }
                 val app = AppDriver(scenario)
+                beforeRows(app)
                 assertTrue("The app is not signed in, or the list never loaded.", app.waitForRows())
                 val server = storage.settings.value.server
                 assumeTrue(
                     "Signed in to $server, which is not the test server '$expectedServer'.",
                     server.contains(expectedServer!!),
                 )
-                FeatureRun(app, storage, ScreenCamera(shots, app)).body()
+                FeatureRun(app, storage, shots).body()
             }
         }
     }
