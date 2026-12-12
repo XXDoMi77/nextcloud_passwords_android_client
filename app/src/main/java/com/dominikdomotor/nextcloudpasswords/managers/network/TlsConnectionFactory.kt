@@ -7,12 +7,14 @@ import java.security.MessageDigest
 import java.security.SecureRandom
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
+import javax.net.ssl.HostnameVerifier
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManager
 import javax.net.ssl.X509TrustManager
 
-data class ServerCertificateInfo(val sha256: String, val expiresAtMillis: Long)
+/** [nameMatches] is false when the certificate was issued for a different name than the one that was typed. */
+data class ServerCertificateInfo(val sha256: String, val expiresAtMillis: Long, val nameMatches: Boolean = true)
 
 fun createHttpsConnection(url: URL, storageManager: StorageManager): HttpsURLConnection {
     require(url.protocol.equals("https", ignoreCase = true)) { "HTTPS is required" }
@@ -23,6 +25,10 @@ fun createHttpsConnection(url: URL, storageManager: StorageManager): HttpsURLCon
             settings.trustedCertificateSha256.isNotBlank()
     ) {
         connection.sslSocketFactory = pinnedSocketFactory(settings.trustedCertificateSha256)
+        // The pin already says exactly which certificate is acceptable, which is a stronger statement than the name
+        // inside it. A home server is routinely reached by an address its certificate never mentions - its IP, or a
+        // name the router made up - and checking the name as well would only lock those out.
+        connection.hostnameVerifier = HostnameVerifier { _, _ -> true }
     }
     return connection
 }
@@ -31,14 +37,20 @@ fun inspectServerCertificate(url: URL): ServerCertificateInfo {
     require(url.protocol.equals("https", ignoreCase = true)) { "HTTPS is required" }
     val connection = url.openConnection() as HttpsURLConnection
     connection.sslSocketFactory = socketFactory(TrustAllCertificates)
-    connection.hostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()
+    // The name is checked but not enforced: a mismatch is something to tell the user about, not a reason to refuse
+    // to show them the certificate at all.
+    var nameMatches = true
+    connection.hostnameVerifier = HostnameVerifier { host, session ->
+        nameMatches = HttpsURLConnection.getDefaultHostnameVerifier().verify(host, session)
+        true
+    }
     connection.connectTimeout = CERTIFICATE_PROBE_TIMEOUT_MILLIS
     connection.readTimeout = CERTIFICATE_PROBE_TIMEOUT_MILLIS
     connection.instanceFollowRedirects = false
     return try {
         connection.connect()
         val certificate = connection.serverCertificates.first() as X509Certificate
-        ServerCertificateInfo(sha256 = sha256(certificate), expiresAtMillis = certificate.notAfter.time)
+        ServerCertificateInfo(sha256(certificate), certificate.notAfter.time, nameMatches)
     } finally {
         connection.disconnect()
     }

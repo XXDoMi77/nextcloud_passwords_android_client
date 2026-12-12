@@ -14,6 +14,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - The autofill popup was unreadable on Samsung devices in dark mode: One UI draws the popup white
   while the rows used light text. Each row now paints its own background, and takes it and its text
   colours from the app's palette, so the popup matches the theme you chose.
+- A Nextcloud on your own network whose self-signed certificate was issued for another name, as
+  happens when you reach it by IP address, was refused with "doesn't seem to point to a Nextcloud
+  server". The certificate prompt now appears for it too, and says that the name differs.
 
 ## 1.0.1
 

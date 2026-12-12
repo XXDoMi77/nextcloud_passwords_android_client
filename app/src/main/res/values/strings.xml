@@ -9,6 +9,7 @@
     <string name="untrusted_certificate">Untrusted certificate</string>
     <string name="untrusted_certificate_warning">The certificate for %1$s is not trusted by Android. Trusting an unverified certificate can expose your passwords to interception. Verify this SHA-256 fingerprint with your server administrator before continuing:\n\n%2$s\n\nExpires: %3$s</string>
     <string name="trust_certificate">Trust certificate</string>
+    <string name="certificate_name_mismatch">This certificate was issued for a different address than %1$s. That is common for a server on your own network, and a warning sign anywhere else.</string>
     <string name="whitespaces_in_url_alert_message">The URL can\'t contain whitespaces, did you mean?</string>
     <string name="logout">Logout</string>
     <string name="password_list_fetch_successful">Successfully fetched all Passwords.</string>

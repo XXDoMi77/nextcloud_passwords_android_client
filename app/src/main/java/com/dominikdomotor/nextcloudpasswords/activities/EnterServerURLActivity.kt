@@ -18,7 +18,7 @@ import java.net.URL
 import java.text.DateFormat
 import java.util.Date
 import javax.net.ssl.HttpsURLConnection
-import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLException
 import org.json.JSONObject
 
 @AndroidEntryPoint
@@ -116,7 +116,7 @@ class EnterServerURLActivity : BaseActivity() {
                         if (isNextcloud) openLogin(serverUrl)
                         else showMessage(R.string.this_URL_doesnt_seem_to_point_to_a_nextcloud_server)
                     }
-                } catch (_: SSLHandshakeException) {
+                } catch (_: SSLException) {
                     if (allowCertificatePrompt) showCertificatePrompt(serverUrl, urlInput) else showServerError()
                 } catch (_: Exception) {
                     showServerError()
@@ -138,7 +138,10 @@ class EnterServerURLActivity : BaseActivity() {
         val expiry = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(certificate.expiresAtMillis))
         AppDialog(this)
             .title(R.string.untrusted_certificate)
-            .message(getString(R.string.untrusted_certificate_warning, serverUrl.host, certificate.sha256, expiry))
+            .message(
+                getString(R.string.untrusted_certificate_warning, serverUrl.host, certificate.sha256, expiry) +
+                    if (certificate.nameMatches) "" else "\n\n" + getString(R.string.certificate_name_mismatch, serverUrl.host)
+            )
             .button(R.string.cancel)
             .button(R.string.trust_certificate) {
                 storageManager.updateSettings {

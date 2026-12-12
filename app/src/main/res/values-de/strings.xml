@@ -9,6 +9,7 @@
     <string name="untrusted_certificate">Nicht vertrauenswürdiges Zertifikat</string>
     <string name="untrusted_certificate_warning">Das Zertifikat für %1$s wird von Android nicht als vertrauenswürdig eingestuft. Ein ungeprüftes Zertifikat kann deine Passwörter dem Abfangen aussetzen. Vergleiche diesen SHA-256-Fingerabdruck mit deinem Serveradministrator, bevor du fortfährst:\n\n%2$s\n\nLäuft ab: %3$s</string>
     <string name="trust_certificate">Zertifikat vertrauen</string>
+    <string name="certificate_name_mismatch">Dieses Zertifikat wurde für eine andere Adresse als %1$s ausgestellt. Bei einem Server im eigenen Netzwerk ist das üblich, überall sonst ein Warnsignal.</string>
     <string name="whitespaces_in_url_alert_message">Die URL darf keine Leerzeichen enthalten, meintest du?</string>
     <string name="logout">Ausloggen</string>
     <string name="password_list_fetch_successful">Alle Passwörter erfolgreich abgerufen.</string>
