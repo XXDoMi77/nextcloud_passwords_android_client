@@ -14,6 +14,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
   with an error. It is now stored encrypted on the device and uploaded with the next sync. Until
   then it is in the list and in autofill like any other entry, marked with a purple key, and its
   details show a cloud icon in place of the security shield.
+- **Saving from autofill.** "Save" in the system's prompt after signing in somewhere did nothing.
+  It now opens the create sheet over the app you were in, filled with what was captured, so you can
+  check and correct it before it is stored. The prompt is only offered for forms with a password.
 
 ### Changed
 

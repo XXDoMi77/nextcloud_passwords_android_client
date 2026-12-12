@@ -28,10 +28,13 @@ import androidx.autofill.inline.v1.InlineSuggestionUi
 import com.dominikdomotor.nextcloudpasswords.GF
 import com.dominikdomotor.nextcloudpasswords.R as AppR
 import com.dominikdomotor.nextcloudpasswords.activities.OverviewActivity
+import com.dominikdomotor.nextcloudpasswords.activities.SavePasswordActivity
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCapture
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCaptureStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
+import com.dominikdomotor.nextcloudpasswords.managers.Keys
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
 import com.google.gson.Gson
@@ -46,6 +49,7 @@ class MyAutofillService : AutofillService() {
     @Inject lateinit var storageManager: StorageManager
     @Inject lateinit var linkStore: AutofillLinkStore
     @Inject lateinit var faviconStore: FaviconStore
+    @Inject lateinit var encryptedFileManager: EncryptedFileManager
 
     override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
         if (cancellationSignal.isCanceled) return
@@ -137,9 +141,19 @@ class MyAutofillService : AutofillService() {
                     .take(MAX_CREDENTIAL_DATASETS)
 
             val response = FillResponse.Builder()
-            if (fillableIds.isNotEmpty()) {
+            // Offered only where there is a password to save. The username is optional: plenty of forms ask for
+            // it on an earlier page, and a password alone is still worth keeping.
+            if (fields.passwordIds.isNotEmpty()) {
                 response.setSaveInfo(
-                    SaveInfo.Builder(SaveInfo.SAVE_DATA_TYPE_GENERIC, fillableIds.toTypedArray()).build()
+                    SaveInfo.Builder(
+                            SaveInfo.SAVE_DATA_TYPE_USERNAME or SaveInfo.SAVE_DATA_TYPE_PASSWORD,
+                            fields.passwordIds.toTypedArray(),
+                        )
+                        .apply {
+                            if (fields.usernameIds.isNotEmpty()) setOptionalIds(fields.usernameIds.toTypedArray())
+                        }
+                        .setFlags(SaveInfo.FLAG_SAVE_ON_ALL_VIEWS_INVISIBLE)
+                        .build()
                 )
             }
             // Three rows per entry where the form allows it: fill both, fill only the username, fill only the
@@ -263,8 +277,64 @@ class MyAutofillService : AutofillService() {
         }
     }
 
+    /**
+     * Hands what the user typed to the save screen.
+     *
+     * Nothing is stored from here. The values a form holds are a guess at what the user wants kept - the label is only
+     * a domain, the username may be missing - so they go to the same editor "create password" uses, where they can be
+     * read and corrected first. They travel in an encrypted file rather than in the intent, which would leave a
+     * password sitting in the system's copy of it.
+     */
     override fun onSaveRequest(request: SaveRequest, callback: SaveCallback) {
-        callback.onSuccess()
+        val draft = runCatching { draftFrom(request) }.getOrNull()
+        if (draft == null) {
+            callback.onSuccess()
+            return
+        }
+        encryptedFileManager.store(Keys.AUTOFILL_SAVE_DRAFT, Gson().toJson(draft))
+        val intent = Intent(this, SavePasswordActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val pendingIntent =
+            PendingIntent.getActivity(
+                this,
+                0,
+                intent,
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+        callback.onSuccess(pendingIntent.intentSender)
+    }
+
+    /** The entry a finished form describes, or null when it holds no password. */
+    private fun draftFrom(request: SaveRequest): Password? {
+        val structure = request.fillContexts.lastOrNull()?.structure ?: return null
+        storageManager.reloadFromStorage()
+        val settings = storageManager.settings.value
+        val fields =
+            ParsedFields.from(
+                structure,
+                AutofillHintWords(settings.autofillUsernameWords, settings.autofillPasswordWords),
+            )
+
+        val typed = mutableMapOf<AutofillId, String>()
+        fun collect(node: ViewNode?) {
+            if (node == null) return
+            val id = node.autofillId
+            val value = node.autofillValue
+            if (id != null && value != null && value.isText) typed[id] = value.textValue.toString()
+            repeat(node.childCount) { collect(node.getChildAt(it)) }
+        }
+        repeat(structure.windowNodeCount) { collect(structure.getWindowNodeAt(it).rootViewNode) }
+
+        // The last password field, because a form with two of them is a sign-up or a change, and the one that
+        // counts is the one typed last.
+        val password = fields.passwordIds.mapNotNull { typed[it] }.lastOrNull(String::isNotBlank) ?: return null
+        val username = fields.usernameIds.mapNotNull { typed[it] }.firstOrNull(String::isNotBlank).orEmpty()
+        val domain = fields.webDomain?.takeIf(String::isNotBlank)
+        return Password(
+            label = domain?.removePrefix("www.") ?: applicationName(structure),
+            username = username,
+            password = password,
+            url = domain?.let { "https://$it" }.orEmpty(),
+        )
     }
 
     /** The autofillable fields found in one assist structure. */

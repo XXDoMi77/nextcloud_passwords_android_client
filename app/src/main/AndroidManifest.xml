@@ -88,6 +88,16 @@
                 <category android:name="android.intent.category.BROWSABLE" />
             </intent-filter>
         </activity>
+        <!--
+            Opened by the system after "Save" in the autofill prompt, over whatever app the user was signing in to,
+            so what was captured can be checked and corrected before it is stored.
+        -->
+        <activity
+            android:name=".activities.SavePasswordActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.NextcloudPasswords.Overlay" />
         <activity
             android:name=".autofill.AutofillPickerActivity"
             android:excludeFromRecents="true"

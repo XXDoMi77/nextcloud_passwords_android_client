@@ -111,6 +111,14 @@
         time the phone was dark - so on every other version the theme has to keep resolving the plain
         npac_* slots whatever the night state. PaletteGeneratorTest checks this list against the theme's.
     -->
+    <!-- An activity that is nothing but a sheet: whatever is underneath stays visible around it. -->
+    <style name="Theme.NextcloudPasswords.Overlay">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+
     <style name="ThemeOverlay.NextcloudPasswords.NightDefaults" parent="">
         <item name="android:windowBackground">@color/npac_night_surface</item>
 

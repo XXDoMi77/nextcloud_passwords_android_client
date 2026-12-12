@@ -38,10 +38,17 @@ class PasswordEditorSheet(
      * handed to it.
      *
      * @param defaultFolderId folder pre-selected in the picker
+     * @param initial what the fields start out holding, for an entry captured elsewhere and offered for review
+     * @param onClosed invoked once the sheet is gone, however it went
      * @param onSave invoked with the new password; the sheet waits, frozen, until the outcome comes back
      */
     @SuppressLint("InflateParams")
-    fun show(defaultFolderId: String = Folder.ROOT_ID, onSave: (Password, SaveOutcome) -> Unit) {
+    fun show(
+        defaultFolderId: String = Folder.ROOT_ID,
+        initial: Password? = null,
+        onClosed: () -> Unit = {},
+        onSave: (Password, SaveOutcome) -> Unit,
+    ) {
         val dialog = BottomSheetDialog(activity)
         val view = activity.layoutInflater.inflate(R.layout.password_edit_bottom_sheet_dialog, null)
         val fields = view.findViewById<LinearLayout>(R.id.myLinearLayout)
@@ -82,6 +89,14 @@ class PasswordEditorSheet(
             addField(fields, root, R.string.notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                 .apply { minLines = NOTES_MIN_LINES }
         val folder = addField(fields, root, R.string.folder)
+
+        initial?.let {
+            label.setText(it.label)
+            username.setText(it.username)
+            password.setText(it.password)
+            url.setText(it.url)
+            notes.setText(it.notes)
+        }
 
         var selectedFolderId = defaultFolderId
         folder.isFocusable = false
@@ -185,6 +200,7 @@ class PasswordEditorSheet(
         }
 
         dialog.setCancelable(false)
+        dialog.setOnDismissListener { onClosed() }
         dialog.show()
     }
 
