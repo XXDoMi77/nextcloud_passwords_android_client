@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.capture
 
+import android.content.ClipboardManager
 import android.content.Context
 import android.net.Uri
 import android.util.Log
@@ -95,6 +96,10 @@ class StoreScreenshotsTest {
             val app = AppDriver(scenario)
             val camera = HostCamera(output)
             require(app.waitForRows()) { "The password list never appeared" }
+            // Whatever was copied last, on the device or on the host it shares a clipboard with, shows up as a chip
+            // above the keyboard in the search and create shots. Cleared while the app is in front, which is the
+            // only time an app may touch the clipboard.
+            AppDriver.onMain { this.app.getSystemService(ClipboardManager::class.java).clearPrimaryClip() }
             camera.shoot("01-overview")
 
             // Framed by measurement: the heading is scrolled to the first line, whatever sits above it this release.
