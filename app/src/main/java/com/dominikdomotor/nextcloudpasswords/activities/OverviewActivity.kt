@@ -3,6 +3,7 @@ package com.dominikdomotor.nextcloudpasswords.activities
 import android.content.Intent
 import android.os.Bundle
 import android.text.InputType
+import android.view.MotionEvent
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -25,6 +26,7 @@ import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordsFragme
 import com.dominikdomotor.nextcloudpasswords.fragments.settings.SettingsFragment
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
+import com.dominikdomotor.nextcloudpasswords.ui.TabSwipe
 import com.dominikdomotor.nextcloudpasswords.ui.theme.applySystemBarAppearance
 import com.dominikdomotor.nextcloudpasswords.ui.theme.themeColor
 import com.google.android.material.R as MaterialR
@@ -171,14 +173,17 @@ class OverviewActivity : BaseActivity() {
             if (item.itemId != selectedTabId) {
                 // Tabs slide in the direction of travel, so moving right feels like moving right.
                 val forwards = TAB_ORDER.indexOf(item.itemId) > TAB_ORDER.indexOf(selectedTabId)
-                supportFragmentManager
-                    .beginTransaction()
-                    .setCustomAnimations(
+                val transaction = supportFragmentManager.beginTransaction()
+                if (!tabChangeIsAlreadyOnScreen) {
+                    transaction.setCustomAnimations(
                         if (forwards) R.anim.slide_in_from_end else R.anim.slide_in_from_start,
                         if (forwards) R.anim.slide_out_to_start else R.anim.slide_out_to_end,
                     )
-                    .apply { fragments.forEach { (id, f) -> applyVisibility(f, id == item.itemId) } }
-                    .commit()
+                }
+                transaction.apply { fragments.forEach { (id, f) -> applyVisibility(f, id == item.itemId) } }
+                // At once after a drag: the views are let go of straight afterwards, and a change that only
+                // happened a frame later would show the old tab back in its place for that frame.
+                if (tabChangeIsAlreadyOnScreen) transaction.commitNow() else transaction.commit()
                 selectedTabId = item.itemId
             }
             // Also on a re-tap of the current tab: someone who cleared the offline copy and comes back to an empty
@@ -186,6 +191,35 @@ class OverviewActivity : BaseActivity() {
             if (item.itemId == R.id.navigation_passwords) viewModel.syncIfCacheEmpty()
             true
         }
+    }
+
+    /** Dragging sideways between the tabs; see [TabSwipe]. Made on first touch, once the layout is there. */
+    private val tabSwipe by lazy {
+        TabSwipe(
+            host = binding.navHostFragmentActivityOverview,
+            current = { supportFragmentManager.findFragmentByTag(tagFor(selectedTabId))?.view },
+            neighbour = { steps ->
+                TAB_ORDER.getOrNull(TAB_ORDER.indexOf(selectedTabId) + steps)?.let {
+                    supportFragmentManager.findFragmentByTag(tagFor(it))?.view
+                }
+            },
+            commit = { steps ->
+                TAB_ORDER.getOrNull(TAB_ORDER.indexOf(selectedTabId) + steps)?.let { target ->
+                    // The drag has already brought the tab in; the bar's own slide on top of that would play it
+                    // a second time.
+                    tabChangeIsAlreadyOnScreen = true
+                    binding.navView.selectedItemId = target
+                    tabChangeIsAlreadyOnScreen = false
+                }
+            },
+        )
+    }
+
+    private var tabChangeIsAlreadyOnScreen = false
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        if (tabSwipe.onTouch(event) { cancel -> super.dispatchTouchEvent(cancel) }) return true
+        return super.dispatchTouchEvent(event)
     }
 
     private fun androidx.fragment.app.FragmentTransaction.applyVisibility(fragment: Fragment, visible: Boolean) {
