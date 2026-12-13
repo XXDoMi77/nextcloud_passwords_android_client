@@ -64,6 +64,8 @@
     <string name="chrome_autofill_setup">Autofill in Chrome</string>
     <string name="chrome_autofill_setup_description">Chrome needs one more setting before it offers your passwords</string>
     <string name="chrome_autofill_setup_action_needed">Chrome has not asked this app for a password yet. Tap to see how to turn it on.</string>
+    <string name="edge_autofill_hint">Autofill in Edge</string>
+    <string name="edge_autofill_hint_description">If suggestions do not appear in Edge, switch to another app and back. Edge sometimes only asks for them after that.</string>
     <string name="chrome_autofill_intro">Chrome will not use another autofill service until you allow it. This affects Chrome only — other apps already work.</string>
     <string name="chrome_autofill_step_1">Open Chrome, tap the menu button and choose Settings.</string>
     <string name="chrome_autofill_step_2">Under “Passwords and Autofill”, tap “Autofill services”.</string>

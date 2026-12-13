@@ -64,6 +64,8 @@
     <string name="chrome_autofill_setup">Autofill in Chrome</string>
     <string name="chrome_autofill_setup_description">Chrome braucht eine zusätzliche Einstellung, bevor es deine Passwörter anbietet</string>
     <string name="chrome_autofill_setup_action_needed">Chrome hat diese App noch nie nach einem Passwort gefragt. Zum Aktivieren tippen.</string>
+    <string name="edge_autofill_hint">Autofill in Edge</string>
+    <string name="edge_autofill_hint_description">Wenn in Edge keine Vorschläge erscheinen, wechsle kurz zu einer anderen App und zurück. Edge fragt manchmal erst danach.</string>
     <string name="chrome_autofill_intro">Chrome verwendet keinen anderen Autofill-Dienst, bis du es erlaubst. Das betrifft nur Chrome — andere Apps funktionieren bereits.</string>
     <string name="chrome_autofill_step_1">Öffne Chrome, tippe auf die Menüschaltfläche und wähle „Einstellungen“.</string>
     <string name="chrome_autofill_step_2">Tippe unter „Passwörter und Autofill“ auf „Autofill-Services“.</string>

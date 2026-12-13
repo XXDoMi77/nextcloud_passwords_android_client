@@ -17,6 +17,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Saving from autofill.** "Save" in the system's prompt after signing in somewhere did nothing.
   It now opens the create sheet over the app you were in, filled with what was captured, so you can
   check and correct it before it is stored. The prompt is only offered for forms with a password.
+- **A note for Edge.** Edge sometimes shows no suggestions until it has been left and reopened.
+  The autofill settings now say so, and what to do, when Edge is installed.
 
 ### Changed
 

@@ -153,6 +153,7 @@ class SettingsFragment : Fragment() {
         }
         view.findViewById<ConstraintLayout>(R.id.autofillHintWordsSetting).setOnClickListener { showHintWordsDialog() }
         setUpChromeAutofillRow(view)
+        setUpEdgeAutofillNote(view)
 
         // Debug builds only. `enabled` is a compile time constant, so the row, the activity it opens and the capture
         // machinery behind it are all removed from the shipped app.
@@ -190,6 +191,18 @@ class SettingsFragment : Fragment() {
                 }
             }
         }
+    }
+
+    /**
+     * A note for people who use Edge, and only for them.
+     *
+     * Edge sometimes does not ask for suggestions until it has been left and come back to. That is Edge's doing and
+     * nothing here can change it - its own switch for other autofill services does not stay on - so the one useful
+     * thing is to say what gets the suggestions to appear.
+     */
+    private fun setUpEdgeAutofillNote(view: View) {
+        val installed = runCatching { requireContext().packageManager.getPackageInfo(EDGE_PACKAGE, 0) }.isSuccess
+        view.findViewById<View>(R.id.edgeAutofillSetting).visibility = if (installed) View.VISIBLE else View.GONE
     }
 
     private fun showHintWordsDialog() {
@@ -472,6 +485,7 @@ class SettingsFragment : Fragment() {
         /** Long enough to actually paste something before it goes. */
         const val MIN_CLIPBOARD_SECONDS = 5
         const val MAX_NUMERIC_SETTING = 255
+        const val EDGE_PACKAGE = "com.microsoft.emmx"
         const val DISABLED_ALPHA = 0.4f
     }
 }
