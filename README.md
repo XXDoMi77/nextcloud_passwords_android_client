@@ -62,8 +62,8 @@ welcome.
   the Android Keystore, and are readable without a connection. A password created offline is kept on
   the device, marked as waiting, and uploaded with the next sync.
 - **App lock:** an optional PIN or password asked for whenever the app is opened, with fingerprint or
-  face unlock on top if you want it. The app locks again when you leave it, and stays out of the
-  recent-apps preview while a lock is set.
+  face unlock on top if you want it. The app locks again when you leave it, stays out of the
+  recent-apps preview while a lock is set, and autofill asks for the lock before a suggestion fills.
 - **Password generation:** configurable length, symbol set and symbol count, with an option to
   exclude look-alike characters.
 - **Searchable settings:** a search button at the top of the settings finds a setting by its name,

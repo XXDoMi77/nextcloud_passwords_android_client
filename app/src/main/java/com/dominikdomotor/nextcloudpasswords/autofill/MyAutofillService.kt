@@ -14,10 +14,12 @@ import android.service.autofill.AutofillService
 import android.service.autofill.FillCallback
 import android.service.autofill.FillRequest
 import android.service.autofill.FillResponse
+import android.service.autofill.Dataset
 import android.service.autofill.InlinePresentation
 import android.service.autofill.SaveCallback
 import android.service.autofill.SaveInfo
 import android.service.autofill.SaveRequest
+import android.net.Uri
 import android.view.autofill.AutofillId
 import android.view.inputmethod.InlineSuggestionsRequest
 import android.widget.RemoteViews
@@ -32,6 +34,7 @@ import com.dominikdomotor.nextcloudpasswords.activities.SavePasswordActivity
 import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCapture
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCaptureStore
+import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
@@ -172,9 +175,8 @@ class MyAutofillService : AutofillService() {
                 val key = password.id.ifBlank { password.label.hashCode().toString() }
                 if (fields.usernameIds.isNotEmpty() && fields.passwordIds.isNotEmpty()) {
                     response.addDataset(
-                        AutofillDatasetFactory.credentialDataset(
-                            password.username,
-                            password.password,
+                        credentialDataset(
+                            password,
                             fields.usernameIds,
                             fields.passwordIds,
                             createPresentation(password.label, password.username, password, action = fillBoth),
@@ -218,9 +220,8 @@ class MyAutofillService : AutofillService() {
                     createInlinePresentation(password.label, passwordLine, inlineRequest, inlineIndex + 1, putPassword)
                 fillableIds.forEachIndexed { field, target ->
                     response.addDataset(
-                        AutofillDatasetFactory.credentialDataset(
-                            password.username,
-                            password.password,
+                        credentialDataset(
+                            password,
                             listOf(target),
                             emptyList(),
                             usernameRow,
@@ -229,9 +230,8 @@ class MyAutofillService : AutofillService() {
                         )
                     )
                     response.addDataset(
-                        AutofillDatasetFactory.credentialDataset(
-                            password.username,
-                            password.password,
+                        credentialDataset(
+                            password,
                             emptyList(),
                             listOf(target),
                             passwordRow,
@@ -515,6 +515,53 @@ class MyAutofillService : AutofillService() {
                 if (!showsFavicon) setInt(AppR.id.autofill_presentation_icon, "setColorFilter", colors.text)
             }
         }
+
+    /**
+     * One suggestion for [password], filling the fields it is given.
+     *
+     * With the app lock set it carries no values at all. It opens [AutofillUnlockActivity], which asks for the lock
+     * and only then hands the values over; a suggestion that already held them would be filled by the system on a
+     * tap, with nothing in between to ask.
+     */
+    private fun credentialDataset(
+        password: Password,
+        usernameIds: Collection<AutofillId>,
+        passwordIds: Collection<AutofillId>,
+        menuPresentation: RemoteViews,
+        inlinePresentation: InlinePresentation?,
+        datasetId: String,
+    ): Dataset {
+        if (storageManager.settings.value.appLockKind == AppLockKind.NONE) {
+            return AutofillDatasetFactory.credentialDataset(
+                password.username,
+                password.password,
+                usernameIds,
+                passwordIds,
+                menuPresentation,
+                inlinePresentation,
+                datasetId,
+            )
+        }
+        val unlock =
+            PendingIntent.getActivity(
+                this,
+                datasetId.hashCode(),
+                Intent(this, AutofillUnlockActivity::class.java)
+                    // Told apart by more than their extras, which do not count when two intents are compared.
+                    .setData(Uri.fromParts("npac-autofill", datasetId, null))
+                    .putExtra(AutofillUnlockActivity.EXTRA_PASSWORD_ID, password.id)
+                    .putParcelableArrayListExtra(AutofillUnlockActivity.EXTRA_USERNAME_IDS, ArrayList(usernameIds))
+                    .putParcelableArrayListExtra(AutofillUnlockActivity.EXTRA_PASSWORD_IDS, ArrayList(passwordIds)),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+            )
+        return AutofillDatasetFactory.authenticationDataset(
+            usernameIds + passwordIds,
+            menuPresentation,
+            inlinePresentation,
+            unlock.intentSender,
+            datasetId,
+        )
+    }
 
     private fun createSearchDataset(
         targetId: AutofillId,

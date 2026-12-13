@@ -51,6 +51,9 @@ abstract class BaseActivity : AppCompatActivity() {
     /** False for a screen opened inside another app's task, where back on the lock screen should give up instead. */
     protected open val lockBackLeavesApp: Boolean = true
 
+    /** True for a screen autofill opens, which does not ask again a moment after autofill was unlocked. */
+    protected open val honoursAutofillGrace: Boolean = false
+
     /**
      * True from asking for the lock screen until its answer arrives.
      *
@@ -65,6 +68,7 @@ abstract class BaseActivity : AppCompatActivity() {
             lockScreenOpen = false
             if (result.resultCode == RESULT_OK) {
                 appLock.openSession()
+                if (honoursAutofillGrace) appLock.startAutofillGrace()
                 showWindows()
             } else {
                 finish()
@@ -212,7 +216,7 @@ abstract class BaseActivity : AppCompatActivity() {
      * has drawn, or after it was cancelled and before this screen has finished closing.
      */
     private fun enforceLock() {
-        if (!appLock.isLocked) {
+        if (!appLock.isLocked || (honoursAutofillGrace && appLock.inAutofillGrace)) {
             if (!lockScreenOpen) showWindows()
             return
         }

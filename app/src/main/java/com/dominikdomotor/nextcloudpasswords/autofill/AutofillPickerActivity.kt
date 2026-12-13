@@ -39,6 +39,8 @@ class AutofillPickerActivity : BaseActivity() {
     // that app.
     override val lockBackLeavesApp = false
 
+    override val honoursAutofillGrace = true
+
     @Inject lateinit var faviconStore: FaviconStore
     @Inject lateinit var linkStore: AutofillLinkStore
 

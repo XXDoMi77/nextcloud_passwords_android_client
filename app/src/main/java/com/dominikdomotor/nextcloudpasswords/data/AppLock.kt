@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import android.os.SystemClock
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
@@ -40,6 +41,27 @@ class AppLock @Inject constructor(private val storageManager: StorageManager) {
     val usesBiometrics: Boolean
         get() = isEnabled && storageManager.settings.value.appLockBiometrics
 
+    /**
+     * A short while after autofill was unlocked in which it does not ask again.
+     *
+     * Signing in somewhere is often two screens, the username and then the password, and each is a fill of its own.
+     * The app itself is in the background the whole time, so its session is closed throughout; without this the lock
+     * would be asked for on both screens. Kept in memory and counted on a clock the user cannot set.
+     */
+    @Volatile private var autofillGraceUntil = 0L
+
+    val inAutofillGrace: Boolean
+        get() = SystemClock.elapsedRealtime() < autofillGraceUntil
+
+    fun startAutofillGrace() {
+        autofillGraceUntil = SystemClock.elapsedRealtime() + AUTOFILL_GRACE_MILLIS
+    }
+
+    /** Ends the grace early, for a test that will not wait a minute. */
+    fun endAutofillGrace() {
+        autofillGraceUntil = 0
+    }
+
     /** For a way in that did not involve the secret: a fingerprint, or the screen that has just set it. */
     fun openSession() {
         sessionUnlocked = true
@@ -74,6 +96,7 @@ class AppLock @Inject constructor(private val storageManager: StorageManager) {
             it.appLockRetryAtMillis = 0
         }
         sessionUnlocked = false
+        autofillGraceUntil = 0
     }
 
     fun setBiometrics(enabled: Boolean) = storageManager.updateSettings { it.appLockBiometrics = enabled }
@@ -131,6 +154,9 @@ class AppLock @Inject constructor(private val storageManager: StorageManager) {
         const val MIN_LENGTH = 4
 
         const val FREE_ATTEMPTS = 5
+
+        /** Long enough for the second screen of a sign-in, short enough to mean "just now". */
+        const val AUTOFILL_GRACE_MILLIS = 60_000L
         private const val FIRST_WAIT_MILLIS = 30_000L
         private const val LONGEST_WAIT_MILLIS = 10 * 60_000L
         private const val SALT_BYTES = 16

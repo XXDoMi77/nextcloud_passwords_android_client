@@ -105,6 +105,11 @@
             android:taskAffinity=""
             android:theme="@style/Theme.NextcloudPasswords.Overlay" />
         <activity
+            android:name=".autofill.AutofillUnlockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.NextcloudPasswords.Overlay" />
+        <activity
             android:name=".autofill.AutofillPickerActivity"
             android:excludeFromRecents="true"
             android:exported="false"

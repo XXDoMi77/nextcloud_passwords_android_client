@@ -42,6 +42,7 @@ internal object AutofillDatasetFactory {
         menuPresentation: RemoteViews,
         inlinePresentation: InlinePresentation?,
         authentication: android.content.IntentSender,
+        datasetId: String? = null,
     ): Dataset {
         val builder =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -66,6 +67,7 @@ internal object AutofillDatasetFactory {
                 @Suppress("DEPRECATION") builder.setValue(id, null, menuPresentation)
             }
         }
+        datasetId?.let(builder::setId)
         return builder.setAuthentication(authentication).build()
     }
 
