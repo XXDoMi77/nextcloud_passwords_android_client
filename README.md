@@ -68,8 +68,12 @@ welcome.
   exclude look-alike characters.
 - **One-handed search:** the password list is searched from a floating button and has no title bar;
   a setting brings the title bar back.
-- **Views:** a row of chips narrows the list to favourites, passwords shared with you or by you, or
-  weak ones; which views are offered, where the list starts and where the row sits are settings.
+- **Views:** a row of chips narrows the list to favourites, passwords shared with you or by you, weak
+  ones, tagged ones or the trash; which views are offered, where the list starts and where the row sits
+  are settings.
+- **Tags and trash:** the Tags view narrows to one tag, and the Trash view restores a deleted password
+  or deletes it for good.
+- **Swipe between tabs:** dragging sideways moves between Folders, Passwords and Settings.
 - **Searchable settings:** a search button at the top of the settings finds a setting by its name,
   its description or a related word.
 - **Theming:** the whole interface is a Material 3 palette generated from one seed colour: the colour
@@ -85,9 +89,8 @@ welcome.
 
 ### Roadmap (Planned Features)
 - View and edit custom fields.
-- Tags.
+- Creating tags and assigning them to passwords (they are shown, and set on the web today).
 - Share expiry dates.
-- Trash / restore deleted passwords.
 - In-app language selection.
 - Passwords API token and 2FA support (only the `PWDv1r1` challenge is implemented today).
 
@@ -163,7 +166,8 @@ The feature tests under `features` use the app the way a person does, against a 
 check the result on the server. They write to the account the app is signed in to, so they only run
 when the runner argument `server` names that account's host, which should be a throwaway instance.
 Each step leaves a picture in the app's cache directory. They are grouped by package (`settings`,
-`passwords`, `sharing`, `account`, `autofill`), so one group can be run alone while working on it:
+`passwords`, `sharing`, `account`, `autofill`, `navigation`), so one group can be run alone while
+working on it:
 
 ```bash
 adb shell am instrument -w -e server <test host> \

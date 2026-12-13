@@ -29,13 +29,11 @@ android {
         applicationId = "com.dominikdomotor.nextcloudpasswords"
         minSdk = 29
         targetSdk = 36
-        // versionName is semantic. versionCode stays a plain counter, deliberately not derived from it: Play
-        // only enforces "larger than the last upload", and a derived code invites a collision the first time a
-        // pre-release and a patch want the same slot. Bump it on every upload that Play might see - a code is
-        // spent the moment it is uploaded, and deleting the release does not hand it back. 11 went to Play as
-        // 1.0.0-beta01 and is gone.
-        versionCode = 13
-        versionName = "1.0.1"
+        // versionName is semantic. versionCode is the same version written as one number: the major version,
+        // then the minor and the patch with two digits each, so 1.1.0 is 10100. A code is spent the moment Play
+        // sees it, and deleting the release does not hand it back, so a second upload needs the next patch.
+        versionCode = 10100
+        versionName = "1.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
