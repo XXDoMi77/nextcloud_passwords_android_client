@@ -175,7 +175,11 @@ private constructor(val app: AppDriver, val storage: StorageManager, val shots: 
 
     /** Deletes the entry whose details card is open, through the confirmation it asks for. */
     fun deleteOpenEntry(label: String) {
-        app.clickDescription(app.string(R.string.delete_password))
+        // Waited for, on any window: the card can be up a moment before it has the focus a plain search goes by.
+        assertTrue(
+            "The details of '$label' have no delete button.",
+            app.waitUntil { app.clickDescribedExactly(app.string(R.string.delete_password)) },
+        )
         assertTrue("Deleting did not ask first.", app.waitUntil { app.shownButton(app.string(R.string.yes)) })
         app.clickButton(app.string(R.string.yes))
         assertTrue(

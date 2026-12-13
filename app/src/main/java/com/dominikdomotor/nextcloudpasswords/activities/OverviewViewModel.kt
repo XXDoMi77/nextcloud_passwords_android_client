@@ -2,7 +2,9 @@ package com.dominikdomotor.nextcloudpasswords.activities
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.data.PasswordRepository
+import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionManager
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
@@ -27,7 +29,13 @@ constructor(
     private val repository: PasswordRepository,
     private val e2eSessionManager: E2eSessionManager,
     private val uiMessageManager: UiMessageManager,
+    private val saveDraft: AutofillSaveDraft,
 ) : ViewModel() {
+    /** A login captured by autofill whose review screen never opened, to be offered again; null when there is none. */
+    fun forgottenLogin(): Password? = if (repository.settings.value.loggedIn) saveDraft.forgotten() else null
+
+    fun discardForgottenLogin() = saveDraft.discard()
+
     private val _loaded = MutableStateFlow(false)
 
     /** True once the local store has been read, so the shell does not redirect before then. */

@@ -4,13 +4,11 @@ import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.FolderPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordActionsViewModel
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordEditorSheet
-import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
-import com.dominikdomotor.nextcloudpasswords.managers.Keys
-import com.google.gson.Gson
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
 import kotlinx.coroutines.launch
@@ -26,7 +24,7 @@ import kotlinx.coroutines.launch
  */
 @AndroidEntryPoint
 class SavePasswordActivity : BaseActivity() {
-    @Inject lateinit var encryptedFileManager: EncryptedFileManager
+    @Inject lateinit var saveDraft: AutofillSaveDraft
 
     private val actionsViewModel: PasswordActionsViewModel by viewModels()
 
@@ -42,7 +40,7 @@ class SavePasswordActivity : BaseActivity() {
 
         lifecycleScope.launch {
             storageManager.load()
-            val draft = takeDraft()
+            val draft = saveDraft.take()
             when {
                 draft == null -> finish()
                 !storageManager.settings.value.loggedIn -> {
@@ -52,16 +50,6 @@ class SavePasswordActivity : BaseActivity() {
                 else -> showEditor(draft)
             }
         }
-    }
-
-    /** Reads the captured entry and removes it, so a password never outlives the one screen that needs it. */
-    private fun takeDraft(): Password? {
-        if (!encryptedFileManager.exists(Keys.AUTOFILL_SAVE_DRAFT)) return null
-        val draft =
-            runCatching { Gson().fromJson(encryptedFileManager.read(Keys.AUTOFILL_SAVE_DRAFT), Password::class.java) }
-                .getOrNull()
-        encryptedFileManager.deleteFile(Keys.AUTOFILL_SAVE_DRAFT)
-        return draft?.takeIf { it.password.isNotBlank() }
     }
 
     private fun showEditor(draft: Password) {

@@ -44,6 +44,9 @@ class EncryptedFileManager @Inject constructor(@param:ApplicationContext private
 
     fun exists(filename: String): Boolean = resolve(filename).exists()
 
+    /** When [filename] was last written, in epoch milliseconds; 0 if it does not exist. */
+    fun lastModified(filename: String): Long = resolve(filename).lastModified()
+
     /** The names of the finished files directly inside [directory]; a half-written `.tmp` is not one of them. */
     fun list(directory: String): List<String> =
         resolve(directory).listFiles()?.filter { it.isFile && !it.name.endsWith(".tmp") }?.map { it.name }.orEmpty()

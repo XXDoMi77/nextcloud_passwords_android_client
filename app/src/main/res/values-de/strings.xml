@@ -52,6 +52,10 @@
     <string name="password_saved_for_upload">Auf diesem Gerät gespeichert. Es wird hochgeladen, sobald der Server erreichbar ist.</string>
     <string name="password_waiting_for_upload">Dieses Passwort ist auf diesem Gerät gespeichert und wartet auf den Upload</string>
     <string name="sign_in_to_save_passwords">Melde dich bei Nextcloud Passwords an, um Passwörter zu speichern</string>
+    <string name="unsaved_login">Nicht gespeicherte Anmeldung</string>
+    <string name="unsaved_login_explanation">Eine Anmeldung für %1$s wurde von Autofill erfasst, aber nie gespeichert. Möchtest du sie jetzt prüfen und speichern?</string>
+    <string name="discard">Verwerfen</string>
+    <string name="review">Prüfen</string>
     <string name="label_is_required_for_password_creation">Du musst eine Name für den Passwort vergeben</string>
     <string name="password_is_required_for_password_creation">Du musst erst eine Passwort vergeben</string>
     <string name="set_autofill_service">Automatisches Ausfüllen einstellen</string>

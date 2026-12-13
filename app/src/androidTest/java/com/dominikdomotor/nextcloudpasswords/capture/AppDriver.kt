@@ -280,8 +280,15 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
      * would land in the departing sheet, not on the tab bar.
      */
     fun closeDialog() {
-        pressBack()
-        require(waitUntil { dialogRoot() == null && decor.hasWindowFocus() }) { "the dialog did not close" }
+        // Pressed again if the first one went nowhere: a back key sent while a dialog over the sheet is still on its
+        // way out is swallowed by that dialog. Only while something is still up, so it never backs out of the app.
+        var closed = false
+        repeat(BACK_ATTEMPTS) {
+            if (closed) return@repeat
+            if (dialogRoot() != null) pressBack()
+            closed = waitUntil(BACK_WAIT_MILLIS) { dialogRoot() == null && decor.hasWindowFocus() }
+        }
+        require(closed) { "the dialog did not close" }
     }
 
     /**
@@ -462,6 +469,8 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         /** Long enough for a first sync after signing in, which fetches every password and folder. */
         const val FIRST_SYNC_MILLIS = 90_000L
         const val POLL_MILLIS = 200L
+        private const val BACK_ATTEMPTS = 3
+        private const val BACK_WAIT_MILLIS = 4_000L
 
         /**
          * Runs [block] on the main thread, from wherever it is called.

@@ -52,6 +52,10 @@
     <string name="password_saved_for_upload">Saved on this device. It will be uploaded when the server can be reached.</string>
     <string name="password_waiting_for_upload">This password is saved on this device and waiting to be uploaded</string>
     <string name="sign_in_to_save_passwords">Sign in to Nextcloud Passwords to save passwords</string>
+    <string name="unsaved_login">Unsaved login</string>
+    <string name="unsaved_login_explanation">A login for %1$s was captured by autofill but never saved. Do you want to review and save it now?</string>
+    <string name="discard">Discard</string>
+    <string name="review">Review</string>
     <string name="label_is_required_for_password_creation">Label is required for password creation</string>
     <string name="password_is_required_for_password_creation">Password is required for password creation</string>
     <string name="set_autofill_service">Set autofill service</string>

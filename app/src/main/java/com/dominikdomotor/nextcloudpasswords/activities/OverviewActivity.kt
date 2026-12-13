@@ -29,6 +29,7 @@ import com.dominikdomotor.nextcloudpasswords.ui.theme.applySystemBarAppearance
 import com.dominikdomotor.nextcloudpasswords.ui.theme.themeColor
 import com.google.android.material.R as MaterialR
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -95,6 +96,10 @@ class OverviewActivity : BaseActivity() {
                 }
                 launch {
                     viewModel.signedOut.collect { signedOut -> if (signedOut && viewModel.loaded.value) goToLogin() }
+                }
+                launch {
+                    viewModel.loaded.first { it }
+                    offerForgottenLogin()
                 }
                 launch {
                     viewModel.passphraseRequired.collect { required ->
@@ -202,6 +207,26 @@ class OverviewActivity : BaseActivity() {
         outState.putInt(SELECTED_TAB_KEY, selectedTabId)
         super.onSaveInstanceState(outState)
     }
+
+    /**
+     * Offers a login that autofill captured but never got to show.
+     *
+     * Each time the app comes forward, until it is reviewed or discarded: closing the question any other way leaves
+     * the login where it is, because throwing a password away should take a deliberate press.
+     */
+    private fun offerForgottenLogin() {
+        if (forgottenLoginDialog?.isShowing == true) return
+        val login = viewModel.forgottenLogin() ?: return
+        forgottenLoginDialog =
+            AppDialog(this)
+                .title(R.string.unsaved_login)
+                .message(getString(R.string.unsaved_login_explanation, login.label))
+                .button(R.string.discard, destructive = true) { viewModel.discardForgottenLogin() }
+                .button(R.string.review) { startActivity(Intent(this, SavePasswordActivity::class.java)) }
+                .also { it.showCompact() }
+    }
+
+    private var forgottenLoginDialog: AppDialog? = null
 
     private fun showE2ePassphraseDialog() {
         val padding = (DIALOG_PADDING_DP * resources.displayMetrics.density).toInt()

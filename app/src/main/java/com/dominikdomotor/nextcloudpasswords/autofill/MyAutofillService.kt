@@ -29,15 +29,13 @@ import com.dominikdomotor.nextcloudpasswords.GF
 import com.dominikdomotor.nextcloudpasswords.R as AppR
 import com.dominikdomotor.nextcloudpasswords.activities.OverviewActivity
 import com.dominikdomotor.nextcloudpasswords.activities.SavePasswordActivity
+import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCapture
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCaptureStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
-import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
-import com.dominikdomotor.nextcloudpasswords.managers.Keys
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
-import com.google.gson.Gson
 import com.dominikdomotor.nextcloudpasswords.ui.theme.PaletteGenerator
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeCache
@@ -49,7 +47,7 @@ class MyAutofillService : AutofillService() {
     @Inject lateinit var storageManager: StorageManager
     @Inject lateinit var linkStore: AutofillLinkStore
     @Inject lateinit var faviconStore: FaviconStore
-    @Inject lateinit var encryptedFileManager: EncryptedFileManager
+    @Inject lateinit var saveDraft: AutofillSaveDraft
 
     override fun onFillRequest(request: FillRequest, cancellationSignal: CancellationSignal, callback: FillCallback) {
         if (cancellationSignal.isCanceled) return
@@ -291,7 +289,7 @@ class MyAutofillService : AutofillService() {
             callback.onSuccess()
             return
         }
-        encryptedFileManager.store(Keys.AUTOFILL_SAVE_DRAFT, Gson().toJson(draft))
+        saveDraft.park(draft)
         val intent = Intent(this, SavePasswordActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         val pendingIntent =
             PendingIntent.getActivity(
@@ -333,7 +331,8 @@ class MyAutofillService : AutofillService() {
             label = domain?.removePrefix("www.") ?: applicationName(structure),
             username = username,
             password = password,
-            url = domain?.let { "https://$it" }.orEmpty(),
+            // The page's own scheme where the browser reports one. Its port is not reported at all.
+            url = domain?.let { "${fields.webScheme ?: "https"}://$it" }.orEmpty(),
         )
     }
 
@@ -343,6 +342,7 @@ class MyAutofillService : AutofillService() {
         val passwordIds: Set<AutofillId>,
         val unknownIds: Set<AutofillId>,
         val webDomain: String?,
+        val webScheme: String? = null,
         /** Kept so the inspector can show the verdict the service actually reached, rather than a second guess at it. */
         val verdicts: Map<Int, AutofillFieldType> = emptyMap(),
         val autofillIds: Map<Int, AutofillId> = emptyMap(),
@@ -362,6 +362,7 @@ class MyAutofillService : AutofillService() {
                 val candidates = mutableListOf<AutofillFormAnalyzer.Candidate>()
                 val idsByCandidate = mutableMapOf<Int, AutofillId>()
                 var webDomain: String? = null
+                var webScheme: String? = null
                 var next = 0
 
                 fun traverse(node: ViewNode?, originX: Int, originY: Int) {
@@ -371,7 +372,10 @@ class MyAutofillService : AutofillService() {
                         candidates += candidate
                         node.autofillId?.let { idsByCandidate[id] = it }
                     }
-                    node.webDomain?.takeIf(String::isNotBlank)?.let { webDomain = it }
+                    node.webDomain?.takeIf(String::isNotBlank)?.let {
+                        webDomain = it
+                        webScheme = node.webScheme?.takeIf(String::isNotBlank)
+                    }
                     val childX = originX + node.left
                     val childY = originY + node.top
                     repeat(node.childCount) { traverse(node.getChildAt(it), childX, childY) }
@@ -396,7 +400,16 @@ class MyAutofillService : AutofillService() {
                 // FillContext.getFocusedId is null often enough to matter - Edge is one - and when it is, a row that
                 // targets the focused field has nothing to target and the platform silently drops it.
                 val focusedId = candidates.firstOrNull { it.focused }?.let { idsByCandidate[it.id] }
-                return ParsedFields(usernameIds, passwordIds, unknownIds, webDomain, verdicts, idsByCandidate, focusedId)
+                return ParsedFields(
+                    usernameIds,
+                    passwordIds,
+                    unknownIds,
+                    webDomain,
+                    webScheme,
+                    verdicts,
+                    idsByCandidate,
+                    focusedId,
+                )
             }
         }
     }

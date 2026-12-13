@@ -8,12 +8,14 @@ import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.activities.SavePasswordActivity
 import com.dominikdomotor.nextcloudpasswords.capture.AppDriver
 import com.dominikdomotor.nextcloudpasswords.capture.ScreenCamera
+import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
 import com.dominikdomotor.nextcloudpasswords.managers.Keys
-import com.google.gson.Gson
+import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -35,7 +37,7 @@ class AutofillSaveTest {
             val label = "uitest-saved-${System.currentTimeMillis()}"
             val context: Context = ApplicationProvider.getApplicationContext()
             val draft = Password(label = label, username = "captured.user", password = SECRET, url = "https://example.org")
-            EncryptedFileManager(context).store(Keys.AUTOFILL_SAVE_DRAFT, Gson().toJson(draft))
+            AutofillSaveDraft(EncryptedFileManager(context)).park(draft)
 
             ActivityScenario.launch(SavePasswordActivity::class.java).use { scenario ->
                 val sheet = AppDriver(scenario)
@@ -63,7 +65,71 @@ class AutofillSaveTest {
             }
         }
 
+    /**
+     * The hand-over to the review screen can fail - the system opens it through the app that was being filled, and
+     * that app may be gone - which leaves the captured login parked. The app then has to offer it when it is next
+     * opened, and both answers have to work: reviewing saves it, discarding removes it.
+     */
+    @Test
+    fun aForgottenLoginIsOfferedWhenTheAppOpens() {
+        val context: Context = ApplicationProvider.getApplicationContext()
+        val parked = AutofillSaveDraft(EncryptedFileManager(context))
+        val file = File(context.filesDir, Keys.AUTOFILL_SAVE_DRAFT)
+
+        // Parked, and old enough not to be taken for one whose review screen is about to open.
+        fun forget(label: String) {
+            parked.park(Password(label = label, username = "forgotten.user", password = SECRET, url = "https://example.org"))
+            assertTrue(file.setLastModified(System.currentTimeMillis() - LONG_AGO_MILLIS))
+        }
+
+        try {
+            val kept = "uitest-forgotten-${System.currentTimeMillis()}"
+            forget(kept)
+            FeatureRun.on("autofill-save-forgotten-review") {
+                val review = app.string(R.string.review)
+                step("The app offers the forgotten login") {
+                    assertTrue("Nothing was offered.", app.waitUntil { app.shownButton(review) })
+                }
+                app.clickButton(review)
+                assertTrue(
+                    "Reviewing did not open the sheet with the login in it.",
+                    app.waitUntil {
+                        runCatching { app.fieldWithHint(app.string(R.string.label)).text.toString() }.getOrNull() == kept
+                    },
+                )
+                assertTrue(app.waitUntil { app.clickDescribedExactly(app.string(R.string.save_password)) })
+                assertNotNull(
+                    "The reviewed login never reached the server.",
+                    waitForStored(kept) { !PendingPasswordStore.isPending(it) },
+                )
+                assertFalse("The login is still parked after being saved.", file.exists())
+                step("Delete it") {
+                    assertTrue("The list did not come back.", app.waitUntil { app.decor.hasWindowFocus() })
+                    openEntry(kept)
+                    deleteOpenEntry(kept)
+                }
+            }
+
+            val dropped = "uitest-forgotten-dropped-${System.currentTimeMillis()}"
+            forget(dropped)
+            FeatureRun.on("autofill-save-forgotten-discard") {
+                val discard = app.string(R.string.discard)
+                step("The app offers the second forgotten login") {
+                    assertTrue("Nothing was offered.", app.waitUntil { app.shownButton(discard) })
+                }
+                step("Discard it") {
+                    app.clickButton(discard)
+                    assertTrue("Discarding left the login parked.", app.waitUntil { !file.exists() })
+                    assertTrue("A discarded login was stored.", storage.passwords.value.none { it.label == dropped })
+                }
+            }
+        } finally {
+            parked.discard()
+        }
+    }
+
     private companion object {
+        const val LONG_AGO_MILLIS = 60_000L
         const val SECRET = "Ui-Test-Saved-1"
     }
 }
