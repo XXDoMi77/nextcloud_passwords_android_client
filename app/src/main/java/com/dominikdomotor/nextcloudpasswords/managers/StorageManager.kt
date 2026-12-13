@@ -143,15 +143,23 @@ constructor(
         }
     }
 
+    /**
+     * What the server sent is only kept while there is an account to keep it for.
+     *
+     * A sync that was still running when the user signed out answers after the wipe, and storing its lists then put
+     * the signed-out account's passwords back on the device. The three setters below all refuse in that state.
+     */
     fun setPasswords(updated: List<Password>) = mutate {
+        if (!data.settings.loggedIn) return@mutate
         data.passwords = updated.sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
     }
 
     fun setFolders(updated: List<Folder>) = mutate {
+        if (!data.settings.loggedIn) return@mutate
         data.folders = updated.filterNot { it.trashed }.sortedBy { it.label.lowercase() }
     }
 
-    fun setShares(updated: List<SharesItem>) = mutate { data.shares = updated }
+    fun setShares(updated: List<SharesItem>) = mutate { if (data.settings.loggedIn) data.shares = updated }
 
     /** Replaces the stored copy of [updated] by id, leaving every other password untouched. */
     fun replacePassword(updated: Password) = mutate {

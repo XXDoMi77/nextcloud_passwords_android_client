@@ -50,6 +50,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   was pressed again. Going back to the list now waits for that sync and fetches again if needed.
 - The app could crash when the screen was restarted while a password was being saved, deleted or
   shared, for example by rotating the device at that moment.
+- Signing out while a sync was still running could put that account's passwords back on the device
+  after they had been wiped. What a sync brings is now only kept while signed in.
 
 ## 1.0.1
 
