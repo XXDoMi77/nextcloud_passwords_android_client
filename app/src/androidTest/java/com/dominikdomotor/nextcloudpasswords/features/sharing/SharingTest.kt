@@ -1,5 +1,6 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.sharing
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem

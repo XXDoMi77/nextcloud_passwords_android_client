@@ -1,5 +1,6 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.passwords
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities

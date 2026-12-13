@@ -1,5 +1,7 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.account
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
+import com.dominikdomotor.nextcloudpasswords.features.Account
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.managers.CseCryptoManager

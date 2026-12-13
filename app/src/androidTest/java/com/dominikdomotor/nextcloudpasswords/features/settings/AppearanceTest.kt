@@ -1,5 +1,6 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.settings
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
 import android.content.res.Configuration
 import android.graphics.Color
 import android.widget.EditText

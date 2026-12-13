@@ -1,4 +1,4 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.settings
 
 import android.view.View
 import androidx.appcompat.widget.SwitchCompat

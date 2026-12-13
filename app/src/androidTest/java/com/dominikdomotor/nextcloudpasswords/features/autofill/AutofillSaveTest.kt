@@ -1,5 +1,6 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.autofill
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
 import android.content.Context
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider

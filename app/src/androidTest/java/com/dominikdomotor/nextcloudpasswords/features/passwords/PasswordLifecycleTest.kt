@@ -1,5 +1,6 @@
-package com.dominikdomotor.nextcloudpasswords.features
+package com.dominikdomotor.nextcloudpasswords.features.passwords
 
+import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
 import android.text.method.PasswordTransformationMethod
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dominikdomotor.nextcloudpasswords.R
