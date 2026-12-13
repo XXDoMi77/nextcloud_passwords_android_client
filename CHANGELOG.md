@@ -59,6 +59,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - A lone sign-in field named "account", as on Apple's sign-in page in Edge, is recognised as a
   username. The word is added once to existing word lists as well.
 
+- The key in the app icon and in the app itself has been redrawn with cleaner lines.
+
 ### Fixed
 
 - The autofill popup was unreadable on Samsung devices in dark mode: One UI draws the popup white
