@@ -228,6 +228,8 @@ private constructor(val app: AppDriver, val storage: StorageManager, val shots: 
             ActivityScenario.launch(OverviewActivity::class.java).use { scenario ->
                 lateinit var storage: StorageManager
                 scenario.onActivity { storage = it.storageManager }
+                // A lock left on by a run that died half way would shut this one out before it started.
+                scenario.onActivity { it.appLock.remove() }
                 var app = AppDriver(scenario)
                 val firstSync = storage.settings.value.serverThemeColor.isBlank()
                 beforeRows(app)

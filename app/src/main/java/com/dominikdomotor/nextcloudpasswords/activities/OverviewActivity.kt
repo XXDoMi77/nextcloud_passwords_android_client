@@ -34,6 +34,8 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class OverviewActivity : BaseActivity() {
+    override val requiresUnlock = true
+
     private lateinit var binding: ActivityOverviewBinding
     private val viewModel: OverviewViewModel by viewModels()
 

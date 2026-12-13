@@ -28,9 +28,11 @@ import com.dominikdomotor.nextcloudpasswords.activities.AutofillInspectorActivit
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCaptureStore
 import com.dominikdomotor.nextcloudpasswords.activities.EnterServerURLActivity
 import com.dominikdomotor.nextcloudpasswords.data.AccentColor
+import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeSeedSource
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
+import com.dominikdomotor.nextcloudpasswords.ui.BiometricGate
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeCache
 import com.google.android.material.textfield.TextInputLayout
@@ -53,6 +55,7 @@ class SettingsFragment : Fragment() {
         setUpAutofillSection(view)
         setUpPasswordGenerationSection(view)
         setUpSecuritySection(view)
+        setUpSearch(view)
 
         view.findViewById<ConstraintLayout>(R.id.clearOfflinePasswordCacheSetting).setOnClickListener {
             AppDialog(requireActivity())
@@ -125,6 +128,21 @@ class SettingsFragment : Fragment() {
         val (modeLabel, sourceLabel) = AppearanceDialog.summaryFor(settings.themeMode, settings.themeSeedSource)
         view.findViewById<TextView>(R.id.appearanceSettingDescription).text =
             getString(R.string.theme_setting_description, getString(modeLabel), getString(sourceLabel))
+
+        val lockOn = settings.appLockKind != AppLockKind.NONE
+        view
+            .findViewById<TextView>(R.id.appLockSettingDescription)
+            .setText(
+                when (settings.appLockKind) {
+                    AppLockKind.NONE -> R.string.app_lock_description_off
+                    AppLockKind.PIN -> R.string.app_lock_description_pin
+                    AppLockKind.PASSWORD -> R.string.app_lock_description_password
+                }
+            )
+        view.findViewById<SwitchCompat>(R.id.appLockBiometricsSettingSwitch).isChecked =
+            lockOn && settings.appLockBiometrics
+        // Dimmed rather than disabled while there is no lock: a tap then says what is missing instead of doing nothing.
+        view.findViewById<View>(R.id.appLockBiometricsSetting).alpha = if (lockOn) 1f else DISABLED_ALPHA
 
         val stored = settings.e2ePassphrase.isNotEmpty()
         view
@@ -266,6 +284,24 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setUpSecuritySection(view: View) {
+        view.findViewById<ConstraintLayout>(R.id.appLockSetting).setOnClickListener { showAppLockDialog() }
+        val biometrics = view.findViewById<SwitchCompat>(R.id.appLockBiometricsSettingSwitch)
+        view.bindSwitchRow(R.id.appLockBiometricsSettingSwitch) { enabled ->
+            val refusal =
+                when {
+                    !enabled -> null
+                    !viewModel.appLock.isEnabled -> R.string.app_lock_biometrics_needs_lock
+                    !BiometricGate.current.isAvailable(requireContext()) -> R.string.app_lock_biometrics_unavailable
+                    else -> null
+                }
+            if (refusal != null) {
+                biometrics.isChecked = false
+                viewModel.showMessage(refusal)
+            } else {
+                viewModel.appLock.setBiometrics(enabled)
+            }
+        }
+
         view.bindSwitchRow(R.id.hidePasswordsSettingSwitch) { enabled ->
             viewModel.update { it.hidePasswords = enabled }
         }
@@ -328,6 +364,43 @@ class SettingsFragment : Fragment() {
             nightModeChanged && ThemeApplier.resolvesToDark(activity, mode) != ThemeApplier.isDark(activity)
         if (nightModeChanged) AppCompatDelegate.setDefaultNightMode(nightMode)
         if (!restartsItself) activity.recreate()
+    }
+
+    private fun showAppLockDialog() {
+        val appLock = viewModel.appLock
+        val setUp = { kind: AppLockKind ->
+            AppLockDialog.showSetUp(requireActivity(), kind) { secret, chosen -> viewModel.setAppLock(secret, chosen) }
+        }
+        if (!appLock.isEnabled) {
+            setUp(AppLockKind.PIN)
+        } else {
+            AppLockDialog.showCurrent(
+                requireActivity(),
+                viewLifecycleOwner.lifecycleScope,
+                appLock,
+                onTurnOff = { viewModel.removeAppLock() },
+                onChange = { setUp(appLock.kind) },
+            )
+        }
+    }
+
+    /**
+     * The search field above the list.
+     *
+     * Applied again whenever the settings change, because a change can show or hide a row - the Chrome walkthrough
+     * goes away once Chrome has asked - and the filter has to be worked out over the rows as they are now.
+     */
+    private fun setUpSearch(view: View) {
+        val field = view.findViewById<EditText>(R.id.settingsSearch)
+        val search =
+            SettingsSearch(view.findViewById(R.id.settingsList), view.findViewById(R.id.settingsSearchEmpty)) {
+                getString(R.string.settings_search_empty, it)
+            }
+        field.doAfterTextChanged { text ->
+            search.apply(text?.toString().orEmpty())
+            view.findViewById<View>(R.id.settingsScroll).scrollTo(0, 0)
+        }
+        search.apply(field.text?.toString().orEmpty())
     }
 
     private fun showAppearanceDialog() {

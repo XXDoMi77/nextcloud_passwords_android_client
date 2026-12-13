@@ -42,6 +42,16 @@ data class Settings(
     @SerializedName("clearClipboard") var clearClipboard: Boolean = true,
     /** How long a copied password stays on the clipboard, in seconds. */
     @SerializedName("clipboardClearSeconds") var clipboardClearSeconds: Int = 30,
+    /** Whether opening the app asks for a PIN or a password first, and which of the two. */
+    @SerializedName("appLockKind") var appLockKind: AppLockKind = AppLockKind.NONE,
+    /** The salted PBKDF2 hash of the app lock's secret, and its salt; both Base64. The secret itself is not kept. */
+    @SerializedName("appLockHash") var appLockHash: String = "",
+    @SerializedName("appLockSalt") var appLockSalt: String = "",
+    /** Whether a fingerprint or face may stand in for typing the secret. */
+    @SerializedName("appLockBiometrics") var appLockBiometrics: Boolean = false,
+    /** Wrong attempts in a row, and the time before which the next one is not looked at. */
+    @SerializedName("appLockFailedAttempts") var appLockFailedAttempts: Int = 0,
+    @SerializedName("appLockRetryAtMillis") var appLockRetryAtMillis: Long = 0,
     /** The colour the Nextcloud admin set in the Theming app, refreshed on every sync. */
     @SerializedName("serverThemeColor") var serverThemeColor: String = "",
     /** Set only when the user picked a colour by hand; empty means "follow the server". */

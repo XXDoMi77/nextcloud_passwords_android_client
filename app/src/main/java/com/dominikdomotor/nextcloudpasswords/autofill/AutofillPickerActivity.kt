@@ -33,6 +33,12 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class AutofillPickerActivity : BaseActivity() {
+    override val requiresUnlock = true
+
+    // Opened inside the task of the app being filled: back on the lock screen gives the fill up, it does not hide
+    // that app.
+    override val lockBackLeavesApp = false
+
     @Inject lateinit var faviconStore: FaviconStore
     @Inject lateinit var linkStore: AutofillLinkStore
 

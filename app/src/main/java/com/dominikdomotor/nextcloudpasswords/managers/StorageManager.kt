@@ -51,6 +51,10 @@ constructor(
     val shares: StateFlow<List<SharesItem>> = _shares.asStateFlow()
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
+    /** False until the document has been read; before that [settings] holds defaults, not the user's choices. */
+    val isLoaded: Boolean
+        get() = loaded
+
     /**
      * Reads and decrypts the data document. Safe to call repeatedly; only the first call does work.
      *

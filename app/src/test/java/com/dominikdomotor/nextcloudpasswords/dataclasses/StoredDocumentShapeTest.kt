@@ -72,6 +72,12 @@ class StoredDocumentShapeTest {
               accentColorOverride: kotlin.String
               allowScreenshots: kotlin.Boolean
               animateSearchResults: kotlin.Boolean
+              appLockBiometrics: kotlin.Boolean
+              appLockFailedAttempts: kotlin.Int
+              appLockHash: kotlin.String
+              appLockKind: com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
+              appLockRetryAtMillis: kotlin.Long
+              appLockSalt: kotlin.String
               autofillBlockedApps: kotlin.collections.List<kotlin.String>
               autofillManualFallback: kotlin.Boolean
               autofillMatchRelatedSites: kotlin.Boolean

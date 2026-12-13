@@ -44,6 +44,8 @@ import java.util.Date
  */
 @AndroidEntryPoint
 class AutofillInspectorActivity : BaseActivity() {
+    override val requiresUnlock = true
+
     private lateinit var list: RecyclerView
     private lateinit var title: TextView
     private lateinit var empty: TextView

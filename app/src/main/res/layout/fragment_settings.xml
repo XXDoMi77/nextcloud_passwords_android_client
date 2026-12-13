@@ -13,16 +13,58 @@
     tools:context=".fragments.settings.SettingsFragment"
     tools:ignore="TooManyViews">
 
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/settingsSearchLayout"
+        style="@style/TextInputLayout"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginEnd="16dp"
+        android:hint="@string/settings_search_hint"
+        app:endIconMode="clear_text"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:startIconDrawable="@drawable/icon_search_24">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/settingsSearch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:imeOptions="actionSearch|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="text"
+            android:maxLines="1" />
+    </com.google.android.material.textfield.TextInputLayout>
+
+    <TextView
+        android:id="@+id/settingsSearchEmpty"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="24dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginEnd="24dp"
+        android:textAlignment="center"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="16sp"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/settingsSearchLayout" />
+
     <ScrollView
+        android:id="@+id/settingsScroll"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:scrollbars="none"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        app:layout_constraintTop_toBottomOf="@id/settingsSearchLayout">
 
         <LinearLayout
+            android:id="@+id/settingsList"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:divider="?attr/colorOnSurfaceVariant"
@@ -44,6 +86,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/openAutofillOptionsSetting"
+                android:tag="@string/settings_keywords_autofill_service"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -694,6 +737,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/passwordLengthSetting"
+                android:tag="@string/settings_keywords_generator"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="false">
@@ -1067,6 +1111,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/accentColourSetting"
+                android:tag="@string/settings_keywords_accent"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1128,6 +1173,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/appearanceSetting"
+                android:tag="@string/settings_keywords_appearance"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1326,7 +1372,124 @@
                 android:textStyle="bold" />
 
             <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/appLockSetting"
+                android:tag="@string/settings_keywords_app_lock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/appLockSettingIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_lock_24"
+                    app:layout_constraintBottom_toBottomOf="@id/appLockSettingDescription"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/appLockSettingLabel"
+                    app:tint="?attr/colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/appLockSettingLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/app_lock"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/appLockSettingIcon"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/appLockSettingDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="@string/app_lock_description_off"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="@id/appLockSettingLabel"
+                    app:layout_constraintTop_toBottomOf="@id/appLockSettingLabel" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/appLockBiometricsSetting"
+                android:tag="@string/settings_keywords_biometrics"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:id="@+id/appLockBiometricsSettingIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="16dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/icon_fingerprint_24"
+                    app:layout_constraintBottom_toBottomOf="@id/appLockBiometricsSettingDescription"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/appLockBiometricsSettingLabel"
+                    app:tint="?attr/colorOnSurface" />
+
+                <TextView
+                    android:id="@+id/appLockBiometricsSettingLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:text="@string/app_lock_biometrics"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    app:layout_constraintEnd_toStartOf="@id/appLockBiometricsSettingSwitch"
+                    app:layout_constraintStart_toEndOf="@id/appLockBiometricsSettingIcon"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+                <TextView
+                    android:id="@+id/appLockBiometricsSettingDescription"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="16dp"
+                    android:text="@string/app_lock_biometrics_description"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/appLockBiometricsSettingSwitch"
+                    app:layout_constraintStart_toStartOf="@id/appLockBiometricsSettingLabel"
+                    app:layout_constraintTop_toBottomOf="@id/appLockBiometricsSettingLabel" />
+
+                <androidx.appcompat.widget.SwitchCompat
+                    android:id="@+id/appLockBiometricsSettingSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="16dp"
+                    android:padding="6dp"
+                    app:layout_constraintBottom_toBottomOf="@id/appLockBiometricsSettingDescription"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="@id/appLockBiometricsSettingLabel"
+                    app:thumbTint="@color/switch_thumb_color"
+                    app:trackTint="@color/switch_track_color" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/allowScreenshotsSetting"
+                android:tag="@string/settings_keywords_screenshots"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1390,6 +1553,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/hidePasswordsSetting"
+                android:tag="@string/settings_keywords_hide_passwords"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1453,6 +1617,7 @@
 
 <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clearClipboardSetting"
+                android:tag="@string/settings_keywords_clipboard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1668,6 +1833,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/clearOfflinePasswordCacheSetting"
+                android:tag="@string/settings_keywords_offline"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"
@@ -1721,6 +1887,7 @@
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/logoutSetting"
+                android:tag="@string/settings_keywords_logout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:background="?android:attr/selectableItemBackground"

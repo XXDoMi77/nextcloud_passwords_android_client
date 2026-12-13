@@ -3,6 +3,8 @@ package com.dominikdomotor.nextcloudpasswords.fragments.settings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.data.AppLock
+import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.data.ApiResult
 import com.dominikdomotor.nextcloudpasswords.autofill.AutofillLinkStore
 import com.dominikdomotor.nextcloudpasswords.data.PasswordRepository
@@ -27,6 +29,7 @@ constructor(
     private val uiMessageManager: UiMessageManager,
     private val autofillLinkStore: AutofillLinkStore,
     private val faviconStore: FaviconStore,
+    val appLock: AppLock,
 ) : ViewModel() {
     /** Observable so the screen reflects changes made elsewhere, such as an E2E unlock. */
     val settings: StateFlow<Settings> = repository.settings
@@ -58,6 +61,20 @@ constructor(
 
     /** Decodes on a miss, so callers keep it off the main thread. */
     fun faviconFor(passwordId: String) = faviconStore.peek(passwordId)
+
+    fun setAppLock(secret: String, kind: AppLockKind) {
+        viewModelScope.launch {
+            appLock.set(secret, kind)
+            uiMessageManager.show(R.string.app_lock_is_on)
+        }
+    }
+
+    fun removeAppLock() {
+        appLock.remove()
+        uiMessageManager.show(R.string.app_lock_is_off)
+    }
+
+    fun showMessage(message: Int) = uiMessageManager.show(message)
 
     fun forgetStoredPassphrase() {
         e2eSessionManager.forgetStoredPassphrase()

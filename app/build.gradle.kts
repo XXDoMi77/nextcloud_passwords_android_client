@@ -100,6 +100,7 @@ dependencies {
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.autofill)
     implementation(libs.androidx.browser)
+    implementation(libs.androidx.biometric)
 
     // UI
     implementation(libs.material)

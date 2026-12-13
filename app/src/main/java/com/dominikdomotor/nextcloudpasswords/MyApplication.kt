@@ -5,6 +5,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
+import com.dominikdomotor.nextcloudpasswords.data.AppLock
 import com.dominikdomotor.nextcloudpasswords.data.ForegroundSyncCoordinator
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeCache
@@ -14,6 +15,7 @@ import jakarta.inject.Inject
 @HiltAndroidApp
 class MyApplication : Application() {
     @Inject lateinit var foregroundSync: ForegroundSyncCoordinator
+    @Inject lateinit var appLock: AppLock
 
     override fun onCreate() {
         super.onCreate()
@@ -30,6 +32,10 @@ class MyApplication : Application() {
             .addObserver(
                 object : DefaultLifecycleObserver {
                     override fun onStart(owner: LifecycleOwner) = foregroundSync.onEnterForeground()
+
+                    // Leaving the foreground is what locks the app again. In each process separately, which is
+                    // right: the autofill search has its own gate.
+                    override fun onStop(owner: LifecycleOwner) = appLock.closeSession()
                 }
             )
     }

@@ -22,6 +22,12 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Related addresses.** An entry saved for www.example.com is now also offered on
   accounts.example.com and other addresses of the same site. Sites on shared hosts such as github.io
   are kept apart. A new "Match related addresses" switch under Autofill turns it off.
+- **App lock.** The app can ask for a PIN or a password each time it is opened, set under Security in the
+  settings. Fingerprint or face unlock can be switched on as well. The app locks again when you leave
+  it, and is kept out of the recent-apps preview while a lock is set. Suggestions autofill shows for the
+  site you are on still fill without the lock; its search of all passwords asks for it.
+- **Search in the settings.** A search field above the settings finds a setting by its name, its
+  description or a related word, such as "fingerprint" or "dark".
 
 ### Changed
 

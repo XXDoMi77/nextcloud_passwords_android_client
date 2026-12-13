@@ -93,6 +93,12 @@
             so what was captured can be checked and corrected before it is stored.
         -->
         <activity
+            android:name=".activities.LockActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.NextcloudPasswords"
+            android:windowSoftInputMode="stateAlwaysVisible|adjustResize" />
+        <activity
             android:name=".activities.SavePasswordActivity"
             android:excludeFromRecents="true"
             android:exported="false"
