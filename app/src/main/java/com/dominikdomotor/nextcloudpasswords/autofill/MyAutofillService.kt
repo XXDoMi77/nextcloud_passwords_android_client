@@ -327,6 +327,11 @@ class MyAutofillService : AutofillService() {
         // counts is the one typed last.
         val password = fields.passwordIds.mapNotNull { typed[it] }.lastOrNull(String::isNotBlank) ?: return null
         val username = fields.usernameIds.mapNotNull { typed[it] }.firstOrNull(String::isNotBlank).orEmpty()
+        // Nothing to save in either case. A browser that reports a masked field hands over the dots, not the password;
+        // and a login this app already holds - filled a moment ago and offered back as an "update" by a browser that
+        // reports the page leaving as a submission - would only be stored a second time.
+        if (password.all { it in MASK_CHARACTERS }) return null
+        if (storageManager.passwords.value.any { it.username == username && it.password == password }) return null
         val domain = fields.webDomain?.takeIf(String::isNotBlank)
         return Password(
             label = domain?.removePrefix("www.") ?: applicationName(structure),
@@ -595,6 +600,7 @@ class MyAutofillService : AutofillService() {
     }
 
     private companion object {
+        const val MASK_CHARACTERS = "\u2022\u25CF\u00B7*"
         /**
          * Entries offered, not rows: each one now produces up to three, so ten entries would be thirty rows in a
          * dropdown over someone's keyboard. Anyone with more matches than this wants the search row anyway.

@@ -76,6 +76,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   box, as Netflix does in Edge. The two boxes may now overlap slightly and still count as a pair.
 - An entry was offered on a site whose address merely appears inside the entry's label: on x.com,
   entries labelled dropbox.com or netflix.com showed up. The label has to name the site itself.
+- Saving from autofill no longer stores a login the app already holds, or a password a browser
+  reported only as dots.
 
 ## 1.0.1
 
