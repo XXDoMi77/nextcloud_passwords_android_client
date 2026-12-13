@@ -262,6 +262,18 @@ class MyAutofillService : AutofillService() {
                     )
                 )
             }
+            // Nothing matched and there is a form to fill: most likely a sign-up, or a login never saved.
+            if (matches.isEmpty() && (fields.usernameIds.isNotEmpty() || fields.passwordIds.isNotEmpty())) {
+                val typed = typedText(structure)
+                val typedUsername = fields.usernameIds.firstNotNullOfOrNull { typed[it]?.takeIf(String::isNotBlank) }
+                val label = labelFor(structure, fields)
+                val address = addressFor(structure, fields)
+                fillableIds.forEach { id ->
+                    response.addDataset(
+                        createLoginDataset(id, fields, inlineRequest, 1, label, address, typedUsername.orEmpty())
+                    )
+                }
+            }
             // A cold fill request has to start this process, build the graph and decrypt the whole stored document
             // before it can answer, and the popup does not appear until it does. Broken down so a slow one can be
             // blamed on the right part rather than guessed at.
@@ -315,15 +327,7 @@ class MyAutofillService : AutofillService() {
                 AutofillHintWords(settings.autofillUsernameWords, settings.autofillPasswordWords),
             )
 
-        val typed = mutableMapOf<AutofillId, String>()
-        fun collect(node: ViewNode?) {
-            if (node == null) return
-            val id = node.autofillId
-            val value = node.autofillValue
-            if (id != null && value != null && value.isText) typed[id] = value.textValue.toString()
-            repeat(node.childCount) { collect(node.getChildAt(it)) }
-        }
-        repeat(structure.windowNodeCount) { collect(structure.getWindowNodeAt(it).rootViewNode) }
+        val typed = typedText(structure)
 
         // The last password field, because a form with two of them is a sign-up or a change, and the one that
         // counts is the one typed last.
@@ -334,19 +338,86 @@ class MyAutofillService : AutofillService() {
         // reports the page leaving as a submission - would only be stored a second time.
         if (password.all { it in MASK_CHARACTERS }) return null
         if (storageManager.passwords.value.any { it.username == username && it.password == password }) return null
-        val domain = fields.webDomain?.takeIf(String::isNotBlank)
         return Password(
-            label = domain?.removePrefix("www.") ?: applicationName(structure),
+            label = labelFor(structure, fields),
             username = username,
             password = password,
-            // The page's own scheme where the browser reports one. Its port is not reported at all. A login typed
-            // into an app gets the app as its address; a browser that did not say which page it was on gets none,
-            // or the entry would be offered on every page that browser is equally silent about.
-            url =
-                domain?.let { "${fields.webScheme ?: "https"}://$it" }
-                    ?: structure.activityComponent.packageName.takeUnless(::isBrowser)?.let(PasswordUrls::forApp).orEmpty(),
+            url = addressFor(structure, fields),
         )
     }
+
+    /** What each text field of the form holds at this moment, by field. */
+    private fun typedText(structure: AssistStructure): Map<AutofillId, String> {
+        val typed = mutableMapOf<AutofillId, String>()
+        fun collect(node: ViewNode?) {
+            if (node == null) return
+            val id = node.autofillId
+            val value = node.autofillValue
+            if (id != null && value != null && value.isText) typed[id] = value.textValue.toString()
+            repeat(node.childCount) { collect(node.getChildAt(it)) }
+        }
+        repeat(structure.windowNodeCount) { collect(structure.getWindowNodeAt(it).rootViewNode) }
+        return typed
+    }
+
+    /** What a new entry for this form is called: the site, or the app. */
+    private fun labelFor(structure: AssistStructure, fields: ParsedFields): String =
+        fields.webDomain?.takeIf(String::isNotBlank)?.removePrefix("www.") ?: applicationName(structure)
+
+    /**
+     * The address a new entry for this form gets.
+     *
+     * The page's own scheme where the browser reports one; its port is not reported at all. A login typed into an app
+     * gets the app as its address; a browser that did not say which page it was on gets none, or the entry would be
+     * offered on every page that browser is equally silent about.
+     */
+    private fun addressFor(structure: AssistStructure, fields: ParsedFields): String =
+        fields.webDomain?.takeIf(String::isNotBlank)?.let { "${fields.webScheme ?: "https"}://$it" }
+            ?: structure.activityComponent.packageName.takeUnless(::isBrowser)?.let(PasswordUrls::forApp).orEmpty()
+
+    /**
+     * The row that offers to create a login, shown where nothing matched: signing up somewhere new.
+     *
+     * It opens the create sheet with the site, its address, the username typed so far and a generated password, and
+     * saving there fills the form.
+     */
+    private fun createLoginDataset(
+        targetId: AutofillId,
+        fields: ParsedFields,
+        inlineRequest: InlineSuggestionsRequest?,
+        inlineIndex: Int,
+        label: String,
+        address: String,
+        typedUsername: String,
+    ) =
+        AutofillDatasetFactory.authenticationDataset(
+            listOf(targetId),
+            createPresentation(
+                getString(AppR.string.autofill_create_login),
+                label,
+                icon = AppR.drawable.autofill_presentation_add_24,
+                action = getString(AppR.string.autofill_create_login),
+            ),
+            createInlinePresentation(getString(AppR.string.autofill_create_login), label, inlineRequest, inlineIndex),
+            PendingIntent.getActivity(
+                    this,
+                    0,
+                    Intent(this, AutofillCreateActivity::class.java)
+                        .putParcelableArrayListExtra(
+                            AutofillCreateActivity.EXTRA_USERNAME_IDS,
+                            ArrayList(fields.usernameIds),
+                        )
+                        .putParcelableArrayListExtra(
+                            AutofillCreateActivity.EXTRA_PASSWORD_IDS,
+                            ArrayList(fields.passwordIds),
+                        )
+                        .putExtra(AutofillCreateActivity.EXTRA_LABEL, label)
+                        .putExtra(AutofillCreateActivity.EXTRA_URL, address)
+                        .putExtra(AutofillCreateActivity.EXTRA_USERNAME, typedUsername),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
+                )
+                .intentSender,
+        )
 
     /** The autofillable fields found in one assist structure. */
     private class ParsedFields(

@@ -101,6 +101,7 @@
     <string name="search_passwords">Search passwords</string>
     <string name="select_password">Select password</string>
     <string name="search_all_passwords">Search all passwords</string>
+    <string name="autofill_create_login">Create login</string>
     <string name="autofill_failed">Could not load autofill suggestions</string>
     <string name="share">Share</string>
     <string name="share_with">Share with</string>

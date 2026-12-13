@@ -46,6 +46,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
   without it gets it added. A login saved from an app is stored with that app as its address
   (`androidapp://` and the package), so autofill offers it first in that app, and its open button starts the app.
 
+- **Create a login from the autofill popup.** Where no entry matches, the suggestions offer "Create login":
+  the create sheet opens with the site, its address, the username typed so far and a generated password,
+  and saving it stores the entry and fills the form. Made for signing up somewhere new.
+
 ### Changed
 
 - A login captured by autofill is no longer lost when its review sheet cannot open, which happens

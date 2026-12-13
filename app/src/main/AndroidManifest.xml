@@ -138,6 +138,11 @@
             android:exported="false"
             android:theme="@style/Theme.NextcloudPasswords.Overlay" />
         <activity
+            android:name=".autofill.AutofillCreateActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.NextcloudPasswords.Overlay" />
+        <activity
             android:name=".autofill.AutofillPickerActivity"
             android:excludeFromRecents="true"
             android:exported="false"

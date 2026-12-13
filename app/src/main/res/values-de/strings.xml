@@ -101,6 +101,7 @@
     <string name="search_passwords">Passwörter suchen</string>
     <string name="select_password">Passwort auswählen</string>
     <string name="search_all_passwords">Alle Passwörter durchsuchen</string>
+    <string name="autofill_create_login">Zugang erstellen</string>
     <string name="autofill_failed">Autofill-Vorschläge konnten nicht geladen werden</string>
     <string name="share">Teilen</string>
     <string name="share_with">Teilen mit</string>

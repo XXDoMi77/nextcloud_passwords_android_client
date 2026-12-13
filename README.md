@@ -56,6 +56,9 @@ welcome.
   later ignore a third-party autofill service until it is enabled in Chrome's own settings, and the
   app's settings walk you through that. An entry saved for one address of a site is offered on its
   other addresses too (`www.example.com` on `accounts.example.com`), which a switch turns off.
+- **Creating from autofill:** where no entry matches, the suggestion list offers "Create login". It opens
+  the create sheet with the site, its address, the username typed so far and a generated password, and
+  saving it fills the form.
 - **Saving from autofill:** "Save" in the system's prompt after signing in somewhere opens the new
   login in the app's editor to check before it is stored.
 - **Offline caching:** passwords and favicons are stored AES-256-GCM encrypted with a key held in
