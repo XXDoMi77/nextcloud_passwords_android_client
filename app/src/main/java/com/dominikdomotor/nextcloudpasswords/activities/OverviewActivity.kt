@@ -73,12 +73,14 @@ class OverviewActivity : BaseActivity() {
     internal fun thankForDonation(intent: Intent?) {
         if (intent?.getBooleanExtra(Donation.EXTRA_THANKS, false) != true) return
         intent.removeExtra(Donation.EXTRA_THANKS)
+        // The paper falls for as long as the thanks are up.
+        val confetti = ConfettiView.celebrate(this)
         AppDialog(this)
             .title(R.string.donation_thanks_title)
             .message(R.string.donation_thanks_message)
             .button(R.string.close)
+            .onDismiss { confetti?.stop() }
             .showCompact()
-        ConfettiView.celebrate(this)
     }
 
     /**
