@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.ui
 
 import android.app.Activity
+import android.app.Dialog
 import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
@@ -104,7 +105,7 @@ class AppDialog(private val activity: Activity) {
         buttonRow.addView(Space(context).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }, 1)
     }
 
-    fun dismiss() = dialog.dismiss()
+    fun dismiss() = dialog.dismissIfAttached()
 
     /** False once dismissed, so a late callback knows not to touch views that are gone. */
     val isShowing: Boolean
@@ -175,4 +176,15 @@ class AppDialog(private val activity: Activity) {
         const val WIDTH_FRACTION = 0.92f
         const val HEIGHT_FRACTION = 0.75f
     }
+}
+
+/**
+ * Closes a dialog that may have outlived its screen.
+ *
+ * A dialog closed from the answer to a request can find its activity gone in the meantime - rotated away, or
+ * restarted by a theme change - and dismissing a dialog whose window is no longer attached throws. There is nothing
+ * left to close then, so nothing is done.
+ */
+fun Dialog.dismissIfAttached() {
+    if (window?.decorView?.isAttachedToWindow == true) dismiss()
 }

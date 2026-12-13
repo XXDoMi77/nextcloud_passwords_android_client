@@ -41,6 +41,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   a while. They now stop as soon as the account changes.
 - Clearing the offline storage while a sync was finishing could leave the list empty until the tab
   was pressed again. Going back to the list now waits for that sync and fetches again if needed.
+- The app could crash when the screen was restarted while a password was being saved, deleted or
+  shared, for example by rotating the device at that moment.
 
 ## 1.0.1
 

@@ -16,6 +16,7 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
 import com.dominikdomotor.nextcloudpasswords.ui.padBottomForSystemBars
+import com.dominikdomotor.nextcloudpasswords.ui.dismissIfAttached
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -193,7 +194,7 @@ class PasswordEditorSheet(
                             notes = notes.text.toString(),
                             folder = selectedFolderId,
                         ),
-                        SaveOutcome { created -> if (created) dialog.dismiss() else setSaving(false) },
+                        SaveOutcome { created -> if (created) dialog.dismissIfAttached() else setSaving(false) },
                     )
                 }
             }

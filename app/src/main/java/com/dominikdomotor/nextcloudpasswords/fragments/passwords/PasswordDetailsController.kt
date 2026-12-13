@@ -19,6 +19,7 @@ import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageDuration
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.padBottomForSystemBars
+import com.dominikdomotor.nextcloudpasswords.ui.dismissIfAttached
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.dominikdomotor.nextcloudpasswords.ui.PasswordStatus
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -272,7 +273,7 @@ class PasswordDetailsController(
                     .message(R.string.are_you_sure)
                     .button(R.string.cancel)
                     .button(R.string.yes, destructive = true) {
-                        dialog.dismiss()
+                        dialog.dismissIfAttached()
                         actions.delete(password)
                     }
                     .showCompact()

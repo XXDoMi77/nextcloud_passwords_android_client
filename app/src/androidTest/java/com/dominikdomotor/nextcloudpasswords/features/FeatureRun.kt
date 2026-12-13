@@ -187,6 +187,7 @@ private constructor(val app: AppDriver, val storage: StorageManager, val shots: 
     companion object {
         const val SERVER_WAIT_MILLIS = 30_000L
         private const val ASK_WAIT_MILLIS = 4_000L
+        private const val REPAINT_WAIT_MILLIS = 6_000L
         private const val SHOTS_DIR = "feature-shots"
 
         fun argument(name: String): String? = InstrumentationRegistry.getArguments().getString(name)
@@ -223,9 +224,19 @@ private constructor(val app: AppDriver, val storage: StorageManager, val shots: 
             ActivityScenario.launch(OverviewActivity::class.java).use { scenario ->
                 lateinit var storage: StorageManager
                 scenario.onActivity { storage = it.storageManager }
-                val app = AppDriver(scenario)
+                var app = AppDriver(scenario)
+                val firstSync = storage.settings.value.serverThemeColor.isBlank()
                 beforeRows(app)
                 assertTrue("The app is not signed in, or the list never loaded.", app.waitForRows())
+                if (firstSync) {
+                    // The first sync of an account brings the server's colour, and the screen restarts once to wear
+                    // it. Whatever was found on the old screen is gone then, so the run starts on the new one.
+                    app.waitUntil(REPAINT_WAIT_MILLIS) { storage.settings.value.serverThemeColor.isNotBlank() }
+                    if (app.waitUntil(REPAINT_WAIT_MILLIS) { !app.decor.isAttachedToWindow }) {
+                        app = AppDriver(scenario)
+                        assertTrue("The list did not come back after the repaint.", app.waitForRows())
+                    }
+                }
                 val server = storage.settings.value.server
                 assumeTrue(
                     "Signed in to $server, which is not the test server '$expectedServer'.",
