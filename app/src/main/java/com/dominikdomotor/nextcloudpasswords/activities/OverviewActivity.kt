@@ -28,6 +28,7 @@ import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.dominikdomotor.nextcloudpasswords.ui.ConfettiView
 import com.dominikdomotor.nextcloudpasswords.ui.Donation
+import com.dominikdomotor.nextcloudpasswords.ui.TabIndicator
 import com.dominikdomotor.nextcloudpasswords.ui.TabSwipe
 import com.dominikdomotor.nextcloudpasswords.ui.theme.applySystemBarAppearance
 import com.dominikdomotor.nextcloudpasswords.ui.theme.themeColor
@@ -192,6 +193,7 @@ class OverviewActivity : BaseActivity() {
             .commitNow()
 
         binding.navView.menu.findItem(selectedTabId).isChecked = true
+        tabIndicator = TabIndicator(binding.navView).also { it.moveTo(TAB_ORDER.indexOf(selectedTabId), animate = false) }
         binding.navView.setOnItemSelectedListener { item ->
             if (item.itemId != selectedTabId) {
                 // Tabs slide in the direction of travel, so moving right feels like moving right.
@@ -208,6 +210,8 @@ class OverviewActivity : BaseActivity() {
                 // happened a frame later would show the old tab back in its place for that frame.
                 if (tabChangeIsAlreadyOnScreen) transaction.commitNow() else transaction.commit()
                 selectedTabId = item.itemId
+                // After a drag the pill is already there, having come along with the finger.
+                tabIndicator?.moveTo(TAB_ORDER.indexOf(item.itemId), animate = !tabChangeIsAlreadyOnScreen)
             }
             // Also on a re-tap of the current tab: someone who cleared the offline copy and comes back to an empty
             // list will press the tab again before they think to pull.
@@ -235,10 +239,16 @@ class OverviewActivity : BaseActivity() {
                     tabChangeIsAlreadyOnScreen = false
                 }
             },
+            progress = { steps, fraction ->
+                tabIndicator?.position = TAB_ORDER.indexOf(selectedTabId) + steps * fraction
+            },
         )
     }
 
     private var tabChangeIsAlreadyOnScreen = false
+
+    /** The pill under the selected tab; see [TabIndicator]. */
+    private var tabIndicator: TabIndicator? = null
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (tabSwipe.onTouch(event) { cancel -> super.dispatchTouchEvent(cancel) }) return true

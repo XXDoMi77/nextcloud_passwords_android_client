@@ -64,6 +64,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - One back gesture closes an empty search on the password list together with its keyboard. It used
   to take two: one for the keyboard, one for the search.
 
+- The marker under the selected tab in the bottom bar moves along with the finger while dragging
+  between tabs, stretching like a droplet on the way, and slides over on a tap.
 
 ### Fixed
 

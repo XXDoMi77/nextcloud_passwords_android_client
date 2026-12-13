@@ -25,12 +25,14 @@ import kotlin.math.abs
  * @param current the view of the tab that is showing
  * @param neighbour the view of the tab [steps] along from it (1 or -1), or null where the tabs end
  * @param commit makes that neighbour the showing tab, without an animation of its own
+ * @param progress how far the drag towards the neighbour [steps] along has come, from 0 to 1, as it changes
  */
 class TabSwipe(
     private val host: View,
     private val current: () -> View?,
     private val neighbour: (steps: Int) -> View?,
     private val commit: (steps: Int) -> Unit,
+    private val progress: (steps: Int, fraction: Float) -> Unit = { _, _ -> },
 ) {
     private val configuration = ViewConfiguration.get(host.context)
     private val touchSlop = configuration.scaledTouchSlop
@@ -147,6 +149,7 @@ class TabSwipe(
         val width = host.width.toFloat()
         leaving?.translationX = offset
         arriving?.translationX = offset + if (arrivesFromEnd()) width else -width
+        progress(steps, if (width > 0f) abs(offset) / width else 0f)
     }
 
     /** True when the arriving tab comes in from the right-hand side, which is a drag to the left. */
@@ -184,7 +187,12 @@ class TabSwipe(
         from?.animate()?.setUpdateListener(null)
         // The tab change first, while both views are still where the drag left them, so the frame in between shows
         // the arriving tab in place and not the leaving one snapped back over it.
-        if (finished) commit(steps) else to?.visibility = View.GONE
+        if (finished) {
+            commit(steps)
+        } else {
+            to?.visibility = View.GONE
+            progress(steps, 0f)
+        }
         from?.translationX = 0f
         to?.translationX = 0f
         leaving = null
