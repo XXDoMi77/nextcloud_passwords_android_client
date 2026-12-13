@@ -22,6 +22,7 @@ import java.security.MessageDigest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -167,10 +168,28 @@ constructor(
             ?.asString
             .orEmpty()
 
-    suspend fun pullPasswords(): ApiResult<Unit> =
-        api.request("password/list", parse = { parseList<Password>(it) })
-            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .map { storageManager.setPasswords(e2eSessionManager.decryptPasswords(it)) }
+    /**
+     * Counts the changes this device has made to passwords on the server.
+     *
+     * A list asked for before a change and answered after it does not have the change in it. Stored as it came, it
+     * would undo what the user just did until the next sync: a star gone again, a deleted entry back in the list.
+     * The count is how [pullPasswords] tells that the list it is holding was overtaken.
+     */
+    private val passwordChanges = AtomicInteger()
+
+    suspend fun pullPasswords(): ApiResult<Unit> {
+        repeat(STALE_LIST_RETRIES) {
+            val before = passwordChanges.get()
+            val list =
+                api.request("password/list", parse = { parseList<Password>(it) })
+                    .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            if (list.failureOrNull() != null || passwordChanges.get() == before) {
+                return list.map { storageManager.setPasswords(e2eSessionManager.decryptPasswords(it)) }
+            }
+        }
+        // Changes kept arriving. What is stored already has each of them, so it is the better list to keep.
+        return ApiResult.Success(Unit)
+    }
 
     suspend fun pullFolders(): ApiResult<Unit> =
         api.request("folder/list", parse = { parseList<Folder>(it) })
@@ -219,9 +238,9 @@ constructor(
 
     private suspend fun upload(password: Password): ApiResult<Unit> {
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
-        return api.call("password/create", "POST", passwordBody(payload)).also {
-            it.failureOrNull()?.let(::handleSessionExpiry)
-        }
+        return api.call("password/create", "POST", passwordBody(payload))
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .onSuccess { passwordChanges.incrementAndGet() }
     }
 
     /**
@@ -248,7 +267,10 @@ constructor(
         val body = passwordBody(payload) + mapOf("id" to password.id, "favorite" to password.favorite)
         return api.call("password/update", "PATCH", body)
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .onSuccess { storageManager.replacePassword(password) }
+            .onSuccess {
+                passwordChanges.incrementAndGet()
+                storageManager.replacePassword(password)
+            }
     }
 
     suspend fun deletePassword(password: Password): ApiResult<Unit> =
@@ -263,7 +285,10 @@ constructor(
     private suspend fun deleteOnServer(password: Password): ApiResult<Unit> =
         api.call("password/delete", "DELETE", mapOf("id" to password.id))
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
-            .onSuccess { storageManager.removePassword(password) }
+            .onSuccess {
+                passwordChanges.incrementAndGet()
+                storageManager.removePassword(password)
+            }
 
     private fun passwordBody(password: Password): Map<String, Any> =
         mapOf(
@@ -416,4 +441,9 @@ constructor(
         MessageDigest.getInstance("SHA-1").digest(input.toByteArray()).joinToString("") {
             "%02x".format(it.toInt() and 0xff)
         }
+
+    private companion object {
+        /** How often a list that a change overtook is asked for again before the stored one is kept. */
+        const val STALE_LIST_RETRIES = 3
+    }
 }

@@ -87,6 +87,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   entries labelled dropbox.com or netflix.com showed up. The label has to name the site itself.
 - Saving from autofill no longer stores a login the app already holds, or a password a browser
   reported only as dots.
+- A change made while a sync was running could be undone by that sync until the next one: a star
+  gone again, or a deleted password back in the list.
 
 ## 1.0.1
 
