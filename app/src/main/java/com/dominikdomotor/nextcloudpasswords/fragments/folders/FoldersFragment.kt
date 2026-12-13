@@ -15,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.databinding.FragmentFoldersBinding
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
@@ -34,6 +35,7 @@ import com.dominikdomotor.nextcloudpasswords.ui.usePaletteStyle
 import com.google.android.material.R as MaterialR
 import com.google.android.material.textfield.TextInputLayout
 import dagger.hilt.android.AndroidEntryPoint
+import com.dominikdomotor.nextcloudpasswords.ui.slideInAsNewLevel
 import jakarta.inject.Inject
 import kotlinx.coroutines.launch
 import me.zhanghai.android.fastscroll.FastScroller
@@ -53,6 +55,9 @@ class FoldersFragment : Fragment(), BackHandler {
 
     private lateinit var adapter: FoldersRecyclerViewAdapter
     private var fastScroller: FastScroller? = null
+    private var shownDepth: Int? = null
+    private var pendingSlide: Boolean? = null
+    private var rowAnimator: RecyclerView.ItemAnimator? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = FragmentFoldersBinding.inflate(inflater, container, false)
@@ -99,7 +104,10 @@ class FoldersFragment : Fragment(), BackHandler {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    viewModel.items.collect { items -> adapter.submitList(items) { updateFastScroller(items.size) } }
+                    viewModel.items.collect { items -> adapter.submitList(items) {
+                            updateFastScroller(items.size)
+                            slidePendingList()
+                        } }
                 }
                 launch { viewModel.breadcrumbs.collect(::renderBreadcrumbs) }
                 launch { faviconStore.updates.collect(adapter::notifyFaviconChanged) }
@@ -108,7 +116,40 @@ class FoldersFragment : Fragment(), BackHandler {
         }
     }
 
+    /**
+     * The path and the list arrive separately, in either order. Sliding at once could slide the folder being left, so
+     * the list is hidden and the slide starts with the next list - or shortly after, when that list was already here.
+     *
+     * Row animations are off for that one change. Otherwise the rows of the folder being left fade out one by one
+     * inside the list that is sliding in, and the new level arrives wearing the old one's contents.
+     */
+    private fun slideListWhenItArrives(forwards: Boolean) {
+        val list = binding.foldersList
+        list.animate().cancel()
+        list.alpha = 0f
+        list.itemAnimator?.let { animator ->
+            animator.endAnimations()
+            rowAnimator = animator
+            list.itemAnimator = null
+        }
+        pendingSlide = forwards
+        list.postDelayed(::slidePendingList, LIST_ARRIVAL_GRACE_MILLIS)
+    }
+
+    private fun slidePendingList() {
+        val forwards = pendingSlide ?: return
+        pendingSlide = null
+        val list = _binding?.foldersList ?: return
+        list.slideInAsNewLevel(forwards)
+        // A frame later, so the change that brought this list in is laid out without them.
+        list.post { rowAnimator?.let { list.itemAnimator = it } }
+    }
+
     private fun renderBreadcrumbs(path: List<Folder>) {
+        // The path's length is the depth, so its change says which way the list just moved. Null the first time:
+        // the screen appearing is not a step in either direction.
+        shownDepth?.let { before -> if (path.size != before) slideListWhenItArrives(forwards = path.size > before) }
+        shownDepth = path.size
         binding.breadcrumbContainer.removeAllViews()
         val currentId = viewModel.currentFolderId.value
 
@@ -247,6 +288,7 @@ class FoldersFragment : Fragment(), BackHandler {
     }
 
     private companion object {
+        const val LIST_ARRIVAL_GRACE_MILLIS = 100L
         const val BREADCRUMB_HEIGHT_DP = 36
         const val BREADCRUMB_PADDING_DP = 12
         const val SEPARATOR_PADDING_DP = 6

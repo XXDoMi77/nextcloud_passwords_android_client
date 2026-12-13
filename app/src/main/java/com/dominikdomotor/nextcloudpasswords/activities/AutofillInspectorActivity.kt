@@ -27,6 +27,7 @@ import com.dominikdomotor.nextcloudpasswords.ui.theme.themeColor
 import com.dominikdomotor.nextcloudpasswords.ui.padTopForStatusBar
 import com.google.android.material.R as MaterialR
 import dagger.hilt.android.AndroidEntryPoint
+import com.dominikdomotor.nextcloudpasswords.ui.slideInAsNewLevel
 import java.io.File
 import java.text.DateFormat
 import java.util.Date
@@ -93,6 +94,7 @@ class AutofillInspectorActivity : BaseActivity() {
     }
 
     private fun showCaptureList() {
+        if (opened != null) list.slideInAsNewLevel(forwards = false)
         opened = null
         captures = AutofillCaptureStore.readAll(this)
         title.setText(R.string.autofill_inspector)
@@ -104,6 +106,7 @@ class AutofillInspectorActivity : BaseActivity() {
 
     private fun showTree(capture: AutofillCapture) {
         opened = capture
+        list.slideInAsNewLevel(forwards = true)
         val app = InstalledApp.of(this, capture.packageName)
         title.text = capture.webDomain?.let { "$it  ·  ${app.label}" } ?: app.label
         share.visibility = View.VISIBLE

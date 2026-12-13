@@ -26,6 +26,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   when the app you signed in to closes its window at that moment. The next time you open the app
   it asks whether to review and save the login or discard it.
 - The URL saved from autofill keeps the page's own scheme where the browser reports it.
+- Opening a folder and going back up now slide the list sideways in the direction of travel, like
+  the tabs. The autofill inspector does the same, and the search field fades in and out.
 
 ### Fixed
 

@@ -29,6 +29,7 @@ import com.dominikdomotor.nextcloudpasswords.ui.PasswordListAdapter
 import com.dominikdomotor.nextcloudpasswords.ui.usePaletteStyle
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
+import com.dominikdomotor.nextcloudpasswords.ui.fadeInAsReplacement
 import kotlinx.coroutines.launch
 import me.zhanghai.android.fastscroll.FastScroller
 import me.zhanghai.android.fastscroll.FastScrollerBuilder
@@ -187,6 +188,7 @@ class PasswordsFragment : Fragment(), BackHandler {
     private fun openSearch() {
         binding.passwordToolbar.visibility = View.GONE
         binding.passwordSearchLayout.visibility = View.VISIBLE
+        binding.passwordSearchLayout.fadeInAsReplacement()
         binding.passwordSearchInput.requestFocus()
         binding.passwordSearchInput.post { insetsController()?.show(WindowInsetsCompat.Type.ime()) }
     }
@@ -195,6 +197,7 @@ class PasswordsFragment : Fragment(), BackHandler {
         binding.passwordSearchInput.setText("")
         binding.passwordSearchLayout.visibility = View.GONE
         binding.passwordToolbar.visibility = View.VISIBLE
+        binding.passwordToolbar.fadeInAsReplacement()
         insetsController()?.hide(WindowInsetsCompat.Type.ime())
     }
 
