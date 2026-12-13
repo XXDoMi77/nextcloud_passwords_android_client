@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.managers
 
 import com.dominikdomotor.nextcloudpasswords.data.ApiResult
+import com.dominikdomotor.nextcloudpasswords.data.FailureReason
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.network.PasswordsApiClient
@@ -100,7 +101,13 @@ constructor(
             api.request("session/open", method = "POST", body = mapOf("challenge" to solution), parse = ::JSONObject)
         val payload = opened.valueOrNull()
         if (payload == null || !payload.optBoolean("success")) {
-            // The API rejects a wrong challenge with a non-success status, so this is the wrong passphrase.
+            // Not reaching the server says nothing about the passphrase.
+            if (opened.failureOrNull()?.reason == FailureReason.NETWORK) return E2eSessionResult.FAILED
+            // The API rejects a wrong challenge with a non-success status, so this is the wrong passphrase. It is
+            // forgotten at once: every sync would offer it again, and after a handful of wrong answers the server
+            // deletes the login this app signed in with. That is what happened to a passphrase changed on the web.
+            inMemoryPassphrase = null
+            if (storageManager.settings.value.e2ePassphrase == passphrase) forgetStoredPassphrase()
             _passphraseRequired.value = true
             return E2eSessionResult.INVALID_PASSPHRASE
         }
@@ -136,7 +143,18 @@ constructor(
         return folders.map { cryptoManager.decrypt(it, activeKeychain) }
     }
 
-    fun encrypt(password: Password): Password = keychain?.let { cryptoManager.encrypt(password, it) } ?: password
+    /**
+     * Encrypts [password] for an account that uses end-to-end encryption, where that is allowed.
+     *
+     * A password that is shared, in either direction, has to stay readable to the server, which refuses an
+     * encrypted one outright; and one that already exists unencrypted is left that way, as the official client
+     * leaves it. Both go up marked as not encrypted.
+     */
+    fun encrypt(password: Password): Password {
+        val chain = keychain ?: return password
+        return if (staysUnencrypted(password)) password.copy(cseType = CSE_NONE, cseKey = "")
+        else cryptoManager.encrypt(password, chain)
+    }
 
     fun encrypt(folder: Folder): Folder = keychain?.let { cryptoManager.encrypt(folder, it) } ?: folder
 
@@ -166,3 +184,9 @@ constructor(
         const val CHALLENGE_TYPE = "PWDv1r1"
     }
 }
+
+internal const val CSE_NONE = "none"
+
+/** Whether [password] goes to the server unencrypted even on an account that encrypts. */
+internal fun staysUnencrypted(password: Password): Boolean =
+    password.shared || !password.share.isNullOrBlank() || (password.id.isNotBlank() && password.cseType == CSE_NONE)

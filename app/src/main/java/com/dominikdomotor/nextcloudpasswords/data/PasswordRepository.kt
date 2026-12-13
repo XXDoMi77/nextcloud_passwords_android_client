@@ -283,7 +283,14 @@ constructor(
         }
 
     private suspend fun deleteOnServer(password: Password): ApiResult<Unit> =
-        api.call("password/delete", "DELETE", mapOf("id" to password.id))
+        // With the revision, so that an entry somebody else has meanwhile moved to the trash is not deleted for good
+        // by this: the server only destroys a trashed entry for a request that knows it is trashed.
+        api.call(
+                "password/delete",
+                "DELETE",
+                mapOf("id" to password.id) +
+                    if (password.revision.isBlank()) emptyMap() else mapOf("revision" to password.revision),
+            )
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .onSuccess {
                 passwordChanges.incrementAndGet()

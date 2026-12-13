@@ -95,6 +95,12 @@ pre-release tag means the line is still settling and belongs on a testing track.
   reported only as dots.
 - A change made while a sync was running could be undone by that sync until the next one: a star
   gone again, or a deleted password back in the list.
+- On an account with end-to-end encryption, a passphrase the server no longer accepts is forgotten at
+  once. It used to be offered again on every sync, and after a few wrong answers the server signs the
+  app out.
+- On an account with end-to-end encryption, a shared password can be edited. The app tried to
+  encrypt it, which the server refuses.
+- Deleting a password that another device had already moved to the trash no longer deletes it for good.
 
 ## 1.0.1
 
