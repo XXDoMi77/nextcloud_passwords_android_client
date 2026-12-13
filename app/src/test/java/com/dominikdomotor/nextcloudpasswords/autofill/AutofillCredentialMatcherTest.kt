@@ -89,6 +89,25 @@ class AutofillCredentialMatcherTest {
     }
 
     @Test
+    fun anEntrySavedFromAnAppComesFirstInThatAppAndNowhereElse() {
+        val saved = password("Some login", "androidapp://com.example.music")
+        val named = password("Music", "")
+
+        val inApp =
+            AutofillCredentialMatcher.matchingPasswords(
+                listOf(named, saved),
+                null,
+                "Music",
+                requestingPackage = "com.example.music",
+            )
+        val elsewhere =
+            AutofillCredentialMatcher.matchingPasswords(listOf(saved), null, "Other", requestingPackage = "com.example.other")
+
+        assertEquals(listOf(saved, named), inApp)
+        assertTrue(elsewhere.isEmpty())
+    }
+
+    @Test
     fun aLabelThatNamesTheHostStillMatches() {
         val plain = password("x.com", "")
         val inSentence = password("Work account (www.x.com)", "")

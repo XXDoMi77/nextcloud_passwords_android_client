@@ -42,6 +42,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Tags and Trash.** Two more views of the password list. Tags shows the tagged passwords and narrows
   them to one tag; Trash shows what was deleted, to restore it or delete it for good.
 
+- **Address help.** The address field of a password starts with `https://` when tapped, and an address typed
+  without it gets it added. A login saved from an app is stored with that app as its address
+  (`androidapp://` and the package), so autofill offers it first in that app, and its open button starts the app.
+
 ### Changed
 
 - A login captured by autofill is no longer lost when its review sheet cannot open, which happens

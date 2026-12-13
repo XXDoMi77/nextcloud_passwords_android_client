@@ -1,6 +1,8 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
 import android.annotation.SuppressLint
+import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
+import com.dominikdomotor.nextcloudpasswords.ui.offerWebPrefix
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -86,6 +88,7 @@ class PasswordDetailsController(
                 .also { it.input.minLines = NOTES_MIN_LINES }
 
         configureUrlAction(url)
+        url.input.offerWebPrefix()
 
         // Held in one place so the folder picker knows whether it should PATCH immediately.
         var editing = false
@@ -137,9 +140,14 @@ class PasswordDetailsController(
             setOnClickListener {
                 val value = url.input.text.toString().trim()
                 if (value.isEmpty()) return@setOnClickListener
-                val address = if (value.toUri().scheme == null) "https://$value" else value
+                // An app's login opens the app; anything else goes to whatever handles the address.
+                val appPackage = PasswordUrls.appPackage(value)
+                val intent =
+                    if (appPackage != null) activity.packageManager.getLaunchIntentForPackage(appPackage)
+                    else Intent(Intent.ACTION_VIEW, PasswordUrls.normalize(value).toUri())
                 try {
-                    activity.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+                    if (intent == null) throw ActivityNotFoundException(appPackage)
+                    activity.startActivity(intent)
                 } catch (_: ActivityNotFoundException) {
                     uiMessageManager.show(R.string.something_went_wrong_try_again)
                 }
@@ -225,7 +233,7 @@ class PasswordDetailsController(
                         label = label.input.text.toString(),
                         username = username.input.text.toString(),
                         password = secret.input.text.toString(),
-                        url = url.input.text.toString(),
+                        url = PasswordUrls.normalize(url.input.text.toString()),
                         notes = notes.input.text.toString(),
                         folder = selectedFolderId(),
                     )

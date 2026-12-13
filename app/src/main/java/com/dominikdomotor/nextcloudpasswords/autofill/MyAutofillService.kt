@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.autofill
 
 import android.annotation.SuppressLint
+import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
 import android.app.PendingIntent
 import android.app.assist.AssistStructure
 import android.app.assist.AssistStructure.ViewNode
@@ -139,6 +140,7 @@ class MyAutofillService : AutofillService() {
                         applicationName,
                         linkedPasswordId,
                         settings.autofillMatchRelatedSites,
+                        requestingPackage,
                     )
                     .take(MAX_CREDENTIAL_DATASETS)
 
@@ -337,8 +339,12 @@ class MyAutofillService : AutofillService() {
             label = domain?.removePrefix("www.") ?: applicationName(structure),
             username = username,
             password = password,
-            // The page's own scheme where the browser reports one. Its port is not reported at all.
-            url = domain?.let { "${fields.webScheme ?: "https"}://$it" }.orEmpty(),
+            // The page's own scheme where the browser reports one. Its port is not reported at all. A login typed
+            // into an app gets the app as its address; a browser that did not say which page it was on gets none,
+            // or the entry would be offered on every page that browser is equally silent about.
+            url =
+                domain?.let { "${fields.webScheme ?: "https"}://$it" }
+                    ?: structure.activityComponent.packageName.takeUnless(::isBrowser)?.let(PasswordUrls::forApp).orEmpty(),
         )
     }
 
@@ -419,6 +425,14 @@ class MyAutofillService : AutofillService() {
             }
         }
     }
+
+    /** Whether a package opens web pages in general, judged by whether it would take an arbitrary https link. */
+    private fun isBrowser(packageName: String): Boolean =
+        runCatching {
+                val anyPage = Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE)
+                packageManager.queryIntentActivities(anyPage, 0).any { it.activityInfo.packageName == packageName }
+            }
+            .getOrDefault(false)
 
     private fun applicationName(structure: AssistStructure): String =
         runCatching {

@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.autofill
 
 import com.dominikdomotor.nextcloudpasswords.data.Domains
+import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import java.net.URI
 
@@ -18,6 +19,7 @@ internal object AutofillCredentialMatcher {
         applicationName: String,
         linkedPasswordId: String? = null,
         matchRelatedSites: Boolean = true,
+        requestingPackage: String? = null,
     ): List<Password> {
         val targetHost = Domains.normalizeHost(webDomain)
         return passwords
@@ -28,7 +30,7 @@ internal object AutofillCredentialMatcher {
                         // Comparing those two blanks would hand a random entry the top score.
                         password.id.isNotBlank() && password.id == linkedPasswordId -> LINKED_BY_USER
                         targetHost != null -> scoreWebMatch(password, targetHost, matchRelatedSites)
-                        else -> scoreApplicationMatch(password, applicationName)
+                        else -> scoreApplicationMatch(password, applicationName, requestingPackage)
                     }
                 score.takeIf { it > 0 }?.let { password to it }
             }
@@ -64,7 +66,9 @@ internal object AutofillCredentialMatcher {
     private fun labelNamesHost(label: String, host: String): Boolean =
         Regex("(?<![a-z0-9-])${Regex.escape(host)}(?![a-z0-9-])", RegexOption.IGNORE_CASE).containsMatchIn(label)
 
-    private fun scoreApplicationMatch(password: Password, applicationName: String): Int {
+    private fun scoreApplicationMatch(password: Password, applicationName: String, requestingPackage: String?): Int {
+        // Saved from this very app: as sure as an exact host is on the web.
+        if (requestingPackage != null && PasswordUrls.appPackage(password.url) == requestingPackage) return 100
         if (applicationName.isBlank()) return 0
         return when {
             password.label.equals(applicationName, ignoreCase = true) -> 80

@@ -1,6 +1,8 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
 import android.annotation.SuppressLint
+import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
+import com.dominikdomotor.nextcloudpasswords.ui.offerWebPrefix
 import android.app.Activity
 import android.text.InputType
 import android.view.View
@@ -85,7 +87,7 @@ class PasswordEditorSheet(
                 showAction = true,
                 passwordToggle = true,
             )
-        val url = addField(fields, root, R.string.url)
+        val url = addField(fields, root, R.string.url, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI).apply { offerWebPrefix() }
         val notes =
             addField(fields, root, R.string.notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                 .apply { minLines = NOTES_MIN_LINES }
@@ -138,7 +140,7 @@ class PasswordEditorSheet(
             saveButton.isEnabled = !saving
         }
         val confirmAndClose = {
-            if (inputs.none { it.text.isNotEmpty() }) {
+            if (inputs.none { it.text.isNotEmpty() && it.text.toString() != PasswordUrls.WEB_PREFIX }) {
                 dialog.dismiss()
             } else {
                 AppDialog(activity)
@@ -173,13 +175,13 @@ class PasswordEditorSheet(
         )
 
         saveButton.setOnClickListener {
-            val enteredUrl = url.text.toString().trim()
+            val enteredUrl = PasswordUrls.normalize(url.text.toString())
             when {
                 label.text.isNullOrBlank() ->
                     label.error = activity.getString(R.string.label_is_required_for_password_creation)
                 password.text.isNullOrBlank() ->
                     password.error = activity.getString(R.string.password_is_required_for_password_creation)
-                enteredUrl.isNotEmpty() && !android.webkit.URLUtil.isValidUrl(enteredUrl) ->
+                !PasswordUrls.isValid(enteredUrl) ->
                     url.error = activity.getString(R.string.not_a_valid_url_alert_message)
                 else -> {
                     // A second tap would create the password twice, and a request with no visible effect looks like
