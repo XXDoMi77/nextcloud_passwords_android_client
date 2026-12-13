@@ -30,6 +30,8 @@ data class Settings(
      */
     @SerializedName("autofillSeenChrome") var autofillSeenChrome: Boolean = false,
     @SerializedName("autofillManualFallback") var autofillManualFallback: Boolean = false,
+    @SerializedName("autofillMatchRelatedSites") var autofillMatchRelatedSites: Boolean = true,
+    @SerializedName("autofillWordsRevision") var autofillWordsRevision: Int = 0,
     @SerializedName("autofillBlockedApps") var autofillBlockedApps: List<String> = emptyList(),
     @SerializedName("autofillUsernameWords") var autofillUsernameWords: List<String> = HintWords.DEFAULT_USERNAME_WORDS,
     @SerializedName("autofillPasswordWords") var autofillPasswordWords: List<String> = HintWords.DEFAULT_PASSWORD_WORDS,

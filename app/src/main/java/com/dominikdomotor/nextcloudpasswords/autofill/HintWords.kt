@@ -9,6 +9,7 @@ object HintWords {
             "email",
             "e-mail",
             "mail",
+            "account", // Apple's sign-in names its only field "account name" and gives no other hint
             "versichertennummer", // German for insurance number
             "gebruiker", // Dutch for "user"
             "utilisateur", // French for "user"
@@ -47,6 +48,15 @@ object HintWords {
             "parola", // Romanian for "password"
             "hasło", // Polish for "password"
         )
+
+    /**
+     * How many times the default lists have gained words since word lists became a stored setting.
+     *
+     * A stored list is the user's own from the moment it is written, so a word added to the defaults later reaches
+     * nobody who already has the app. [USERNAME_WORDS_ADDED_SINCE] is what to add once to a list older than this.
+     */
+    const val REVISION = 1
+    val USERNAME_WORDS_ADDED_SINCE: Map<Int, List<String>> = mapOf(0 to listOf("account"))
 
     /** Splits a user-edited list. Commas, semicolons, whitespace and newlines all separate entries. */
     fun parse(text: String): List<String> =

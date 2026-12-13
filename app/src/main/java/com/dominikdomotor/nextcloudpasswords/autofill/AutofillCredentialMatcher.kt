@@ -17,6 +17,7 @@ internal object AutofillCredentialMatcher {
         webDomain: String?,
         applicationName: String,
         linkedPasswordId: String? = null,
+        matchRelatedSites: Boolean = true,
     ): List<Password> {
         val targetHost = Domains.normalizeHost(webDomain)
         return passwords
@@ -26,7 +27,7 @@ internal object AutofillCredentialMatcher {
                         // An unsynced entry has no id yet, and neither has a link that was written wrong.
                         // Comparing those two blanks would hand a random entry the top score.
                         password.id.isNotBlank() && password.id == linkedPasswordId -> LINKED_BY_USER
-                        targetHost != null -> scoreWebMatch(password, targetHost)
+                        targetHost != null -> scoreWebMatch(password, targetHost, matchRelatedSites)
                         else -> scoreApplicationMatch(password, applicationName)
                     }
                 score.takeIf { it > 0 }?.let { password to it }
@@ -38,7 +39,7 @@ internal object AutofillCredentialMatcher {
     /** Above every score below, so a choice the user made themselves is never displaced by a guess. */
     private const val LINKED_BY_USER = 200
 
-    private fun scoreWebMatch(password: Password, targetHost: String): Int {
+    private fun scoreWebMatch(password: Password, targetHost: String, matchRelatedSites: Boolean): Int {
         val credentialHost = hostFromUrl(password.url)
         if (credentialHost == targetHost) return 100
         if (
@@ -47,6 +48,9 @@ internal object AutofillCredentialMatcher {
         ) {
             return 80
         }
+        // Siblings: saved for www.example.com, asked for on accounts.example.com. Below a parent or child, which is
+        // the closer relation, and above a label that merely mentions the site.
+        if (matchRelatedSites && Domains.sameSite(credentialHost, targetHost)) return 60
         if (labelNamesHost(password.label, targetHost)) return 40
         return 0
     }

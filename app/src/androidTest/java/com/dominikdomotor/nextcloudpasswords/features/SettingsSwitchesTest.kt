@@ -36,6 +36,7 @@ class SettingsSwitchesTest {
                 it.inlineAutofillSuggestions
             },
             Toggle("manual autofill fallback", R.id.manualAutofillFallbackSettingSwitch) { it.autofillManualFallback },
+            Toggle("match related addresses", R.id.relatedSitesAutofillSettingSwitch) { it.autofillMatchRelatedSites },
             Toggle("expand the bottom sheet", R.id.expandBottomSheetSettingSwitch) { it.expandBottomSheet },
             Toggle("animate search results", R.id.animateSearchResultsSettingSwitch) { it.animateSearchResults },
             Toggle("exclude similar characters", R.id.excludeSimilarCharactersSettingSwitch) {

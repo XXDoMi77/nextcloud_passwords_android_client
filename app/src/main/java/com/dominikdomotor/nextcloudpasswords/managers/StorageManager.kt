@@ -2,6 +2,7 @@ package com.dominikdomotor.nextcloudpasswords.managers
 
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.GF
+import com.dominikdomotor.nextcloudpasswords.autofill.HintWords
 import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Data
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
@@ -208,6 +209,16 @@ constructor(
     private fun migrateLegacyDefaults() {
         if (data.settings.includedSymbols == Settings.LEGACY_DEFAULT_SYMBOLS) {
             data.settings.includedSymbols = Settings.DEFAULT_SYMBOLS
+            writeData()
+        }
+        val settings = data.settings
+        if (settings.autofillWordsRevision < HintWords.REVISION) {
+            val missing =
+                (settings.autofillWordsRevision until HintWords.REVISION)
+                    .flatMap { HintWords.USERNAME_WORDS_ADDED_SINCE[it].orEmpty() }
+                    .filterNot { it in settings.autofillUsernameWords }
+            settings.autofillUsernameWords = settings.autofillUsernameWords + missing
+            settings.autofillWordsRevision = HintWords.REVISION
             writeData()
         }
     }

@@ -98,6 +98,41 @@ class AutofillCredentialMatcherTest {
         assertEquals(2, matches.size)
     }
 
+    @Test
+    fun aSiblingSubdomainMatchesAndRanksBelowTheExactHost() {
+        val sibling = password("Sibling", "https://www.spotify.com")
+        val exact = password("Exact", "https://accounts.spotify.com")
+
+        val matches = AutofillCredentialMatcher.matchingPasswords(listOf(sibling, exact), "accounts.spotify.com", "Edge")
+
+        assertEquals(listOf(exact, sibling), matches)
+    }
+
+    @Test
+    fun aSiblingSubdomainDoesNotMatchWhenTheSettingIsOff() {
+        val sibling = password("Sibling", "https://www.spotify.com")
+
+        val matches =
+            AutofillCredentialMatcher.matchingPasswords(
+                listOf(sibling),
+                "accounts.spotify.com",
+                "Edge",
+                matchRelatedSites = false,
+            )
+
+        assertTrue(matches.isEmpty())
+    }
+
+    /** Anyone can have a subdomain there, so two of them are two owners. */
+    @Test
+    fun twoSitesOnASharedHostAreNotRelated() {
+        val other = password("Someone else", "https://alice.github.io")
+
+        val matches = AutofillCredentialMatcher.matchingPasswords(listOf(other), "mallory.github.io", "Edge")
+
+        assertTrue(matches.isEmpty())
+    }
+
     private fun password(label: String, url: String, id: String = "") =
         Password(id = id, label = label, url = url, username = "user", password = "secret")
 }

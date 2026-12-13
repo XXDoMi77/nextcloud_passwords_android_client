@@ -74,9 +74,11 @@ class StoredDocumentShapeTest {
               animateSearchResults: kotlin.Boolean
               autofillBlockedApps: kotlin.collections.List<kotlin.String>
               autofillManualFallback: kotlin.Boolean
+              autofillMatchRelatedSites: kotlin.Boolean
               autofillPasswordWords: kotlin.collections.List<kotlin.String>
               autofillSeenChrome: kotlin.Boolean
               autofillUsernameWords: kotlin.collections.List<kotlin.String>
+              autofillWordsRevision: kotlin.Int
               basicAuth: kotlin.String
               clearClipboard: kotlin.Boolean
               clipboardClearSeconds: kotlin.Int

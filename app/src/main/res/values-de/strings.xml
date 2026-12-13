@@ -78,6 +78,8 @@
     <string name="inline_autofill_suggestions_description">Autofill-Vorschläge in der Tastatur statt im Feld-Popup anzeigen</string>
     <string name="manual_autofill_fallback">Manuelle Autofill-Auswahl</string>
     <string name="manual_autofill_fallback_description">Passwortauswahl für nicht erkannte Textfelder anbieten</string>
+    <string name="autofill_related_sites">Verwandte Adressen berücksichtigen</string>
+    <string name="autofill_related_sites_description">Einen für www.example.com gespeicherten Eintrag auch auf accounts.example.com anbieten</string>
     <string name="autofill_blocked_apps">Für Autofill gesperrte Apps</string>
     <string name="autofill_blocked_apps_description">Apps auswählen, in denen niemals Autofill-Vorschläge erscheinen sollen</string>
     <string name="hide_passwords">Passwörter verbergen</string>

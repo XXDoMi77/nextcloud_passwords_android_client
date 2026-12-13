@@ -19,6 +19,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
   check and correct it before it is stored. The prompt is only offered for forms with a password.
 - **A note for Edge.** Edge sometimes shows no suggestions until it has been left and reopened.
   The autofill settings now say so, and what to do, when Edge is installed.
+- **Related addresses.** An entry saved for www.example.com is now also offered on
+  accounts.example.com and other addresses of the same site. Sites on shared hosts such as github.io
+  are kept apart. A new "Match related addresses" switch under Autofill turns it off.
 
 ### Changed
 
@@ -34,6 +37,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   The details used to open fully expanded whatever the setting said.
 - Favicon downloads learn the server's rate limit from its answers and slow down at the first
   rejection, instead of pacing against a guessed rate.
+- A lone sign-in field named "account", as on Apple's sign-in page in Edge, is recognised as a
+  username. The word is added once to existing word lists as well.
 
 ### Fixed
 

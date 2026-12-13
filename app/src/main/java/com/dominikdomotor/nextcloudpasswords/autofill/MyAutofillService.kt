@@ -135,6 +135,7 @@ class MyAutofillService : AutofillService() {
                         fields.webDomain,
                         applicationName,
                         linkedPasswordId,
+                        settings.autofillMatchRelatedSites,
                     )
                     .take(MAX_CREDENTIAL_DATASETS)
 

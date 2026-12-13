@@ -84,6 +84,8 @@ class SettingsFragment : Fragment() {
             settings.inlineAutofillSuggestions
         view.findViewById<SwitchCompat>(R.id.manualAutofillFallbackSettingSwitch).isChecked =
             settings.autofillManualFallback
+        view.findViewById<SwitchCompat>(R.id.relatedSitesAutofillSettingSwitch).isChecked =
+            settings.autofillMatchRelatedSites
         view.findViewById<SwitchCompat>(R.id.expandBottomSheetSettingSwitch).isChecked = settings.expandBottomSheet
         view.findViewById<SwitchCompat>(R.id.animateSearchResultsSettingSwitch).isChecked =
             settings.animateSearchResults
@@ -145,6 +147,7 @@ class SettingsFragment : Fragment() {
         }
         view.bindSwitch(R.id.inlineAutofillSuggestionsSettingSwitch) { s, on -> s.inlineAutofillSuggestions = on }
         view.bindSwitch(R.id.manualAutofillFallbackSettingSwitch) { s, on -> s.autofillManualFallback = on }
+        view.bindSwitch(R.id.relatedSitesAutofillSettingSwitch) { s, on -> s.autofillMatchRelatedSites = on }
         view.findViewById<ConstraintLayout>(R.id.autofillBlockedAppsSetting).setOnClickListener {
             showBlockedAppsDialog()
         }

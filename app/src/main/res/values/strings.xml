@@ -78,6 +78,8 @@
     <string name="inline_autofill_suggestions_description">Show Autofill suggestions in the keyboard instead of the field popup</string>
     <string name="manual_autofill_fallback">Manual Autofill fallback</string>
     <string name="manual_autofill_fallback_description">Offer password selection for unrecognized text fields</string>
+    <string name="autofill_related_sites">Match related addresses</string>
+    <string name="autofill_related_sites_description">Offer an entry saved for www.example.com on accounts.example.com as well</string>
     <string name="autofill_blocked_apps">Blocked Autofill apps</string>
     <string name="autofill_blocked_apps_description">Choose apps where Autofill suggestions must never appear</string>
     <string name="hide_passwords">Hide passwords</string>
