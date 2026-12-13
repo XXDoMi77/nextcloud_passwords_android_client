@@ -232,7 +232,7 @@ private constructor(val app: AppDriver, val storage: StorageManager, val shots: 
                     // The first sync of an account brings the server's colour, and the screen restarts once to wear
                     // it. Whatever was found on the old screen is gone then, so the run starts on the new one.
                     app.waitUntil(REPAINT_WAIT_MILLIS) { storage.settings.value.serverThemeColor.isNotBlank() }
-                    if (app.waitUntil(REPAINT_WAIT_MILLIS) { !app.decor.isAttachedToWindow }) {
+                    if (app.waitUntil(REPAINT_WAIT_MILLIS) { app.restarted() }) {
                         app = AppDriver(scenario)
                         assertTrue("The list did not come back after the repaint.", app.waitForRows())
                     }

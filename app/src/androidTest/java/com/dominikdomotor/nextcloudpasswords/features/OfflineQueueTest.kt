@@ -75,6 +75,68 @@ class OfflineQueueTest {
             }
         }
 
+    @Test
+    fun aWaitingPasswordCanBeEditedAndDeleted() =
+        FeatureRun.on("offline-queue-edit-and-delete") {
+            val stamp = System.currentTimeMillis()
+            val kept = "uitest-offline-kept-$stamp"
+            val dropped = "uitest-offline-dropped-$stamp"
+            try {
+                step("Go offline") {
+                    network(on = false)
+                    assertTrue("The device is still online.", app.waitUntil(NETWORK_WAIT_MILLIS) { !online() })
+                }
+
+                step("Create two passwords without a connection") {
+                    fillAndSaveNewPassword(kept, "first.user", "Ui-Test-Offline-2")
+                    assertNotNull(waitForStored(kept) { PendingPasswordStore.isPending(it) })
+                    fillAndSaveNewPassword(dropped, "dropped.user", "Ui-Test-Offline-3")
+                    assertNotNull(waitForStored(dropped) { PendingPasswordStore.isPending(it) })
+                }
+
+                step("Edit one while it waits") {
+                    openEntry(kept)
+                    app.clickDescription(app.string(R.string.edit_password))
+                    app.type(app.fieldWithHint(app.string(R.string.username)), "second.user")
+                    app.clickDescription(app.string(R.string.edit_password))
+                    val edited = waitForStored(kept) { it.username == "second.user" }
+                    assertNotNull("The edit did not reach the waiting entry.", edited)
+                    assertTrue("Editing a waiting entry took it out of the queue.", PendingPasswordStore.isPending(edited!!))
+                    assertEquals(1, storage.passwords.value.count { it.label == kept })
+                }
+
+                step("Delete the other while it waits") {
+                    if (app.dialogRoot() != null) app.closeDialog()
+                    openEntry(dropped)
+                    deleteOpenEntry(dropped)
+                }
+            } finally {
+                network(on = true)
+            }
+
+            step("Come back online") {
+                if (app.dialogRoot() != null) app.closeDialog()
+                assertTrue("The device did not come back online.", app.waitUntil(NETWORK_WAIT_MILLIS) { online() })
+            }
+
+            step("The edited one is uploaded as edited, the deleted one is not") {
+                var uploaded = false
+                repeat(SYNC_ATTEMPTS) {
+                    if (uploaded) return@repeat
+                    app.act(R.id.passwords_pull_refresh) { (it as PullToRefreshLayout).onRefresh?.invoke() }
+                    uploaded = waitForStored(kept) { !PendingPasswordStore.isPending(it) } != null
+                }
+                assertTrue("The waiting password was never uploaded.", uploaded)
+                assertEquals("second.user", waitForStored(kept)!!.username)
+                assertTrue("The deleted entry came back from the server.", storage.passwords.value.none { it.label == dropped })
+            }
+
+            step("Delete it") {
+                openEntry(kept)
+                deleteOpenEntry(kept)
+            }
+        }
+
     private fun network(on: Boolean) {
         val state = if (on) "enable" else "disable"
         shell("svc wifi $state")

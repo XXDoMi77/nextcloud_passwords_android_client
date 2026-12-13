@@ -38,10 +38,26 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
     /** The activity's window decor, held so a dialog can be told apart from it and so it can be drawn. */
     val decor: View
 
+    /** The activity this driver was made for. A restart of the screen puts another in its place. */
+    private val startedOn: Activity
+
     init {
-        lateinit var found: View
-        scenario.onActivity { found = it.window.decorView }
-        decor = found
+        lateinit var found: Activity
+        scenario.onActivity { found = it }
+        startedOn = found
+        decor = found.window.decorView
+    }
+
+    /**
+     * Whether the screen has restarted since this driver was made, which leaves it holding views that are gone.
+     *
+     * Asked of the scenario rather than of the old views: it follows the activity through a restart, and false while
+     * one is under way is the right answer too.
+     */
+    fun restarted(): Boolean {
+        var current: Activity? = null
+        runCatching { scenario.onActivity { current = it } }
+        return current != null && current !== startedOn
     }
 
     /** Runs [action] on the view with [id], on the main thread. */
@@ -319,6 +335,29 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         if (view !is ViewGroup) return null
         for (i in 0 until view.childCount) findEditTextWithHint(view.getChildAt(i), hint)?.let { return it }
         return null
+    }
+
+    /**
+     * Clicks the view described as exactly [description], on whichever window has one; false if none does.
+     *
+     * Exactly, and on any window: the looser search matches "Reset symbols to default" for "Reset", and takes it
+     * from the screen behind when the dialog asked for has not got the focus yet.
+     */
+    fun clickDescribedExactly(description: String): Boolean {
+        var clicked = false
+        onMain {
+            val target =
+                windows().firstNotNullOfOrNull { window ->
+                    val found = ArrayList<View>()
+                    window.findViewsWithText(found, description, View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION)
+                    found.firstOrNull { it.isShown && it.contentDescription?.toString() == description }
+                }
+            if (target != null) {
+                target.performClick()
+                clicked = true
+            }
+        }
+        return clicked
     }
 
     /** Clicks the view with [id] on whichever window is showing it. */
