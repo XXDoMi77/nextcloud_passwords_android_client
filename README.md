@@ -3,7 +3,7 @@
 An open-source Android client for the [Nextcloud Passwords](https://apps.nextcloud.com/apps/passwords) application.
 
 <a href='https://play.google.com/store/apps/details?id=com.dominikdomotor.nextcloudpasswords' target="_blank" rel="noopener noreferrer">
-  <img alt='Jetzt bei Google Play' src='https://play.google.com/intl/en_us/badges/images/badges/en_badge_web_generic.png' width='240px'/>
+  <img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/badges/en_badge_web_generic.png' width='240px'/>
 </a>
 
 
@@ -12,11 +12,13 @@ An open-source Android client for the [Nextcloud Passwords](https://apps.nextclo
 
 ## About the Project
 
-This project aims to be a fully-featured, secure, and user-friendly password manager for Android that syncs with your self-hosted Nextcloud instance. It leverages the Android Autofill framework for seamless integration with other apps and browsers.
+This project aims to be a fully-featured, secure, and user-friendly password manager for Android that
+syncs with your self-hosted Nextcloud instance. It leverages the Android Autofill framework for seamless
+integration with other apps and browsers.
 
-#### Current Status: **1.0.0**
-The first stable release, following the "Preview 10" series. Feedback and contributions are always
-welcome — see [CHANGELOG.md](CHANGELOG.md) for what has changed.
+The current version is on the [releases page](https://github.com/XXDoMi77/nextcloud_passwords_android_client/releases),
+and [CHANGELOG.md](CHANGELOG.md) says what changed in each one. Feedback and contributions are always
+welcome.
 
 ---
 
@@ -40,18 +42,33 @@ welcome — see [CHANGELOG.md](CHANGELOG.md) for what has changed.
 ### Current Features
 - **Secure login & sync:** Nextcloud Login Flow v2, with a foreground service that survives the
   browser handover and returns you to the app automatically.
-- **Full password management:** create, view, edit, delete, and mark favourites.
+- **Full password management:** create, view, edit, delete, and mark favourites. A password opens
+  masked until you tap the eye, unless you turn that off.
 - **Folders:** browse a folder tree with breadcrumbs, and create, rename, move and delete folders.
-- **End-to-end encryption:** full `CSEv1r1` support — the `PWDv1r1` challenge, keychain decryption,
+- **End-to-end encryption:** full `CSEv1r1` support: the `PWDv1r1` challenge, keychain decryption,
   and per-field encryption on write. The passphrase stays in memory unless you opt into storing it.
 - **Sharing:** share with server-backed recipient search, adjust permissions, and revoke shares.
-- **Android Autofill:** hint- and heuristic-based field detection, inline (keyboard) suggestions,
-  a searchable picker, a manual fallback for unrecognised fields, and a per-app blocklist.
+- **Android Autofill:** form-level field detection from the form's own hints or, failing those, from
+  where the fields sit, inline (keyboard) suggestions, a searchable picker, a manual fallback for
+  unrecognised fields, and a per-app blocklist. Every suggestion can fill both fields, only the
+  username or only the password, so a field the app read wrongly can still be filled. An entry picked
+  from the search is remembered for that site or app and offered first next time. Chrome 121 and
+  later ignore a third-party autofill service until it is enabled in Chrome's own settings, and the
+  app's settings walk you through that. An entry saved for one address of a site is offered on its
+  other addresses too (`www.example.com` on `accounts.example.com`), which a switch turns off.
+- **Saving from autofill:** "Save" in the system's prompt after signing in somewhere opens the new
+  login in the app's editor to check before it is stored.
 - **Offline caching:** passwords and favicons are stored AES-256-GCM encrypted with a key held in
-  the Android Keystore, and are readable without a connection.
+  the Android Keystore, and are readable without a connection. A password created offline is kept on
+  the device, marked as waiting, and uploaded with the next sync.
+- **App lock:** an optional PIN or password asked for whenever the app is opened, with fingerprint or
+  face unlock on top if you want it. The app locks again when you leave it, and stays out of the
+  recent-apps preview while a lock is set.
 - **Password generation:** configurable length, symbol set and symbol count, with an option to
   exclude look-alike characters.
-- **Theming:** the whole interface is a Material 3 palette generated from one seed colour — the colour
+- **Searchable settings:** a search field above the settings finds a setting by its name, its
+  description or a related word.
+- **Theming:** the whole interface is a Material 3 palette generated from one seed colour: the colour
   your Nextcloud admin set in the Theming app, one you pick, or your wallpaper. Light, dark and an
   AMOLED mode with true-black surfaces. Status colours stay literal so they still read as signals.
 - **Privacy:** the window opens with `FLAG_SECURE` set and only relaxes it if you allow screenshots,
@@ -59,10 +76,10 @@ welcome — see [CHANGELOG.md](CHANGELOG.md) for what has changed.
 - **No backup by default:** the offline store is encrypted with a key that never leaves the device, so
   it is excluded from cloud backup and device-to-device transfer rather than restored unreadable.
 - **Self-signed certificates:** pin and trust a certificate after showing you its SHA-256
-  fingerprint and expiry.
+  fingerprint and expiry, including one issued for another name than the address you typed, as is
+  common for a server on your own network.
 
 ### Roadmap (Planned Features)
-- App lock with biometrics or a PIN code.
 - View and edit custom fields.
 - Tags.
 - Share expiry dates.
@@ -93,8 +110,8 @@ welcome — see [CHANGELOG.md](CHANGELOG.md) for what has changed.
 
 ## Documentation
 
-- [CHANGELOG.md](CHANGELOG.md) — what changed, per release.
-- [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md) — decisions and traps that are expensive to rediscover:
+- [CHANGELOG.md](CHANGELOG.md): what changed, per release.
+- [docs/DESIGN_NOTES.md](docs/DESIGN_NOTES.md): decisions and traps that are expensive to rediscover:
   why the theme is static while the resource values move, why the dialog style has to be a
   `ThemeOverlay`, which colours must stay literal because they are inflated in another app's process.
 
@@ -128,6 +145,30 @@ needs its German twin in `values-de/strings.xml` before a release build will pas
 
 Formatting is enforced by the build, not only by the IDE. Run `./gradlew :app:ktfmtFormat` to fix.
 
+### Device checks
+
+The instrumented tests under `app/src/androidTest` drive the real app on an emulator without Espresso,
+whose touch injection no longer works on Android 17. `ThemeTourTest` walks every screen and dialog in
+light, dark and pure black for seven seed colours and draws a picture of each from inside the app, so
+secure windows do not blank it; `tools/Capture-ThemeTour.ps1` runs it and lays the pictures out on one
+contact sheet per mode. `StoreScreenshotsTest` raises the screens behind the store and README set, and
+leaves the actual capture to a host-side script, because those shots want the status bar and the
+keyboard that an in-process drawing cannot show.
+
+The feature tests under `features` use the app the way a person does, against a real Nextcloud, and
+check the result on the server. They write to the account the app is signed in to, so they only run
+when the runner argument `server` names that account's host, which should be a throwaway instance.
+Each step leaves a picture in the app's cache directory. They are grouped by package (`settings`,
+`passwords`, `sharing`, `account`, `autofill`), so one group can be run alone while working on it:
+
+```bash
+adb shell am instrument -w -e server <test host> \
+    -e package com.dominikdomotor.nextcloudpasswords.features.settings \
+    com.dominikdomotor.nextcloudpasswords.test/androidx.test.runner.AndroidJUnitRunner
+```
+
+Naming the parent package `features` runs them all.
+
 ### Release builds
 
 Release signing material is deliberately kept outside this repository, so a signed build cannot be
@@ -139,20 +180,21 @@ and falls back to an unsigned release build when neither is set.
 
 ## Versioning
 
-`versionName` is semantic, and carries a pre-release tag while a line is still settling —
+`versionName` is semantic, and carries a pre-release tag while a line is still settling:
 `1.0.0-beta01`, then `1.0.0` once it is stable. A name with a pre-release tag belongs on a testing
 track rather than production, and the release workflow marks such a tag as a GitHub pre-release so it
 does not take over the "latest release" slot.
 
-`versionCode` is a plain counter, deliberately not derived from the version name: Play only requires
-that it be larger than the last upload, and a derived code invites a collision the first time a
-pre-release and a patch want the same slot. It is also spent the moment Play sees it — deleting a
-release does not hand it back — so bump it on **every** upload, including a re-upload of the same
-`versionName`.
+`versionCode` is the version written as one number: the major version, then the minor and the patch
+with two digits each, so `1.1.0` is `10100` and `1.2.3` is `10203`. (Releases up to `1.0.1` counted
+up from 1 instead.) Play only requires that it be larger than the last upload, and a code is spent
+the moment Play sees it: deleting a release does not hand it back. A second upload of the same
+version therefore needs the next patch number, and so does a pre-release that is to be followed by a
+final build.
 
 Pushing a `v*` tag builds and publishes the signed release. The APK attached there is signed with a
 different key than the copy Google distributes, because Play re-signs with its own app signing key, so
-the two cannot update over one another — install from one source or the other, not both.
+the two cannot update over one another. Install from one source or the other, not both.
 
 ---
 
@@ -165,8 +207,8 @@ judging it alone, refusing to classify a single field unless the user has focuse
 describes itself as a search box. Reading that project made the difference between guessing at these rules and knowing
 which ones matter.
 
-The implementation here is our own rather than a port — no Keepass2Android code is included, and this project remains
-under the AGPLv3 — but the credit is due all the same.
+The implementation here is our own rather than a port: no Keepass2Android code is included, and this project remains
+under the AGPLv3. The credit is due all the same.
 
 ---
 
