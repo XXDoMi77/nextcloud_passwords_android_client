@@ -6,7 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.data.PasswordRepository
 import com.dominikdomotor.nextcloudpasswords.data.PasswordSearch
+import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
+import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.SecureClipboard
 import com.dominikdomotor.nextcloudpasswords.ui.reportFailure
@@ -29,6 +32,7 @@ class PasswordsViewModel
 constructor(
     @param:ApplicationContext private val context: Context,
     private val repository: PasswordRepository,
+    private val storageManager: StorageManager,
     private val uiMessageManager: UiMessageManager,
     private val clipboard: SecureClipboard,
 ) : ViewModel() {
@@ -54,8 +58,36 @@ constructor(
         combine(repository.settings, _query) { settings, query -> query.isNotEmpty() && !settings.animateSearchResults }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
 
+    /** The row of views: which are offered, which one is showing, and where the row sits. */
+    data class Views(val offered: List<PasswordView>, val showing: PasswordView, val atTop: Boolean)
+
+    /** The view picked by hand since the app started; null until one is, and then the setting no longer decides. */
+    private val pickedView = MutableStateFlow<PasswordView?>(null)
+
+    val views: StateFlow<Views> =
+        combine(repository.settings, pickedView) { settings, picked ->
+                val offered = PasswordViews.offered(settings.passwordViews)
+                Views(
+                    offered,
+                    PasswordViews.showing(offered, picked, PasswordViews.start(settings)),
+                    settings.passwordViewsAtTop,
+                )
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, Views(listOf(PasswordView.ALL), PasswordView.ALL, false))
+
+    fun show(view: PasswordView) {
+        pickedView.value = view
+        // Only written when it will be read: the settings are one encrypted document, saved whole.
+        val settings = repository.settings.value
+        if (settings.rememberPasswordView && settings.lastPasswordView != view) {
+            storageManager.updateSettings { it.lastPasswordView = view }
+        }
+    }
+
     val items: StateFlow<List<Password>> =
-        combine(repository.passwords, _query) { passwords, query -> PasswordSearch.filter(passwords, query) }
+        combine(repository.passwords, _query, views) { passwords, query, views ->
+                PasswordSearch.filter(PasswordViews.filter(passwords, views.showing), query)
+            }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
     init {

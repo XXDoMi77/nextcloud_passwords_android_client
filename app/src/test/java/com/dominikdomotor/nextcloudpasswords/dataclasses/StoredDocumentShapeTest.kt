@@ -88,6 +88,7 @@ class StoredDocumentShapeTest {
               basicAuth: kotlin.String
               clearClipboard: kotlin.Boolean
               clipboardClearSeconds: kotlin.Int
+              defaultPasswordView: com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
               e2ePassphrase: kotlin.String
               excludeSimilarCharacters: kotlin.Boolean
               expandBottomSheet: kotlin.Boolean
@@ -95,10 +96,14 @@ class StoredDocumentShapeTest {
               includeSymbols: kotlin.Int
               includedSymbolCharacters: kotlin.String
               inlineAutofillSuggestions: kotlin.Boolean
+              lastPasswordView: com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
               loggedIn: kotlin.Boolean
               loginInProgress: kotlin.Boolean
               passwordLength: kotlin.Int
+              passwordViews: kotlin.collections.List<com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView>
+              passwordViewsAtTop: kotlin.Boolean
               pendingLoginServer: kotlin.String
+              rememberPasswordView: kotlin.Boolean
               server: kotlin.String
               serverThemeColor: kotlin.String
               similarCharacters: kotlin.String

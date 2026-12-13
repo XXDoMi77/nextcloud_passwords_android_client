@@ -35,6 +35,9 @@ import com.dominikdomotor.nextcloudpasswords.data.AccentColor
 import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeSeedSource
+import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
+import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
+import com.dominikdomotor.nextcloudpasswords.ui.label
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.dominikdomotor.nextcloudpasswords.ui.BiometricGate
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
@@ -105,6 +108,7 @@ class SettingsFragment : Fragment(), BackHandler {
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
         view.findViewById<SwitchCompat>(R.id.hidePasswordsSettingSwitch).isChecked = settings.hidePasswords
+        view.findViewById<TextView>(R.id.passwordViewsSettingDescription).text = passwordViewsSummary(settings)
         view.findViewById<SwitchCompat>(R.id.tintedTextSettingSwitch).isChecked = settings.tintedText
         view.findViewById<SwitchCompat>(R.id.clearClipboardSettingSwitch).isChecked = settings.clearClipboard
 
@@ -315,6 +319,23 @@ class SettingsFragment : Fragment(), BackHandler {
             }
         }
 
+        view.findViewById<ConstraintLayout>(R.id.passwordViewsSetting).setOnClickListener {
+            val settings = viewModel.settings.value
+            PasswordViewsDialog.show(
+                requireActivity(),
+                PasswordViews.offered(settings.passwordViews),
+                settings.defaultPasswordView.takeUnless { settings.rememberPasswordView },
+                settings.passwordViewsAtTop,
+            ) { offered, start, atTop ->
+                viewModel.update {
+                    it.passwordViews = offered
+                    it.rememberPasswordView = start == null
+                    if (start != null) it.defaultPasswordView = start
+                    it.passwordViewsAtTop = atTop
+                }
+            }
+        }
+
         view.bindSwitchRow(R.id.hidePasswordsSettingSwitch) { enabled ->
             viewModel.update { it.hidePasswords = enabled }
         }
@@ -508,6 +529,21 @@ class SettingsFragment : Fragment(), BackHandler {
         search = null
         searching = false
         super.onDestroyView()
+    }
+
+    /** The line under the views row: what is offered, where the list starts, and where the row sits. */
+    private fun passwordViewsSummary(settings: Settings): String {
+        val offered = PasswordViews.offered(settings.passwordViews) - PasswordView.ALL
+        if (offered.isEmpty()) return getString(R.string.password_views_description_off)
+        val start =
+            if (settings.rememberPasswordView) getString(R.string.password_views_start_last_inline)
+            else getString(PasswordViews.showing(offered + PasswordView.ALL, null, settings.defaultPasswordView).label)
+        return getString(
+            if (settings.passwordViewsAtTop) R.string.password_views_description_top
+            else R.string.password_views_description_bottom,
+            offered.joinToString { getString(it.label) },
+            start,
+        )
     }
 
     private fun showAppearanceDialog() {

@@ -289,4 +289,22 @@
     <string name="settings_keywords_offline">cache storage reset delete offline data</string>
     <string name="settings_keywords_autofill_service">autofill service enable default fill</string>
     <string name="settings_keywords_generator">generator generate random length characters</string>
+    <string name="password_views">Views of the password list</string>
+    <string name="password_views_description_off">Off. The list shows all passwords.</string>
+    <string name="password_views_description_bottom">%1$s. Starts on %2$s, row at the bottom.</string>
+    <string name="password_views_description_top">%1$s. Starts on %2$s, row at the top.</string>
+    <string name="password_views_offer">Offer these views</string>
+    <string name="password_views_start">Start on</string>
+    <string name="password_views_start_last">The view used last</string>
+    <string name="password_views_start_last_inline">the view used last</string>
+    <string name="password_views_position">Where the row sits</string>
+    <string name="password_views_position_bottom">At the bottom, within reach of the thumb</string>
+    <string name="password_views_position_top">At the top, under the title</string>
+    <string name="password_view_all">All</string>
+    <string name="password_view_favorites">Favourites</string>
+    <string name="password_view_shared_with_me">Shared with me</string>
+    <string name="password_view_shared_by_me">Shared by me</string>
+    <string name="password_view_weak">Weak</string>
+    <string name="password_view_empty">No passwords in this view.</string>
+    <string name="settings_keywords_password_views">filter favourites favorites starred shared weak insecure chips tabs categories</string>
 </resources>

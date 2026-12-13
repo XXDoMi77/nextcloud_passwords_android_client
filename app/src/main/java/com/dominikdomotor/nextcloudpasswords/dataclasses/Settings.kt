@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.dataclasses
 
+import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
 import com.dominikdomotor.nextcloudpasswords.autofill.HintWords
 import com.google.gson.annotations.SerializedName
 
@@ -19,6 +20,13 @@ data class Settings(
     @SerializedName("similarCharacters") var similarCharacters: String = DEFAULT_SIMILAR_CHARACTERS,
     @SerializedName("expandBottomSheet") var expandBottomSheet: Boolean = true,
     @SerializedName("animateSearchResults") var animateSearchResults: Boolean = true,
+    /** The views the password list offers beside "All", the one it opens on, and whether their row is on top. */
+    @SerializedName("passwordViews") var passwordViews: List<PasswordView> = PasswordViews.OPTIONAL,
+    @SerializedName("defaultPasswordView") var defaultPasswordView: PasswordView = PasswordView.ALL,
+    @SerializedName("passwordViewsAtTop") var passwordViewsAtTop: Boolean = false,
+    /** Whether the list opens on the view it was left on instead, and which view that was. */
+    @SerializedName("rememberPasswordView") var rememberPasswordView: Boolean = false,
+    @SerializedName("lastPasswordView") var lastPasswordView: PasswordView = PasswordView.ALL,
     @SerializedName("inlineAutofillSuggestions") var inlineAutofillSuggestions: Boolean = false,
     /**
      * Whether Chrome has ever asked this app to fill something.

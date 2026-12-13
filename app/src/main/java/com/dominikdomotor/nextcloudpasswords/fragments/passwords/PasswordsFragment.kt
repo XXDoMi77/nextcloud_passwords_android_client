@@ -5,6 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.WindowCompat
+import androidx.core.view.children
+import com.google.android.material.chip.Chip
+import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
+import com.dominikdomotor.nextcloudpasswords.ui.label
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
@@ -154,13 +158,20 @@ class PasswordsFragment : Fragment(), BackHandler {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     var lastQuery: String? = null
+                    var lastView: PasswordView? = null
                     viewModel.items.collect { items ->
                         // Every keystroke re-ranks the list, so the best match is row 0 — but the RecyclerView keeps
                         // whatever offset it had and would leave the user looking at the middle of the results.
                         // Only on a query change: a background sync must not yank the list out from under them.
                         val query = viewModel.query.value
-                        val queryChanged = query != lastQuery
+                        val view = viewModel.views.value.showing
+                        // A different view is a different list, and is read from its top like a new search is.
+                        val queryChanged = query != lastQuery || view != lastView
                         lastQuery = query
+                        lastView = view
+                        binding.passwordsViewEmpty.setVisible(
+                            items.isEmpty() && query.isEmpty() && view != PasswordView.ALL
+                        )
                         adapter.submitList(items) {
                             if (queryChanged) linearLayoutManager.scrollToPosition(0)
                             updateFastScroller(items.size)
@@ -181,7 +192,37 @@ class PasswordsFragment : Fragment(), BackHandler {
                     }
                 }
                 launch { viewModel.isRefreshing.collect(binding.passwordsSyncIndicator::setVisible) }
+                launch { viewModel.views.collect(::renderViews) }
             }
+        }
+    }
+
+    /**
+     * Shows the row of views as the settings want it: these chips, this one checked, in this place.
+     *
+     * With nothing but "All" to offer there is no row at all, and the list looks the way it did before views.
+     */
+    private fun renderViews(views: PasswordsViewModel.Views) {
+        val row = binding.passwordViewsScroll
+        val group = binding.passwordViews
+        val wanted = views.offered.takeIf { it.size > 1 }.orEmpty()
+        if (group.children.map { it.tag }.toList() != wanted) {
+            group.removeAllViews()
+            wanted.forEach { view ->
+                val chip = layoutInflater.inflate(R.layout.password_view_chip, group, false) as Chip
+                chip.id = View.generateViewId()
+                chip.tag = view
+                chip.setText(view.label)
+                chip.setOnClickListener { viewModel.show(view) }
+                group.addView(chip)
+            }
+        }
+        group.children.forEach { (it as Chip).isChecked = it.tag == views.showing }
+        row.setVisible(wanted.isNotEmpty())
+        val place = if (views.atTop) binding.passwordViewsTop else binding.passwordViewsBottom
+        if (row.parent !== place) {
+            (row.parent as ViewGroup).removeView(row)
+            place.addView(row)
         }
     }
 

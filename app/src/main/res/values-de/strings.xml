@@ -287,4 +287,22 @@
     <string name="settings_keywords_offline">cache speicher zurücksetzen löschen offline daten</string>
     <string name="settings_keywords_autofill_service">autofill dienst aktivieren standard ausfüllen</string>
     <string name="settings_keywords_generator">generator erzeugen zufall länge zeichen</string>
+    <string name="password_views">Ansichten der Passwortliste</string>
+    <string name="password_views_description_off">Aus. Die Liste zeigt alle Passwörter.</string>
+    <string name="password_views_description_bottom">%1$s. Beginnt mit %2$s, Leiste unten.</string>
+    <string name="password_views_description_top">%1$s. Beginnt mit %2$s, Leiste oben.</string>
+    <string name="password_views_offer">Diese Ansichten anbieten</string>
+    <string name="password_views_start">Beginnen mit</string>
+    <string name="password_views_start_last">Zuletzt benutzte Ansicht</string>
+    <string name="password_views_start_last_inline">der zuletzt benutzten Ansicht</string>
+    <string name="password_views_position">Wo die Leiste sitzt</string>
+    <string name="password_views_position_bottom">Unten, in Reichweite des Daumens</string>
+    <string name="password_views_position_top">Oben, unter dem Titel</string>
+    <string name="password_view_all">Alle</string>
+    <string name="password_view_favorites">Favoriten</string>
+    <string name="password_view_shared_with_me">Mit mir geteilt</string>
+    <string name="password_view_shared_by_me">Von mir geteilt</string>
+    <string name="password_view_weak">Schwach</string>
+    <string name="password_view_empty">Keine Passwörter in dieser Ansicht.</string>
+    <string name="settings_keywords_password_views">filter favoriten sterne geteilt schwach unsicher chips reiter kategorien ansicht</string>
 </resources>

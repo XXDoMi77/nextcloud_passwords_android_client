@@ -31,6 +31,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
   found can be changed right there.
 - **Swipe between tabs.** Dragging sideways moves between Folders, Passwords and Settings, with the
   tabs following the finger.
+- **Views of the password list.** A row of chips shows only favourites, passwords shared with you,
+  passwords you shared, or weak ones. The settings choose which views are offered, whether the list
+  opens on a fixed view or the one used last, and whether the row sits at the bottom or the top.
 
 ### Changed
 

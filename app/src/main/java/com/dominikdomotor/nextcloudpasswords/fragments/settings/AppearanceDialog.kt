@@ -69,7 +69,7 @@ object AppearanceDialog {
     /** The description under the settings row: the mode, and what it is taking its colour from. */
     fun summaryFor(mode: ThemeMode, source: ThemeSeedSource): Pair<Int, Int> = labelFor(mode) to labelFor(source)
 
-    private fun heading(activity: android.content.Context, text: Int): TextView =
+    internal fun heading(activity: android.content.Context, text: Int): TextView =
         TextView(activity).apply {
             setText(text)
             textSize = HEADING_TEXT_SIZE
@@ -87,7 +87,7 @@ object AppearanceDialog {
      * `colorControlActivated`, and a platform radio here would be the one control in the app still painted in
      * Material's baseline purple.
      */
-    private fun radioGroup(context: android.content.Context, labels: List<String>, checked: Int): RadioGroup =
+    internal fun radioGroup(context: android.content.Context, labels: List<String>, checked: Int): RadioGroup =
         RadioGroup(context).apply {
             labels.forEachIndexed { index, label ->
                 addView(
