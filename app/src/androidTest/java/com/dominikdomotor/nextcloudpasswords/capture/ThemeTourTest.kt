@@ -162,6 +162,50 @@ class ThemeTourTest {
             app.waitForDialog()
             camera.shoot("10-exit-dialog", withDialog = true)
             app.closeDialog()
+
+            // What came after the first ten, in the order the app grew them.
+            app.waitForView(R.id.add_password_floatingactionbutton)
+            app.click(R.id.add_password_floatingactionbutton)
+            app.waitForDialog()
+            camera.shoot("11-create-password", withDialog = true)
+            app.closeDialog()
+
+            app.click(R.id.search_password_floatingactionbutton)
+            app.waitForView(R.id.password_search_input)
+            camera.shoot("12-search")
+            // Twice if a keyboard came up: the first press may only put that away.
+            repeat(2) {
+                if (app.shown(R.id.password_search_input)) {
+                    app.pressBack()
+                    app.waitUntil(SHORT_WAIT_MILLIS) { !app.shown(R.id.password_search_input) }
+                }
+            }
+
+            app.switchTab(R.id.navigation_settings, R.id.openAutofillOptionsSetting)
+            app.scrollIntoView(R.id.passwordViewsSetting)
+            app.click(R.id.passwordViewsSetting)
+            app.waitForDialog()
+            camera.shoot("13-views-dialog", withDialog = true)
+            app.closeDialog()
+
+            app.scrollIntoView(R.id.appLockBiometricsSetting)
+            camera.shoot("14-settings-security")
+
+            app.click(R.id.appLockSetting)
+            app.waitForDialog()
+            camera.shoot("15-app-lock-dialog", withDialog = true)
+            app.closeDialog()
+
+            app.scrollIntoView(R.id.settingsSearchButton)
+            app.click(R.id.settingsSearchButton)
+            require(app.waitUntil { app.shown(R.id.settingsSearchLayout) }) { "the settings search did not open" }
+            camera.shoot("16-settings-search")
+            repeat(2) {
+                if (app.shown(R.id.settingsSearchLayout)) {
+                    app.pressBack()
+                    app.waitUntil(SHORT_WAIT_MILLIS) { !app.shown(R.id.settingsSearchLayout) }
+                }
+            }
         }
     }
 
@@ -185,11 +229,12 @@ class ThemeTourTest {
 
     private companion object {
         const val OUTPUT_DIR = "theme-tour"
+        const val SHORT_WAIT_MILLIS = 2_000L
 
         /**
          * The app's own blue, the three pure primaries that stress the generator hardest, two hues between them that
          * a real admin might actually pick, and Nextcloud's default server grey, which is what an un-themed server
-         * reports. Thirty pictures per seed, so this is the whole list; a `seeds` argument narrows it to one.
+         * reports. Forty-eight pictures per seed, so this is the whole list; a `seeds` argument narrows it to one.
          */
         val SEEDS =
             listOf(
