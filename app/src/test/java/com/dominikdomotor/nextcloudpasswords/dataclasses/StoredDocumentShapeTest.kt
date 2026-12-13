@@ -146,6 +146,8 @@ class StoredDocumentShapeTest {
             Folder
               cseKey: kotlin.String
               cseType: kotlin.String
+              favorite: kotlin.Boolean
+              hidden: kotlin.Boolean
               id: kotlin.String
               label: kotlin.String
               parent: kotlin.String

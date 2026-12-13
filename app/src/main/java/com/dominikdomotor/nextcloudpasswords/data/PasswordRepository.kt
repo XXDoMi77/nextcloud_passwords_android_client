@@ -99,7 +99,10 @@ constructor(
             return syncMutex.withLock {
                 _isSyncing.value = true
                 try {
-                    syncLocked()
+                    // A session the server has let lapse, ten idle minutes on an encrypted account, is opened again
+                    // by the next attempt; one retry spares the user a "session expired" for something routine.
+                    val first = syncLocked()
+                    if (first.failureOrNull()?.reason == FailureReason.SESSION_EXPIRED) syncLocked() else first
                 } finally {
                     _isSyncing.value = false
                 }
@@ -270,6 +273,7 @@ constructor(
             .onSuccess {
                 passwordChanges.incrementAndGet()
                 storageManager.replacePassword(password)
+                carryAcrossIfShared(password)
             }
     }
 
@@ -295,6 +299,7 @@ constructor(
             .onSuccess {
                 passwordChanges.incrementAndGet()
                 storageManager.removePassword(password)
+                carryAcrossIfShared(password)
             }
 
     private fun passwordBody(password: Password): Map<String, Any> =
@@ -339,6 +344,9 @@ constructor(
                     "label" to encrypted.label,
                     "parent" to parent,
                     "revision" to folder.revision,
+                    // Sent back as they are: the server takes a field an update leaves out as switched off.
+                    "favorite" to folder.favorite,
+                    "hidden" to folder.hidden,
                     "cseKey" to encrypted.cseKey,
                     "cseType" to encrypted.cseType,
                 ),
@@ -380,15 +388,29 @@ constructor(
      * Without the first step the recipient sees nothing until the server's next cron tick. Its failure is not
      * reported: the share itself went through, and the server will still get to it on its own schedule.
      */
+    /**
+     * Has the server pass a change to a shared password on to the people it is shared with.
+     *
+     * The same job that creates a share also carries edits across and removes the other side's copy after a
+     * delete; left alone it runs on the server's own schedule, minutes later.
+     */
+    private suspend fun carryAcrossIfShared(password: Password) {
+        if (password.shared || !password.share.isNullOrBlank()) api.runSharingJob()
+    }
+
     private suspend fun refreshSharesAfterChange() {
         api.runSharingJob()
         pullShares()
     }
 
-    suspend fun updateShare(shareId: String, editable: Boolean, shareable: Boolean): ApiResult<Unit> =
-        api.call("share/update", "PATCH", mapOf("id" to shareId, "editable" to editable, "shareable" to shareable))
+    suspend fun updateShare(shareId: String, editable: Boolean, shareable: Boolean): ApiResult<Unit> {
+        // An expiry set on the web is sent back as it is: the server clears one that an update leaves out.
+        val expires = (shares.value.firstOrNull { it.id == shareId }?.expires as? Number)?.toLong()
+        val body = mapOf("id" to shareId, "editable" to editable, "shareable" to shareable)
+        return api.call("share/update", "PATCH", if (expires == null) body else body + ("expires" to expires))
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .also { if (it.isSuccess) refreshSharesAfterChange() }
+    }
 
     suspend fun revokeShare(shareId: String): ApiResult<Unit> =
         api.call("share/delete", "DELETE", mapOf("id" to shareId))

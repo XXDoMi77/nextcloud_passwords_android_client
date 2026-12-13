@@ -101,6 +101,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - On an account with end-to-end encryption, a shared password can be edited. The app tried to
   encrypt it, which the server refuses.
 - Deleting a password that another device had already moved to the trash no longer deletes it for good.
+- Editing or deleting a shared password reaches the people it is shared with right away, not minutes later.
+- Changing a share no longer removes an expiry date set on the web, and renaming or moving a folder
+  no longer removes its favourite mark.
+- On an account with end-to-end encryption, the first sync after ten idle minutes no longer fails
+  with "session expired".
 
 ## 1.0.1
 

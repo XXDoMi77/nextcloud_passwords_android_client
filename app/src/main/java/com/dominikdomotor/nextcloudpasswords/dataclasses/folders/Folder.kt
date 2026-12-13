@@ -10,6 +10,9 @@ data class Folder(
     @SerializedName("cseKey") val cseKey: String = "",
     @SerializedName("cseType") val cseType: String = "none",
     @SerializedName("trashed") val trashed: Boolean = false,
+    /** Kept so that an edit can send them back: the server resets what an update leaves out. */
+    @SerializedName("favorite") val favorite: Boolean = false,
+    @SerializedName("hidden") val hidden: Boolean = false,
 ) {
     companion object {
         const val ROOT_ID = "00000000-0000-0000-0000-000000000000"
