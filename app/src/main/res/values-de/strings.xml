@@ -313,4 +313,11 @@
     <string name="settings_keywords_donate">spende spenden unterstützen trinkgeld kaffee paypal danke</string>
     <string name="donation_thanks_title">Vielen Dank!</string>
     <string name="donation_thanks_message">Deine Unterstützung hält diese App kostenlos und werbefrei.</string>
+    <string name="password_view_tags">Tags</string>
+    <string name="password_view_trash">Papierkorb</string>
+    <string name="trash_restore">Wiederherstellen</string>
+    <string name="trash_delete_for_good">Endgültig löschen</string>
+    <string name="trash_entry_question">„%1$s“ liegt im Papierkorb. Wiederherstellen oder endgültig löschen?</string>
+    <string name="trash_restored">Wiederhergestellt</string>
+    <string name="trash_deleted">Endgültig gelöscht</string>
 </resources>

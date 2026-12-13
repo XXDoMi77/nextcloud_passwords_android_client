@@ -18,7 +18,16 @@ object PasswordViews {
     private const val STATUS_WEAKENED = 1
     private const val STATUS_INSECURE = 2
 
-    fun filter(passwords: List<Password>, view: PasswordView): List<Password> =
+    /**
+     * [trash] is its own list: a trashed password is in none of the others. [tag] narrows the tagged ones to one tag;
+     * without it the view holds every password that has any.
+     */
+    fun filter(
+        passwords: List<Password>,
+        view: PasswordView,
+        trash: List<Password> = emptyList(),
+        tag: String? = null,
+    ): List<Password> =
         when (view) {
             PasswordView.ALL -> passwords
             PasswordView.FAVORITES -> passwords.filter { it.favorite }
@@ -27,6 +36,8 @@ object PasswordViews {
             PasswordView.SHARED_BY_ME -> passwords.filter { it.shared }
             // One still waiting to be uploaded has not been rated, and not rated is not the same as weak.
             PasswordView.WEAK -> passwords.filter { it.status == STATUS_WEAKENED || it.status == STATUS_INSECURE }
+            PasswordView.TAGS -> passwords.filter { if (tag == null) it.tags.isNotEmpty() else tag in it.tags }
+            PasswordView.TRASH -> trash
         }
 
     /**

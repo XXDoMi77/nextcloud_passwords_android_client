@@ -4,6 +4,7 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.dominikdomotor.nextcloudpasswords.managers.CseCryptoManager
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionManager
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
@@ -47,6 +48,8 @@ constructor(
     val passwords: StateFlow<List<Password>> = storageManager.passwords
     val folders: StateFlow<List<Folder>> = storageManager.folders
     val shares: StateFlow<List<SharesItem>> = storageManager.shares
+    val tags: StateFlow<List<Tag>> = storageManager.tags
+    val trash: StateFlow<List<Password>> = storageManager.trash
     val settings: StateFlow<Settings> = storageManager.settings
     val passphraseRequired = e2eSessionManager.passphraseRequired
 
@@ -138,6 +141,8 @@ constructor(
         // passwords we got.
         pullFolders()
         pullShares()
+        pullTags()
+        pullTrash()
         pullServerTheme()
         return ApiResult.Success(Unit)
     }
@@ -184,7 +189,8 @@ constructor(
         repeat(STALE_LIST_RETRIES) {
             val before = passwordChanges.get()
             val list =
-                api.request("password/list", parse = { parseList<Password>(it) })
+                // Asked for with the ids of each password's tags, which the plain list leaves out.
+                api.request("password/list", "POST", mapOf("details" to "model+tag-ids")) { parseList<Password>(it) }
                     .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             if (list.failureOrNull() != null || passwordChanges.get() == before) {
                 return list.map { storageManager.setPasswords(e2eSessionManager.decryptPasswords(it)) }
@@ -203,6 +209,36 @@ constructor(
         api.request("share/list", parse = { parseList<SharesItem>(it) })
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .map(storageManager::setShares)
+
+    suspend fun pullTags(): ApiResult<Unit> =
+        api.request("tag/list", parse = { parseList<Tag>(it) })
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .map { storageManager.setTags(e2eSessionManager.decryptTags(it)) }
+
+    /** The trash is not part of the list: the server only hands it out when asked for it by name. */
+    suspend fun pullTrash(): ApiResult<Unit> =
+        api.request("password/find", "POST", mapOf("criteria" to mapOf("trashed" to true))) { parseList<Password>(it) }
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .map { storageManager.setTrash(e2eSessionManager.decryptPasswords(it)) }
+
+    /** Takes [password] back out of the trash, to where it was. */
+    suspend fun restoreFromTrash(password: Password): ApiResult<Unit> =
+        api.call("password/restore", "PATCH", mapOf("id" to password.id))
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .onSuccess {
+                passwordChanges.incrementAndGet()
+                storageManager.removeFromTrash(password)
+                pullPasswords()
+            }
+
+    /**
+     * Removes a trashed [password] for good. The revision is what tells the server that this request knows the entry
+     * is in the trash; without it the server would trash it a second time and keep it.
+     */
+    suspend fun deleteFromTrash(password: Password): ApiResult<Unit> =
+        api.call("password/delete", "DELETE", mapOf("id" to password.id, "revision" to password.revision))
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .onSuccess { storageManager.removeFromTrash(password) }
 
     /** Fetches any favicons that are not cached yet. Cancellable. */
     suspend fun downloadFavicons() = faviconDownloader.downloadMissing()
@@ -300,6 +336,8 @@ constructor(
                 passwordChanges.incrementAndGet()
                 storageManager.removePassword(password)
                 carryAcrossIfShared(password)
+                // It is in the trash now, under a new revision that only the server knows.
+                pullTrash()
             }
 
     private fun passwordBody(password: Password): Map<String, Any> =

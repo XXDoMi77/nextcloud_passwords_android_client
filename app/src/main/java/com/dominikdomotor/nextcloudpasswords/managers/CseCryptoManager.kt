@@ -3,6 +3,7 @@ package com.dominikdomotor.nextcloudpasswords.managers
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.goterl.lazysodium.LazySodiumAndroid
 import com.goterl.lazysodium.SodiumAndroid
 import com.goterl.lazysodium.interfaces.GenericHash
@@ -91,6 +92,12 @@ class CseCryptoManager @Inject constructor() {
         if (folder.cseType != CSE_TYPE) return folder
         val key = keychain.keys[folder.cseKey] ?: error("Missing CSE key ${folder.cseKey}")
         return folder.copy(label = decryptIfPresent(folder.label, key))
+    }
+
+    fun decrypt(tag: Tag, keychain: CseKeychain): Tag {
+        if (tag.cseType != CSE_TYPE) return tag
+        val key = keychain.keys[tag.cseKey] ?: error("Missing CSE key ${tag.cseKey}")
+        return tag.copy(label = decryptIfPresent(tag.label, key), color = decryptIfPresent(tag.color, key))
     }
 
     fun encrypt(folder: Folder, keychain: CseKeychain): Folder {

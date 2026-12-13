@@ -5,10 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.data.PasswordRepository
+import com.dominikdomotor.nextcloudpasswords.data.onSuccess
 import com.dominikdomotor.nextcloudpasswords.data.PasswordSearch
 import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
 import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.SecureClipboard
@@ -91,9 +93,28 @@ constructor(
         }
     }
 
+    /** The tag the tagged passwords are narrowed to; null shows all of them. */
+    private val pickedTag = MutableStateFlow<String?>(null)
+
+    /** The second row, under the tags view only: the tags there are, and the one picked. */
+    data class TagRow(val tags: List<Tag>, val picked: String?)
+
+    val tagRow: StateFlow<TagRow?> =
+        combine(repository.tags, pickedTag, views) { tags, picked, views ->
+                if (views.showing != PasswordView.TAGS) null
+                else TagRow(tags, picked?.takeIf { id -> tags.any { it.id == id } })
+            }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Picks [id], or lets go of it when it is the one already picked. */
+    fun pickTag(id: String) {
+        pickedTag.value = id.takeIf { it != pickedTag.value }
+    }
+
     val items: StateFlow<List<Password>> =
-        combine(repository.passwords, _query, views) { passwords, query, views ->
-                PasswordSearch.filter(PasswordViews.filter(passwords, views.showing), query)
+        combine(repository.passwords, repository.trash, _query, views, tagRow) { passwords, trash, query, views, tagRow
+                ->
+                PasswordSearch.filter(PasswordViews.filter(passwords, views.showing, trash, tagRow?.picked), query)
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
@@ -137,6 +158,24 @@ constructor(
     fun copyPassword(password: Password) = clipboard.copy(password.password, "password")
 
     private suspend fun downloadFavicons() = repository.downloadFavicons()
+
+    fun restoreFromTrash(password: Password) {
+        viewModelScope.launch {
+            repository
+                .restoreFromTrash(password)
+                .onSuccess { uiMessageManager.show(R.string.trash_restored) }
+                .reportFailure(uiMessageManager)
+        }
+    }
+
+    fun deleteFromTrash(password: Password) {
+        viewModelScope.launch {
+            repository
+                .deleteFromTrash(password)
+                .onSuccess { uiMessageManager.show(R.string.trash_deleted) }
+                .reportFailure(uiMessageManager)
+        }
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MILLIS = 5_000L

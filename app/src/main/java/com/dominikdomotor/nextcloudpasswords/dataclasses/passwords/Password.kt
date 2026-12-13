@@ -28,4 +28,6 @@ data class Password(
     @SerializedName("updated") val updated: Int = 0,
     @SerializedName("url") val url: String = "",
     @SerializedName("username") val username: String = "",
+    /** The ids of the tags on this password. Only the list the app asks for with tag ids carries them. */
+    @SerializedName("tags") val tags: List<String> = emptyList(),
 )

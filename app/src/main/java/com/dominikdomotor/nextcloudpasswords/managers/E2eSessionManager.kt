@@ -4,6 +4,7 @@ import com.dominikdomotor.nextcloudpasswords.data.ApiResult
 import com.dominikdomotor.nextcloudpasswords.data.FailureReason
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.dominikdomotor.nextcloudpasswords.managers.network.PasswordsApiClient
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -141,6 +142,11 @@ constructor(
     fun decryptFolders(folders: List<Folder>): List<Folder> {
         val activeKeychain = keychain ?: return folders
         return folders.map { cryptoManager.decrypt(it, activeKeychain) }
+    }
+
+    fun decryptTags(tags: List<Tag>): List<Tag> {
+        val activeKeychain = keychain ?: return tags
+        return tags.map { cryptoManager.decrypt(it, activeKeychain) }
     }
 
     /**

@@ -206,7 +206,7 @@ class PasswordViewsTest {
 
     private fun rowPlace(app: AppDriver): Int {
         var place = View.NO_ID
-        app.act(R.id.password_views_scroll) { place = (it.parent as View).id }
+        app.act(R.id.password_views_scroll) { place = (it.parent.parent as View).id }
         return place
     }
 

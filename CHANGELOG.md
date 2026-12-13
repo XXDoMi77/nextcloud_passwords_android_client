@@ -39,6 +39,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   back in a title bar.
 - **Support the app.** A row at the end of the settings opens a donation page in the browser. It is
   optional and unlocks nothing; coming back from a completed donation says thank you.
+- **Tags and Trash.** Two more views of the password list. Tags shows the tagged passwords and narrows
+  them to one tag; Trash shows what was deleted, to restore it or delete it for good.
 
 ### Changed
 

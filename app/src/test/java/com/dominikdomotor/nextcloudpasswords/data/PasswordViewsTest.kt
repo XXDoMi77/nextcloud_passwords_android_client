@@ -91,4 +91,22 @@ class PasswordViewsTest {
         assertEquals(PasswordView.ALL, PasswordViews.showing(offered, PasswordView.WEAK, PasswordView.WEAK))
         assertEquals(PasswordView.ALL, PasswordViews.showing(offered, null, null))
     }
+
+    @Test
+    fun `tags hold every tagged password, or only those with the picked tag`() {
+        val one = Password(id = "one", tags = listOf("red"))
+        val two = Password(id = "two", tags = listOf("red", "blue"))
+        val tagged = listOf(plain, one, two)
+        assertEquals(listOf(one, two), PasswordViews.filter(tagged, PasswordView.TAGS))
+        assertEquals(listOf(two), PasswordViews.filter(tagged, PasswordView.TAGS, tag = "blue"))
+        assertEquals(emptyList<Password>(), PasswordViews.filter(tagged, PasswordView.TAGS, tag = "gone"))
+    }
+
+    @Test
+    fun `the trash is its own list and nothing from the others`() {
+        val binned = listOf(Password(id = "binned", trashed = true))
+        assertEquals(binned, PasswordViews.filter(all, PasswordView.TRASH, trash = binned))
+        assertEquals(emptyList<Password>(), PasswordViews.filter(all, PasswordView.TRASH))
+        assertEquals(all, PasswordViews.filter(all, PasswordView.ALL, trash = binned))
+    }
 }

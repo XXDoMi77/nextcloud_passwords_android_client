@@ -3,6 +3,7 @@ package com.dominikdomotor.nextcloudpasswords.dataclasses
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.google.gson.annotations.SerializedName
 import kotlin.reflect.KClass
 import kotlin.reflect.full.memberProperties
@@ -35,7 +36,7 @@ class StoredDocumentShapeTest {
 
     /** Every type reachable from the document, so a rename deep in the tree is caught too. */
     private fun currentShape(): String =
-        listOf(Data::class, Settings::class, Password::class, Folder::class, SharesItem::class)
+        listOf(Data::class, Settings::class, Password::class, Folder::class, SharesItem::class, Tag::class)
             .joinToString("\n\n") { type -> "${type.simpleName}\n${shapeOf(type)}" }
 
     /**
@@ -67,6 +68,8 @@ class StoredDocumentShapeTest {
               schemaVersion: kotlin.Int
               settings: com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
               shares: kotlin.collections.List<com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem>
+              tags: kotlin.collections.List<com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag>
+              trash: kotlin.collections.List<com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password>
 
             Settings
               accentColorOverride: kotlin.String
@@ -138,6 +141,7 @@ class StoredDocumentShapeTest {
               sseType: kotlin.String
               status: kotlin.Int
               statusCode: kotlin.String
+              tags: kotlin.collections.List<kotlin.String>
               trashed: kotlin.Boolean
               updated: kotlin.Int
               url: kotlin.String
@@ -166,6 +170,16 @@ class StoredDocumentShapeTest {
               shareable: kotlin.Boolean
               updatePending: kotlin.Boolean
               updated: kotlin.Int
+
+            Tag
+              color: kotlin.String
+              cseKey: kotlin.String
+              cseType: kotlin.String
+              hidden: kotlin.Boolean
+              id: kotlin.String
+              label: kotlin.String
+              revision: kotlin.String
+              trashed: kotlin.Boolean
             """
                 .trimIndent()
                 .trim()

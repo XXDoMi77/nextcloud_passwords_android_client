@@ -11,4 +11,6 @@ enum class PasswordView {
     SHARED_WITH_ME,
     SHARED_BY_ME,
     WEAK,
+    TAGS,
+    TRASH,
 }

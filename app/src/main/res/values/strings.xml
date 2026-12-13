@@ -315,4 +315,11 @@
     <string name="settings_keywords_donate">donate donation support tip coffee paypal thanks</string>
     <string name="donation_thanks_title">Thank you!</string>
     <string name="donation_thanks_message">Your support keeps this app free and without ads.</string>
+    <string name="password_view_tags">Tags</string>
+    <string name="password_view_trash">Trash</string>
+    <string name="trash_restore">Restore</string>
+    <string name="trash_delete_for_good">Delete for good</string>
+    <string name="trash_entry_question">“%1$s” is in the trash. Put it back, or delete it for good?</string>
+    <string name="trash_restored">Restored</string>
+    <string name="trash_deleted">Deleted for good</string>
 </resources>

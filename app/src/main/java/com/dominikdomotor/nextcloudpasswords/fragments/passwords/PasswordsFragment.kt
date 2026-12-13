@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
+import android.graphics.Rect
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -21,6 +22,8 @@ import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
+import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
 import com.dominikdomotor.nextcloudpasswords.data.FaviconWarmUpOrder
 import com.dominikdomotor.nextcloudpasswords.databinding.FragmentPasswordsBinding
 import com.dominikdomotor.nextcloudpasswords.fragments.BackHandler
@@ -104,7 +107,10 @@ class PasswordsFragment : Fragment(), BackHandler {
         adapter =
             PasswordListAdapter(
                 favicons = FaviconBinder(faviconStore, viewLifecycleOwner.lifecycleScope),
-                onClick = { detailsController().show(it) },
+                onClick = {
+                    if (viewModel.views.value.showing == PasswordView.TRASH) askAboutTrashed(it)
+                    else detailsController().show(it)
+                },
                 onCopyUsername = viewModel::copyUsername,
                 onCopyPassword = viewModel::copyPassword,
             )
@@ -197,6 +203,7 @@ class PasswordsFragment : Fragment(), BackHandler {
                 }
                 launch { viewModel.isRefreshing.collect(binding.passwordsSyncIndicator::setVisible) }
                 launch { viewModel.views.collect(::renderViews) }
+                launch { viewModel.tagRow.collect(::renderTags) }
                 launch { viewModel.floatingSearch.collect { renderSearchButton() } }
             }
         }
@@ -223,12 +230,53 @@ class PasswordsFragment : Fragment(), BackHandler {
             }
         }
         group.children.forEach { (it as Chip).isChecked = it.tag == views.showing }
+        // The row is wider than the screen once every view is offered, and the chosen one should not be off it.
+        group.children
+            .firstOrNull { it.tag == views.showing }
+            ?.let { chosen -> row.post { chosen.requestRectangleOnScreen(Rect(0, 0, chosen.width, chosen.height)) } }
         row.setVisible(wanted.isNotEmpty())
+        val rows = binding.passwordViewsRows
         val place = if (views.atTop) binding.passwordViewsTop else binding.passwordViewsBottom
-        if (row.parent !== place) {
-            (row.parent as ViewGroup).removeView(row)
-            place.addView(row)
+        if (rows.parent !== place) {
+            (rows.parent as ViewGroup).removeView(rows)
+            place.addView(rows)
         }
+        // The tags sit between the views and the list, whichever side of the list the views are on.
+        val viewsFirst = views.atTop
+        if ((rows.getChildAt(0) === row) != viewsFirst) {
+            rows.removeView(row)
+            rows.addView(row, if (viewsFirst) 0 else rows.childCount)
+        }
+    }
+
+    /** The row of tags under the tags view: one chip each, tapped to narrow the list and tapped again to widen it. */
+    private fun renderTags(tagRow: PasswordsViewModel.TagRow?) {
+        val group = binding.passwordTags
+        val tags = tagRow?.tags.orEmpty()
+        if (group.children.map { it.tag }.toList() != tags.map { it.id to it.label }) {
+            group.removeAllViews()
+            tags.forEach { tag ->
+                val chip = layoutInflater.inflate(R.layout.password_view_chip, group, false) as Chip
+                chip.id = View.generateViewId()
+                chip.tag = tag.id to tag.label
+                chip.text = tag.label
+                chip.setOnClickListener { viewModel.pickTag(tag.id) }
+                group.addView(chip)
+            }
+        }
+        group.children.forEach { (it as Chip).isChecked = (it.tag as Pair<*, *>).first == tagRow?.picked }
+        binding.passwordTagsScroll.setVisible(tags.isNotEmpty())
+    }
+
+    /** A trashed password is not opened: it can be put back, or removed for good. */
+    private fun askAboutTrashed(password: Password) {
+        AppDialog(requireActivity())
+            .title(R.string.password_view_trash)
+            .message(getString(R.string.trash_entry_question, password.label))
+            .button(R.string.cancel)
+            .button(R.string.trash_delete_for_good, destructive = true) { viewModel.deleteFromTrash(password) }
+            .button(R.string.trash_restore) { viewModel.restoreFromTrash(password) }
+            .showCompact()
     }
 
     private val searching: Boolean

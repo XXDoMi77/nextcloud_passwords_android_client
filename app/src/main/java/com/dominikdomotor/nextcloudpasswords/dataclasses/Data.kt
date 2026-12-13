@@ -3,6 +3,7 @@ package com.dominikdomotor.nextcloudpasswords.dataclasses
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.google.gson.annotations.SerializedName
 
 /** The complete on-disk state, serialised as a single encrypted JSON document. */
@@ -19,4 +20,7 @@ data class Data(
     var passwords: List<Password> = emptyList(),
     var folders: List<Folder> = emptyList(),
     var shares: List<SharesItem> = emptyList(),
+    var tags: List<Tag> = emptyList(),
+    /** What the server holds in its trash: gone from the list, restorable until emptied. */
+    var trash: List<Password> = emptyList(),
 )

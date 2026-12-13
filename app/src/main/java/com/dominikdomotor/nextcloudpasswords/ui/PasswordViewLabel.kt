@@ -14,4 +14,6 @@ val PasswordView.label: Int
             PasswordView.SHARED_WITH_ME -> R.string.password_view_shared_with_me
             PasswordView.SHARED_BY_ME -> R.string.password_view_shared_by_me
             PasswordView.WEAK -> R.string.password_view_weak
+            PasswordView.TAGS -> R.string.password_view_tags
+            PasswordView.TRASH -> R.string.password_view_trash
         }

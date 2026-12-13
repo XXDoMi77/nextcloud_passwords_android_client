@@ -9,6 +9,7 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.google.gson.Gson
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -44,11 +45,15 @@ constructor(
     private val _passwords = MutableStateFlow<List<Password>>(emptyList())
     private val _folders = MutableStateFlow<List<Folder>>(emptyList())
     private val _shares = MutableStateFlow<List<SharesItem>>(emptyList())
+    private val _tags = MutableStateFlow<List<Tag>>(emptyList())
+    private val _trash = MutableStateFlow<List<Password>>(emptyList())
     private val _settings = MutableStateFlow(Settings())
 
     val passwords: StateFlow<List<Password>> = _passwords.asStateFlow()
     val folders: StateFlow<List<Folder>> = _folders.asStateFlow()
     val shares: StateFlow<List<SharesItem>> = _shares.asStateFlow()
+    val tags: StateFlow<List<Tag>> = _tags.asStateFlow()
+    val trash: StateFlow<List<Password>> = _trash.asStateFlow()
     val settings: StateFlow<Settings> = _settings.asStateFlow()
 
     /** False until the document has been read; before that [settings] holds defaults, not the user's choices. */
@@ -166,6 +171,18 @@ constructor(
 
     fun setShares(updated: List<SharesItem>) = mutate { if (data.settings.loggedIn) data.shares = updated }
 
+    fun setTags(updated: List<Tag>) = mutate {
+        if (!data.settings.loggedIn) return@mutate
+        data.tags = updated.filterNot { it.trashed || it.hidden }.sortedBy { it.label.lowercase() }
+    }
+
+    fun setTrash(updated: List<Password>) = mutate {
+        if (!data.settings.loggedIn) return@mutate
+        data.trash = updated.sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
+    }
+
+    fun removeFromTrash(password: Password) = mutate { data.trash = data.trash.filterNot { it.id == password.id } }
+
     /** Replaces the stored copy of [updated] by id, leaving every other password untouched. */
     fun replacePassword(updated: Password) = mutate {
         data.passwords = data.passwords.map { if (it.id == updated.id) updated else it }
@@ -178,7 +195,10 @@ constructor(
     /** Republishes after the queue of not-yet-uploaded passwords changed; nothing in the document did. */
     fun refreshPendingPasswords() = synchronized(lock) { publish() }
 
-    fun clearOfflinePasswordCache() = mutate { data.passwords = emptyList() }
+    fun clearOfflinePasswordCache() = mutate {
+        data.passwords = emptyList()
+        data.trash = emptyList()
+    }
 
     fun deleteAllData() =
         mutate(persist = false) {
@@ -236,6 +256,8 @@ constructor(
             else (data.passwords + waiting).sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
         _folders.value = data.folders
         _shares.value = data.shares
+        _tags.value = data.tags
+        _trash.value = data.trash
         _settings.value = data.settings.copy()
     }
 
