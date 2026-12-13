@@ -106,6 +106,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   no longer removes its favourite mark.
 - On an account with end-to-end encryption, the first sync after ten idle minutes no longer fails
   with "session expired".
+- An entry without a web address no longer sends its name unencoded when its icon is fetched, and
+  an entry encrypted end to end does not send its name at all.
 
 ## 1.0.1
 

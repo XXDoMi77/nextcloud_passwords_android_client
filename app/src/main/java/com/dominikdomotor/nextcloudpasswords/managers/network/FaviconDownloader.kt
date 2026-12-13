@@ -14,6 +14,7 @@ import jakarta.inject.Singleton
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.URL
+import java.net.URLEncoder
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
@@ -190,8 +191,7 @@ constructor(
     /** The server renders an icon for a domain, or a letter tile from the label when there is no usable URL. */
     private fun faviconUrl(server: String, password: Password): URL {
         val path = "$server/index.php/apps/passwords/api/1.0/service/favicon"
-        val host = registrableDomain(password.url)
-        return URL(if (host != null) "$path/$host/32" else "$path/${password.label}/32")
+        return URL("$path/${faviconSubject(registrableDomain(password.url), password)}/32")
     }
 
     private fun registrableDomain(url: String): String? {
@@ -226,3 +226,17 @@ constructor(
         const val HTTP_TOO_MANY_REQUESTS = 429
     }
 }
+
+/**
+ * What the server is asked to draw an icon for: the site's domain, or failing that the entry's label.
+ *
+ * The label goes into the address of the request, so it is encoded, and it is not sent at all for an entry that is
+ * encrypted end to end: the server is not meant to learn that label, and an address ends up in its logs. Such an
+ * entry gets the server's default icon, which is what the official client asks for as well.
+ */
+internal fun faviconSubject(host: String?, password: Password): String =
+    when {
+        host != null -> host
+        password.cseType != "none" || password.label.isBlank() -> "default"
+        else -> URLEncoder.encode(password.label, Charsets.UTF_8.name()).replace("+", "%20")
+    }
