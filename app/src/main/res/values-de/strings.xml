@@ -274,6 +274,7 @@
         <item quantity="other">Zu viele falsche Versuche. Neuer Versuch in %d Sekunden.</item>
     </plurals>
     <string name="settings_search_hint">Einstellungen durchsuchen</string>
+    <string name="settings_search_close">Suche schließen</string>
     <string name="settings_search_empty">Keine Einstellung passt zu „%1$s“</string>
     <string name="settings_keywords_app_lock">pin code kennwort passwort sperre sperren schutz entsperren</string>
     <string name="settings_keywords_biometrics">fingerabdruck gesicht biometrie entsperren</string>

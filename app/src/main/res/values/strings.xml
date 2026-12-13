@@ -276,6 +276,7 @@
         <item quantity="other">Too many wrong attempts. Try again in %d seconds.</item>
     </plurals>
     <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_close">Close the search</string>
     <string name="settings_search_empty">No setting matches \"%1$s\"</string>
     <string name="settings_keywords_app_lock">pin passcode code password lock protect unlock</string>
     <string name="settings_keywords_biometrics">fingerprint face touch biometric unlock</string>

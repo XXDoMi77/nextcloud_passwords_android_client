@@ -26,8 +26,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
   settings. Fingerprint or face unlock can be switched on as well. The app locks again when you leave
   it, and is kept out of the recent-apps preview while a lock is set. Suggestions autofill shows for the
   site you are on still fill without the lock; its search of all passwords asks for it.
-- **Search in the settings.** A search field above the settings finds a setting by its name, its
-  description or a related word, such as "fingerprint" or "dark".
+- **Search in the settings.** A search button at the top of the settings opens a search that finds a
+  setting by its name, its description or a related word, such as "fingerprint" or "dark". The settings
+  found can be changed right there.
+- **Swipe between tabs.** Dragging sideways moves between Folders, Passwords and Settings, with the
+  tabs following the finger.
 
 ### Changed
 

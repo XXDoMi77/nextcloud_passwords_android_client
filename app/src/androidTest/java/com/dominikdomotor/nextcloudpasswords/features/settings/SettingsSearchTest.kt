@@ -28,6 +28,18 @@ class SettingsSearchTest {
             val rows = listOf(R.id.hidePasswordsSetting, R.id.appearanceSetting, R.id.logoutSetting, R.id.chromeAutofillSetting, R.id.autofillInspectorSetting)
             val before = rows.associateWith { visibilityOf(it) }
 
+            step("The search button becomes a field pinned above the list") {
+                assertFalse("The search field is there before it was asked for.", app.shown(R.id.settingsSearchLayout))
+                app.click(R.id.settingsSearchButton)
+                assertTrue(
+                    "Pressing the button did not bring up the field.",
+                    app.waitUntil { app.shown(R.id.settingsSearchLayout) && !app.shown(R.id.settingsSearchButton) },
+                )
+                var focused = false
+                app.act(R.id.settingsSearch) { focused = it.hasFocus() }
+                assertTrue("The field is up and cannot be typed into without another tap.", focused)
+            }
+
             step("A word from a title finds its row and hides the others") {
                 search(longestWordOf(R.string.hide_passwords))
                 assertTrue("The row was not found by its title.", app.waitUntil { app.shown(R.id.hidePasswordsSetting) && !app.shown(R.id.logoutSetting) })
@@ -75,6 +87,19 @@ class SettingsSearchTest {
                 assertTrue("The rows did not come back.", app.waitUntil { app.shown(R.id.logoutSetting) && app.shown(R.id.hidePasswordsSetting) })
                 assertFalse("The no-match message stayed.", app.shown(R.id.settingsSearchEmpty))
                 assertEquals("A row the screen keeps hidden was changed by searching.", before, rows.associateWith { visibilityOf(it) })
+            }
+
+            step("Back leaves the search and puts the button back") {
+                search(longestWordOf(R.string.hide_passwords))
+                app.waitUntil { !app.shown(R.id.logoutSetting) }
+                app.scenario.onActivity { (it as androidx.activity.ComponentActivity).onBackPressedDispatcher.onBackPressed() }
+                assertTrue(
+                    "Back did not close the search.",
+                    app.waitUntil { app.shown(R.id.settingsSearchButton) && !app.shown(R.id.settingsSearchLayout) },
+                )
+                assertTrue("The rows stayed filtered after the search was closed.", app.shown(R.id.logoutSetting))
+                assertEquals("The search kept its text for next time.", "", app.fieldOf(R.id.settingsSearch).text.toString())
+                assertTrue("Back left the settings as well as the search.", app.shown(R.id.settingsList))
             }
         }
 

@@ -4,6 +4,10 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.view.inputmethod.InputMethodManager
+import androidx.core.view.doOnPreDraw
+import com.dominikdomotor.nextcloudpasswords.fragments.BackHandler
+import com.dominikdomotor.nextcloudpasswords.ui.fadeInAsReplacement
 import android.provider.Settings as AndroidSettings
 import android.view.HapticFeedbackConstants
 import android.view.LayoutInflater
@@ -40,8 +44,13 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class SettingsFragment : Fragment() {
+class SettingsFragment : Fragment(), BackHandler {
     private val viewModel: SettingsViewModel by viewModels()
+
+    private var search: SettingsSearch? = null
+
+    /** True while the search field is pinned above the list in place of the button in it. */
+    private var searching = false
 
     /** Guards the switch/field listeners while state from the view model is being applied. */
     private var applyingState = false
@@ -55,7 +64,7 @@ class SettingsFragment : Fragment() {
         setUpAutofillSection(view)
         setUpPasswordGenerationSection(view)
         setUpSecuritySection(view)
-        setUpSearch(view)
+        setUpSearch(view, savedInstanceState?.getBoolean(STATE_SEARCHING) == true)
 
         view.findViewById<ConstraintLayout>(R.id.clearOfflinePasswordCacheSetting).setOnClickListener {
             AppDialog(requireActivity())
@@ -154,6 +163,10 @@ class SettingsFragment : Fragment() {
         }
 
         applyingState = false
+
+        // A change can show or hide a row - the Chrome walkthrough goes away once Chrome has asked - so the filter is
+        // worked out again over the rows as they are now.
+        if (searching) search?.apply(view.findViewById<EditText>(R.id.settingsSearch).text?.toString().orEmpty())
     }
 
     private fun setUpAutofillSection(view: View) {
@@ -385,22 +398,116 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * The search field above the list.
+     * The search: a button at the top of the list that becomes a field pinned above it.
      *
-     * Applied again whenever the settings change, because a change can show or hide a row - the Chrome walkthrough
-     * goes away once Chrome has asked - and the filter has to be worked out over the rows as they are now.
+     * A button rather than a field that is always there, so the search takes no room from the settings until it is
+     * wanted, and scrolls away with them. Pressing it puts the real field in its place and slides that up to the top,
+     * which reads as the button itself moving there. The rows found are the rows themselves, not a list of links to
+     * them, so a switch can be flipped straight from the results.
      */
-    private fun setUpSearch(view: View) {
+    private fun setUpSearch(view: View, restoreSearching: Boolean) {
         val field = view.findViewById<EditText>(R.id.settingsSearch)
-        val search =
-            SettingsSearch(view.findViewById(R.id.settingsList), view.findViewById(R.id.settingsSearchEmpty)) {
+        search =
+            SettingsSearch(
+                view.findViewById(R.id.settingsList),
+                view.findViewById(R.id.settingsSearchEmpty),
+                R.id.settingsSearchButton,
+            ) {
                 getString(R.string.settings_search_empty, it)
             }
         field.doAfterTextChanged { text ->
-            search.apply(text?.toString().orEmpty())
+            if (!searching) return@doAfterTextChanged
+            search?.apply(text?.toString().orEmpty())
             view.findViewById<View>(R.id.settingsScroll).scrollTo(0, 0)
         }
-        search.apply(field.text?.toString().orEmpty())
+        // Enter has nothing left to do, the list already shows the answer; it puts the keyboard away to see more.
+        field.setOnEditorActionListener { _, _, _ ->
+            hideKeyboard(field)
+            true
+        }
+        view.findViewById<View>(R.id.settingsSearchButton).setOnClickListener { openSearch(animate = true) }
+        view.findViewById<TextInputLayout>(R.id.settingsSearchLayout).setStartIconOnClickListener { closeSearch() }
+        // The field's text is restored by the framework after this; posted so the filter sees it.
+        if (restoreSearching) view.post { if (isAdded) openSearch(animate = false) }
+    }
+
+    private fun openSearch(animate: Boolean) {
+        val view = view ?: return
+        if (searching) return
+        searching = true
+        val button = view.findViewById<View>(R.id.settingsSearchButton)
+        val layout = view.findViewById<View>(R.id.settingsSearchLayout)
+        val field = view.findViewById<EditText>(R.id.settingsSearch)
+
+        val buttonTop = IntArray(2).also(button::getLocationInWindow)[1]
+        button.visibility = View.GONE
+        layout.visibility = View.VISIBLE
+        search?.apply(field.text?.toString().orEmpty())
+        if (animate) {
+            // Starts where the button was and travels to where the field belongs. Measured after the layout pass
+            // that makes room for the field, since until then the field has no place of its own.
+            layout.alpha = 0f
+            layout.doOnPreDraw {
+                val fieldTop = IntArray(2).also(layout::getLocationInWindow)[1]
+                layout.translationY = (buttonTop - fieldTop).toFloat()
+                layout.alpha = 1f
+                layout
+                    .animate()
+                    .translationY(0f)
+                    .setDuration(resources.getInteger(R.integer.tab_transition_millis).toLong())
+                    .start()
+            }
+        }
+        field.requestFocus()
+        field.post { field.context.getSystemService(InputMethodManager::class.java)?.showSoftInput(field, 0) }
+    }
+
+    private fun closeSearch() {
+        val view = view ?: return
+        if (!searching) return
+        searching = false
+        val layout = view.findViewById<View>(R.id.settingsSearchLayout)
+        val field = view.findViewById<EditText>(R.id.settingsSearch)
+        hideKeyboard(field)
+        field.text?.clear()
+        field.clearFocus()
+        search?.apply("")
+        layout.animate().cancel()
+        layout.translationY = 0f
+        layout.visibility = View.GONE
+        view.findViewById<View>(R.id.settingsSearchButton).apply {
+            visibility = View.VISIBLE
+            fadeInAsReplacement()
+        }
+        view.findViewById<View>(R.id.settingsScroll).scrollTo(0, 0)
+    }
+
+    private fun hideKeyboard(field: View) {
+        field.context.getSystemService(InputMethodManager::class.java)?.hideSoftInputFromWindow(field.windowToken, 0)
+    }
+
+    /** Back leaves the search first, and only then the tab. */
+    override fun handleBack(): Boolean {
+        if (!searching) return false
+        closeSearch()
+        return true
+    }
+
+    /** A search left open would still be filtering the list when the tab is next shown. */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (hidden) closeSearch()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_SEARCHING, searching)
+    }
+
+    override fun onDestroyView() {
+        search = null
+        searching = false
+        super.onDestroyView()
     }
 
     private fun showAppearanceDialog() {
@@ -563,5 +670,6 @@ class SettingsFragment : Fragment() {
         const val MAX_NUMERIC_SETTING = 255
         const val EDGE_PACKAGE = "com.microsoft.emmx"
         const val DISABLED_ALPHA = 0.4f
+        const val STATE_SEARCHING = "searching"
     }
 }

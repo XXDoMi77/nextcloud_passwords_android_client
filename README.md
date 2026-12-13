@@ -66,8 +66,8 @@ welcome.
   recent-apps preview while a lock is set.
 - **Password generation:** configurable length, symbol set and symbol count, with an option to
   exclude look-alike characters.
-- **Searchable settings:** a search field above the settings finds a setting by its name, its
-  description or a related word.
+- **Searchable settings:** a search button at the top of the settings finds a setting by its name,
+  its description or a related word.
 - **Theming:** the whole interface is a Material 3 palette generated from one seed colour: the colour
   your Nextcloud admin set in the Theming app, one you pick, or your wallpaper. Light, dark and an
   AMOLED mode with true-black surfaces. Status colours stay literal so they still read as signals.

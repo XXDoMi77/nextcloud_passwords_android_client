@@ -15,7 +15,13 @@ import java.text.Normalizer
  * the biometrics switch, "dark" for the theme. The list is a plain column of headings and rows, so that is also how it
  * is read: a heading is a direct child that is a text view, and everything up to the next heading belongs to it.
  */
-class SettingsSearch(private val list: ViewGroup, private val emptyView: TextView, private val emptyText: (String) -> String) {
+class SettingsSearch(
+    private val list: ViewGroup,
+    private val emptyView: TextView,
+    /** A child of the list that is neither a heading nor a row: the button that opens the search. */
+    private val skippedId: Int,
+    private val emptyText: (String) -> String,
+) {
     /** Only what this search hid, so rows the screen itself keeps hidden are not brought back by clearing it. */
     private val hiddenBySearch = mutableSetOf<View>()
 
@@ -37,6 +43,7 @@ class SettingsSearch(private val list: ViewGroup, private val emptyView: TextVie
         }
         for (index in 0 until list.childCount) {
             val child = list.getChildAt(index)
+            if (child.id == skippedId) continue
             if (child is TextView) {
                 closeSection()
                 heading = child
