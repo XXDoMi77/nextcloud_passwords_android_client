@@ -65,7 +65,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   to take two: one for the keyboard, one for the search.
 
 - The marker under the selected tab in the bottom bar moves along with the finger while dragging
-  between tabs, stretching like a droplet on the way, and slides over on a tap.
+  between tabs, stretching like a droplet on the way, and slides over on a tap. Icons and labels fade
+  from one tab to the next along with it.
 
 ### Fixed
 

@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.ui
 
 import android.animation.ValueAnimator
+import android.content.res.ColorStateList
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.Paint
@@ -10,6 +11,9 @@ import android.graphics.drawable.Drawable
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.graphics.ColorUtils
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.color.MaterialColors
 
@@ -21,10 +25,14 @@ import com.google.android.material.color.MaterialColors
  * the same colour and size, read from the bar before it is switched off, as the background of the row of items, which
  * puts it above the bar and below the icons.
  *
+ * The icons and labels go with it. A tab's are in the selected colour or the plain one, which again is all a tap
+ * needs; between two tabs each is coloured by how much of the pill it still has, so the one being left fades out as
+ * the one being reached fades in, the weight of the label included.
+ *
  * [position] is a tab index that may fall between two tabs, and between two tabs the pill is drawn out like a droplet
  * on its way from one to the other.
  */
-class TabIndicator(bar: BottomNavigationView) {
+class TabIndicator(private val bar: BottomNavigationView) {
     private val items = bar.getChildAt(0) as ViewGroup
     private val paint =
         Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -36,14 +44,24 @@ class TabIndicator(bar: BottomNavigationView) {
     private val pillHeight = bar.itemActiveIndicatorHeight.toFloat()
     private var animator: ValueAnimator? = null
 
+    private val iconColours = bar.itemIconTintList
+    private val labelColours = bar.itemTextColor
+
+    /** Whether the items are wearing colours set here, which have to come off again once the pill is at rest. */
+    private var coloured = false
+
     var position = 0f
         set(value) {
             field = value
             items.invalidate()
+            colourItems()
         }
 
     init {
         bar.isItemActiveIndicatorEnabled = false
+        // With its indicator off the bar falls back to the old press effect, a grey circle far larger than the tab.
+        // The pill setting off for the pressed tab is the answer to a tap here.
+        bar.itemRippleColor = null
         items.background = Pill()
     }
 
@@ -62,6 +80,50 @@ class TabIndicator(bar: BottomNavigationView) {
                 start()
             }
     }
+
+    /**
+     * Colours each tab's icon and label by how close the pill is to it.
+     *
+     * At rest on a tab nothing is set and whatever was set comes off, so the bar's own colours, which know about the
+     * selected tab and a pressed one, are what show.
+     */
+    private fun colourItems() {
+        val resting = position == Math.rint(position.toDouble()).toFloat()
+        if (resting && !coloured) return
+        coloured = !resting
+        for (index in 0 until items.childCount) {
+            val item = items.getChildAt(index)
+            val icon = item.findViewById<ImageView>(com.google.android.material.R.id.navigation_bar_item_icon_view)
+            // The bar keeps two copies of each label, a plain one for a tab and a bold one for the selected tab,
+            // and shows one of them. Between two tabs both are shown, each as far as the pill has it.
+            val plain = item.findViewById<TextView>(com.google.android.material.R.id.navigation_bar_item_small_label_view)
+            val bold = item.findViewById<TextView>(com.google.android.material.R.id.navigation_bar_item_large_label_view)
+            val labels = listOfNotNull(plain, bold)
+            if (resting) {
+                icon?.clearColorFilter()
+                labelColours?.let { colours -> labels.forEach { it.setTextColor(colours) } }
+                labels.forEach { it.alpha = 1f }
+                val selected = index == position.toInt()
+                bold?.visibility = if (selected) View.VISIBLE else View.INVISIBLE
+                plain?.visibility = if (selected) View.INVISIBLE else View.VISIBLE
+                continue
+            }
+            val share = (1 - kotlin.math.abs(position - index)).coerceIn(0f, 1f)
+            iconColours?.let { icon?.setColorFilter(between(it, share)) }
+            labelColours?.let { colours -> labels.forEach { it.setTextColor(between(colours, share)) } }
+            labels.forEach { it.visibility = View.VISIBLE }
+            bold?.alpha = share
+            plain?.alpha = 1 - share
+        }
+    }
+
+    /** The colour [share] of the way from a plain tab's to the selected tab's. */
+    private fun between(colours: ColorStateList, share: Float): Int =
+        ColorUtils.blendARGB(
+            colours.getColorForState(intArrayOf(-android.R.attr.state_checked), colours.defaultColor),
+            colours.getColorForState(intArrayOf(android.R.attr.state_checked), colours.defaultColor),
+            share,
+        )
 
     /** The middle of the icon of the tab at [index], in the coordinates of the row of items. */
     private fun iconCentre(index: Int): Pair<Float, Float>? {
