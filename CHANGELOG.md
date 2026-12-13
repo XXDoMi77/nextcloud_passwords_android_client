@@ -28,6 +28,12 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - The URL saved from autofill keeps the page's own scheme where the browser reports it.
 - Opening a folder and going back up now slide the list sideways in the direction of travel, like
   the tabs. The autofill inspector does the same, and the search field fades in and out.
+- The "Autofill in Chrome" and "Autofill in Edge" rows in the settings carry an info icon, since they
+  explain something rather than open a feature.
+- "Expand bottom sheet" now applies to a password's details as well as to the create sheet.
+  The details used to open fully expanded whatever the setting said.
+- Favicon downloads learn the server's rate limit from its answers and slow down at the first
+  rejection, instead of pacing against a guessed rate.
 
 ### Fixed
 
@@ -54,6 +60,13 @@ pre-release tag means the line is still settling and belongs on a testing track.
   shared, for example by rotating the device at that moment.
 - Signing out while a sync was still running could put that account's passwords back on the device
   after they had been wiped. What a sync brings is now only kept while signed in.
+- The accent colour did not reach every part of the app in dark mode, and with a muted colour some
+  buttons and filled areas all but vanished in light mode. Every mode now takes the generated palette,
+  filled areas keep a visible contrast to what is behind them, and switching between dark and pure
+  black applies at once.
+- Favicons arriving during a sync left half-faded copies of rows on the list, and a row could stay
+  on its placeholder icon until something else redrew it.
+- The app could crash on the folders tab when the theme was changed, even while another tab was showing.
 
 ## 1.0.1
 
