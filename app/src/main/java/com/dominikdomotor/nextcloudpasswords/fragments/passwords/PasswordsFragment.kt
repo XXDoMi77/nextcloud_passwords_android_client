@@ -5,6 +5,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
+import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.children
 import com.google.android.material.chip.Chip
@@ -76,6 +78,7 @@ class PasswordsFragment : Fragment(), BackHandler {
         binding.passwordsPullRefresh.onRefresh = viewModel::refresh
         binding.addPasswordFloatingactionbutton.setOnClickListener { showCreatePasswordDialog() }
         binding.searchPasswordFloatingactionbutton.setOnClickListener { openSearch() }
+        binding.root.viewTreeObserver.addOnGlobalLayoutListener(closeSearchWithKeyboard)
 
         observeViewModel()
     }
@@ -296,6 +299,41 @@ class PasswordsFragment : Fragment(), BackHandler {
         }
     }
 
+    /** Whether the keyboard has been up during this search, so that its going away means something. */
+    private var keyboardSeen = false
+
+    /**
+     * Closes an empty search along with its keyboard, so one back gesture does both.
+     *
+     * The first back press with a keyboard up goes to the keyboard and never reaches the app, which left the empty
+     * search field standing and wanting a second one. The keyboard going away is the only sign of it, so that is
+     * what this watches - but only while this window has the focus: a sheet opened from a search result takes the
+     * keyboard down as well, and the results behind it have to stay.
+     */
+    private val closeSearchWithKeyboard =
+        ViewTreeObserver.OnGlobalLayoutListener {
+            val views = _binding ?: return@OnGlobalLayoutListener
+            if (!searching) {
+                keyboardSeen = false
+                return@OnGlobalLayoutListener
+            }
+            val keyboardUp = ViewCompat.getRootWindowInsets(views.root)?.isVisible(WindowInsetsCompat.Type.ime()) == true
+            when {
+                keyboardUp -> keyboardSeen = true
+                !keyboardSeen -> Unit
+                // Only an empty search goes with its keyboard. With something typed, putting the keyboard away is
+                // how one gets to see the results it was covering.
+                views.passwordSearchInput.hasWindowFocus() &&
+                    views.passwordSearchInput.isFocused &&
+                    views.passwordSearchInput.text.isNullOrEmpty() -> {
+                    keyboardSeen = false
+                    closeSearch()
+                }
+                // Taken down by something else; the search stays, and back closes it as it always did.
+                else -> keyboardSeen = false
+            }
+        }
+
     private fun openSearch() {
         binding.passwordSearchLayout.visibility = View.VISIBLE
         renderSearchButton()
@@ -373,6 +411,7 @@ class PasswordsFragment : Fragment(), BackHandler {
 
     override fun onDestroyView() {
         super.onDestroyView()
+        _binding?.root?.viewTreeObserver?.removeOnGlobalLayoutListener(closeSearchWithKeyboard)
         adapter.cancelHighlight()
         idsBeforeCreate = null
         fastScroller = null

@@ -61,6 +61,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 - The key in the app icon and in the app itself has been redrawn with cleaner lines.
 
+- One back gesture closes an empty search on the password list together with its keyboard. It used
+  to take two: one for the keyboard, one for the search.
+
+
 ### Fixed
 
 - The autofill popup was unreadable on Samsung devices in dark mode: One UI draws the popup white
