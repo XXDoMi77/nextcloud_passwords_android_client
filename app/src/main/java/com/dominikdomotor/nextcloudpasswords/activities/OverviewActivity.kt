@@ -26,6 +26,8 @@ import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordsFragme
 import com.dominikdomotor.nextcloudpasswords.fragments.settings.SettingsFragment
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
+import com.dominikdomotor.nextcloudpasswords.ui.ConfettiView
+import com.dominikdomotor.nextcloudpasswords.ui.Donation
 import com.dominikdomotor.nextcloudpasswords.ui.TabSwipe
 import com.dominikdomotor.nextcloudpasswords.ui.theme.applySystemBarAppearance
 import com.dominikdomotor.nextcloudpasswords.ui.theme.themeColor
@@ -58,6 +60,25 @@ class OverviewActivity : BaseActivity() {
         setUpTabs(savedInstanceState)
         setUpBackNavigation()
         observeViewModel()
+        thankForDonation(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        thankForDonation(intent)
+    }
+
+    /** Shown once per return from the donation page; the mark is removed so a rotation does not repeat it. */
+    internal fun thankForDonation(intent: Intent?) {
+        if (intent?.getBooleanExtra(Donation.EXTRA_THANKS, false) != true) return
+        intent.removeExtra(Donation.EXTRA_THANKS)
+        AppDialog(this)
+            .title(R.string.donation_thanks_title)
+            .message(R.string.donation_thanks_message)
+            .button(R.string.close)
+            .showCompact()
+        ConfettiView.celebrate(this)
     }
 
     /**

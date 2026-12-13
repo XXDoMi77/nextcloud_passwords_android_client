@@ -308,4 +308,9 @@
     <string name="floating_search">Schwebende Suchschaltfläche</string>
     <string name="floating_search_description">Die Passwortliste über eine Schaltfläche über dem Plus durchsuchen. Die Liste hat dann keine Titelleiste.</string>
     <string name="settings_keywords_floating_search">suche finden schaltfläche fab einhändig daumen titelleiste kopfzeile</string>
+    <string name="donate">App unterstützen</string>
+    <string name="donate_description">Kostenlos und ohne Werbung. Wenn sie dir nützt, freue ich mich über eine kleine Spende. Öffnet sich im Browser.</string>
+    <string name="settings_keywords_donate">spende spenden unterstützen trinkgeld kaffee paypal danke</string>
+    <string name="donation_thanks_title">Vielen Dank!</string>
+    <string name="donation_thanks_message">Deine Unterstützung hält diese App kostenlos und werbefrei.</string>
 </resources>

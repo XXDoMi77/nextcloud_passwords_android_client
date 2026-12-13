@@ -2,6 +2,7 @@ package com.dominikdomotor.nextcloudpasswords.fragments.settings
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.net.Uri
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.inputmethod.InputMethodManager
@@ -39,6 +40,7 @@ import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
 import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.ui.label
 import com.dominikdomotor.nextcloudpasswords.ui.AppDialog
+import com.dominikdomotor.nextcloudpasswords.ui.Donation
 import com.dominikdomotor.nextcloudpasswords.ui.BiometricGate
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeApplier
 import com.dominikdomotor.nextcloudpasswords.ui.theme.ThemeCache
@@ -77,6 +79,7 @@ class SettingsFragment : Fragment(), BackHandler {
                 .button(R.string.clear, destructive = true) { viewModel.clearCaches() }
                 .showCompact()
         }
+        view.findViewById<ConstraintLayout>(R.id.donateSetting).setOnClickListener { openDonationPage() }
         view.findViewById<ConstraintLayout>(R.id.logoutSetting).setOnClickListener { confirmLogout() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -602,6 +605,11 @@ class SettingsFragment : Fragment(), BackHandler {
             if (!isAdded) return@launch
             AutofillRememberedDialog.show(requireActivity(), rows) { viewModel.keepRememberedAutofillChoices(it) }
         }
+    }
+
+    /** In the browser, never inside the app: the payment is between the user and the provider. */
+    private fun openDonationPage() {
+        runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(Donation.START_URL))) }
     }
 
     private fun confirmLogout() {

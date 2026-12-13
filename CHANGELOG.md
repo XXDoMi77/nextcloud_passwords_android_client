@@ -37,6 +37,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Floating search button.** The password list is searched from a button above the add button,
   within reach of the thumb, and no longer has a title bar. A switch in the settings puts the search
   back in a title bar.
+- **Support the app.** A row at the end of the settings opens a donation page in the browser. It is
+  optional and unlocks nothing; coming back from a completed donation says thank you.
 
 ### Changed
 

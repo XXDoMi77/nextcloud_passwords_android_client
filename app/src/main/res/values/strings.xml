@@ -310,4 +310,9 @@
     <string name="floating_search">Floating search button</string>
     <string name="floating_search_description">Search the password list from a button above the add button. The list then has no title bar.</string>
     <string name="settings_keywords_floating_search">search find button fab one-handed thumb title bar toolbar header</string>
+    <string name="donate">Support the app</string>
+    <string name="donate_description">Free and without ads. If it is useful to you, a small donation is welcome. It opens in your browser.</string>
+    <string name="settings_keywords_donate">donate donation support tip coffee paypal thanks</string>
+    <string name="donation_thanks_title">Thank you!</string>
+    <string name="donation_thanks_message">Your support keeps this app free and without ads.</string>
 </resources>
