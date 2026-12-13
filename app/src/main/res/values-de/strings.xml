@@ -305,4 +305,7 @@
     <string name="password_view_weak">Schwach</string>
     <string name="password_view_empty">Keine Passwörter in dieser Ansicht.</string>
     <string name="settings_keywords_password_views">filter favoriten sterne geteilt schwach unsicher chips reiter kategorien ansicht</string>
+    <string name="floating_search">Schwebende Suchschaltfläche</string>
+    <string name="floating_search_description">Die Passwortliste über eine Schaltfläche über dem Plus durchsuchen. Die Liste hat dann keine Titelleiste.</string>
+    <string name="settings_keywords_floating_search">suche finden schaltfläche fab einhändig daumen titelleiste kopfzeile</string>
 </resources>

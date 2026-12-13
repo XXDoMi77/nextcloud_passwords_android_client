@@ -8,7 +8,9 @@ import kotlin.math.abs
 
 fun RecyclerView.hideFloatingActionsOnScroll(vararg actions: FloatingActionButton) {
     fun updateActions(scrollDelta: Float) {
-        if (scrollDelta > 0) actions.forEach { it.hide() } else if (scrollDelta < 0) actions.forEach { it.show() }
+        // A button that is switched off stays away: scrolling up brings back only the ones in use.
+        val inUse = actions.filter { it.isEnabled }
+        if (scrollDelta > 0) inUse.forEach { it.hide() } else if (scrollDelta < 0) inUse.forEach { it.show() }
     }
 
     addOnScrollListener(

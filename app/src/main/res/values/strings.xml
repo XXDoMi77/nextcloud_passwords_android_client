@@ -307,4 +307,7 @@
     <string name="password_view_weak">Weak</string>
     <string name="password_view_empty">No passwords in this view.</string>
     <string name="settings_keywords_password_views">filter favourites favorites starred shared weak insecure chips tabs categories</string>
+    <string name="floating_search">Floating search button</string>
+    <string name="floating_search_description">Search the password list from a button above the add button. The list then has no title bar.</string>
+    <string name="settings_keywords_floating_search">search find button fab one-handed thumb title bar toolbar header</string>
 </resources>

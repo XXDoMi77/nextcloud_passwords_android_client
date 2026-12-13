@@ -66,6 +66,8 @@ welcome.
   recent-apps preview while a lock is set, and autofill asks for the lock before a suggestion fills.
 - **Password generation:** configurable length, symbol set and symbol count, with an option to
   exclude look-alike characters.
+- **One-handed search:** the password list is searched from a floating button and has no title bar;
+  a setting brings the title bar back.
 - **Views:** a row of chips narrows the list to favourites, passwords shared with you or by you, or
   weak ones; which views are offered, where the list starts and where the row sits are settings.
 - **Searchable settings:** a search button at the top of the settings finds a setting by its name,

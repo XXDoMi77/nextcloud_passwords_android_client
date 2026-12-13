@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -57,6 +58,12 @@ constructor(
     val suppressSearchAnimation: StateFlow<Boolean> =
         combine(repository.settings, _query) { settings, query -> query.isNotEmpty() && !settings.animateSearchResults }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
+
+    /** Whether the search is a floating button and the title bar is left out, or the search sits in a title bar. */
+    val floatingSearch: StateFlow<Boolean> =
+        repository.settings
+            .map { it.floatingSearchButton }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, repository.settings.value.floatingSearchButton)
 
     /** The row of views: which are offered, which one is showing, and where the row sits. */
     data class Views(val offered: List<PasswordView>, val showing: PasswordView, val atTop: Boolean)

@@ -20,6 +20,11 @@ data class Settings(
     @SerializedName("similarCharacters") var similarCharacters: String = DEFAULT_SIMILAR_CHARACTERS,
     @SerializedName("expandBottomSheet") var expandBottomSheet: Boolean = true,
     @SerializedName("animateSearchResults") var animateSearchResults: Boolean = true,
+    /**
+     * Whether the password list is searched from a floating button, within reach of the thumb, and has no title
+     * bar; off puts the search back in a title bar.
+     */
+    @SerializedName("floatingSearchButton") var floatingSearchButton: Boolean = true,
     /** The views the password list offers beside "All", the one it opens on, and whether their row is on top. */
     @SerializedName("passwordViews") var passwordViews: List<PasswordView> = PasswordViews.OPTIONAL,
     @SerializedName("defaultPasswordView") var defaultPasswordView: PasswordView = PasswordView.ALL,

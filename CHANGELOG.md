@@ -34,6 +34,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Views of the password list.** A row of chips shows only favourites, passwords shared with you,
   passwords you shared, or weak ones. The settings choose which views are offered, whether the list
   opens on a fixed view or the one used last, and whether the row sits at the bottom or the top.
+- **Floating search button.** The password list is searched from a button above the add button,
+  within reach of the thumb, and no longer has a title bar. A switch in the settings puts the search
+  back in a title bar.
 
 ### Changed
 

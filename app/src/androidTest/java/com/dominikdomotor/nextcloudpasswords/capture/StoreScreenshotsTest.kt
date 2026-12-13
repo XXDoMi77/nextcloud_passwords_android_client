@@ -103,7 +103,7 @@ class StoreScreenshotsTest {
             camera.shoot("05-password-generation")
 
             app.switchTab(R.id.navigation_passwords, R.id.recyclerview_passwords)
-            app.act(R.id.password_toolbar) { (it as Toolbar).menu.performIdentifierAction(R.id.search, 0) }
+            app.click(R.id.search_password_floatingactionbutton)
             app.waitForView(R.id.password_search_input)
             app.type(app.fieldOf(R.id.password_search_input), query)
             require(app.waitUntil { app.rowCount(R.id.recyclerview_passwords) > 0 }) { "searching for '$query' found nothing" }

@@ -72,13 +72,14 @@ class PasswordsFragment : Fragment(), BackHandler {
 
         binding.passwordsPullRefresh.onRefresh = viewModel::refresh
         binding.addPasswordFloatingactionbutton.setOnClickListener { showCreatePasswordDialog() }
+        binding.searchPasswordFloatingactionbutton.setOnClickListener { openSearch() }
 
         observeViewModel()
     }
 
     /** Back closes the search field first; otherwise the activity decides. */
     override fun handleBack(): Boolean {
-        if (_binding == null || binding.passwordSearchLayout.visibility != View.VISIBLE) return false
+        if (_binding == null || !searching) return false
         closeSearch()
         return true
     }
@@ -113,7 +114,10 @@ class PasswordsFragment : Fragment(), BackHandler {
             linearLayoutManager = LinearLayoutManager(context).apply { initialPrefetchItemCount = PREFETCH_ITEMS }
             layoutManager = linearLayoutManager
             adapter = this@PasswordsFragment.adapter
-            hideFloatingActionsOnScroll(binding.addPasswordFloatingactionbutton)
+            hideFloatingActionsOnScroll(
+                binding.addPasswordFloatingactionbutton,
+                binding.searchPasswordFloatingactionbutton,
+            )
         }
         listAnimator = binding.recyclerviewPasswords.itemAnimator
         fastScroller = FastScrollerBuilder(binding.recyclerviewPasswords).usePaletteStyle(requireContext()).build()
@@ -193,6 +197,7 @@ class PasswordsFragment : Fragment(), BackHandler {
                 }
                 launch { viewModel.isRefreshing.collect(binding.passwordsSyncIndicator::setVisible) }
                 launch { viewModel.views.collect(::renderViews) }
+                launch { viewModel.floatingSearch.collect { renderSearchButton() } }
             }
         }
     }
@@ -226,9 +231,26 @@ class PasswordsFragment : Fragment(), BackHandler {
         }
     }
 
+    private val searching: Boolean
+        get() = binding.passwordSearchLayout.visibility == View.VISIBLE
+
+    /**
+     * Puts the way into the search where the settings want it: a floating button and no title bar, or a title bar
+     * with the search in it. While the search field is open it stands in for either.
+     */
+    private fun renderSearchButton() {
+        val floating = viewModel.floatingSearch.value
+        binding.passwordToolbar.setVisible(!floating && !searching)
+        binding.searchPasswordFloatingactionbutton.apply {
+            // Disabled is what keeps scrolling from bringing it back; see hideFloatingActionsOnScroll.
+            isEnabled = floating && !searching
+            if (isEnabled) show() else hide()
+        }
+    }
+
     private fun openSearch() {
-        binding.passwordToolbar.visibility = View.GONE
         binding.passwordSearchLayout.visibility = View.VISIBLE
+        renderSearchButton()
         binding.passwordSearchLayout.fadeInAsReplacement()
         binding.passwordSearchInput.requestFocus()
         binding.passwordSearchInput.post { insetsController()?.show(WindowInsetsCompat.Type.ime()) }
@@ -237,8 +259,8 @@ class PasswordsFragment : Fragment(), BackHandler {
     private fun closeSearch() {
         binding.passwordSearchInput.setText("")
         binding.passwordSearchLayout.visibility = View.GONE
-        binding.passwordToolbar.visibility = View.VISIBLE
-        binding.passwordToolbar.fadeInAsReplacement()
+        renderSearchButton()
+        if (!viewModel.floatingSearch.value) binding.passwordToolbar.fadeInAsReplacement()
         insetsController()?.hide(WindowInsetsCompat.Type.ime())
     }
 

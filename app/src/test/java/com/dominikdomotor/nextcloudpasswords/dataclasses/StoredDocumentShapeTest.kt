@@ -92,6 +92,7 @@ class StoredDocumentShapeTest {
               e2ePassphrase: kotlin.String
               excludeSimilarCharacters: kotlin.Boolean
               expandBottomSheet: kotlin.Boolean
+              floatingSearchButton: kotlin.Boolean
               hidePasswords: kotlin.Boolean
               includeSymbols: kotlin.Int
               includedSymbolCharacters: kotlin.String

@@ -108,6 +108,7 @@ class SettingsFragment : Fragment(), BackHandler {
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
         view.findViewById<SwitchCompat>(R.id.hidePasswordsSettingSwitch).isChecked = settings.hidePasswords
+        view.findViewById<SwitchCompat>(R.id.floatingSearchSettingSwitch).isChecked = settings.floatingSearchButton
         view.findViewById<TextView>(R.id.passwordViewsSettingDescription).text = passwordViewsSummary(settings)
         view.findViewById<SwitchCompat>(R.id.tintedTextSettingSwitch).isChecked = settings.tintedText
         view.findViewById<SwitchCompat>(R.id.clearClipboardSettingSwitch).isChecked = settings.clearClipboard
@@ -336,6 +337,9 @@ class SettingsFragment : Fragment(), BackHandler {
             }
         }
 
+        view.bindSwitchRow(R.id.floatingSearchSettingSwitch) { enabled ->
+            viewModel.update { it.floatingSearchButton = enabled }
+        }
         view.bindSwitchRow(R.id.hidePasswordsSettingSwitch) { enabled ->
             viewModel.update { it.hidePasswords = enabled }
         }
