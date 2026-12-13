@@ -100,8 +100,15 @@ internal object AutofillFormAnalyzer {
         // after a candidate has been rejected for sitting too far away, or beside rather than above, would quietly
         // reinstate the very field the check just ruled out.
         if (box != null && others.any { it.bounds != null }) {
+            // "Above" with a little give: a page that keeps its password field collapsed until the address is entered
+            // lets the two boxes overlap by a pixel or so, and a strict edge comparison then finds no username at all.
             val above =
-                others.filter { it.bounds != null && it.bounds.bottom <= box.top && it.bounds.overlapsHorizontally(box) }
+                others.filter {
+                    it.bounds != null &&
+                        it.bounds.top < box.top &&
+                        it.bounds.bottom <= box.top + minOf(it.bounds.height, box.height) * MAX_OVERLAP_IN_FIELD_HEIGHTS &&
+                        it.bounds.overlapsHorizontally(box)
+                }
             // Scaled to the field itself rather than a pixel count, so it means the same on any density or zoom. A
             // couple of field heights covers a label and normal spacing; a gap larger than that is another section.
             return above
@@ -138,4 +145,5 @@ internal object AutofillFormAnalyzer {
     }
 
     private const val MAX_GAP_IN_FIELD_HEIGHTS = 3
+    private const val MAX_OVERLAP_IN_FIELD_HEIGHTS = 0.25
 }

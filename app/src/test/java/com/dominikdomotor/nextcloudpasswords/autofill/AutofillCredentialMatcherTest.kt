@@ -77,6 +77,27 @@ class AutofillCredentialMatcherTest {
         assertTrue(matches.isEmpty())
     }
 
+    /** Found on x.com, which offered entries labelled dropbox.com and netflix.com. */
+    @Test
+    fun aLabelThatOnlyContainsTheHostInsideAnotherNameDoesNotMatch() {
+        val dropbox = password("dropbox.com", "")
+        val netflix = password("My netflix.com login", "")
+
+        val matches = AutofillCredentialMatcher.matchingPasswords(listOf(dropbox, netflix), "x.com", "Edge")
+
+        assertTrue(matches.isEmpty())
+    }
+
+    @Test
+    fun aLabelThatNamesTheHostStillMatches() {
+        val plain = password("x.com", "")
+        val inSentence = password("Work account (www.x.com)", "")
+
+        val matches = AutofillCredentialMatcher.matchingPasswords(listOf(plain, inSentence), "x.com", "Edge")
+
+        assertEquals(2, matches.size)
+    }
+
     private fun password(label: String, url: String, id: String = "") =
         Password(id = id, label = label, url = url, username = "user", password = "secret")
 }

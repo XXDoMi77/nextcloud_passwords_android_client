@@ -182,6 +182,30 @@ class AutofillFormAnalyzerTest {
         assertEquals(AutofillFieldType.PASSWORD, verdicts[1])
     }
 
+    /** Netflix in Edge: the collapsed password box starts one pixel above the bottom of the address box. */
+    @Test
+    fun aPasswordBoxOverlappingTheFieldAboveByAPixelStillPairsWithIt() {
+        val email = field(0, at = 0).copy(bounds = Bounds(left = 438, top = 529, right = 880, bottom = 586))
+        val password =
+            field(1, passwordByType = true, at = 1).copy(bounds = Bounds(left = 438, top = 585, right = 880, bottom = 626))
+
+        val verdicts = AutofillFormAnalyzer.resolve(listOf(email, password))
+
+        assertEquals(AutofillFieldType.USERNAME, verdicts[0])
+        assertEquals(AutofillFieldType.PASSWORD, verdicts[1])
+    }
+
+    /** The give is small: a field that mostly covers the password is beside or behind it, not above. */
+    @Test
+    fun aFieldMostlyCoveringThePasswordIsNotItsUsername() {
+        val other = field(0, at = 0).copy(bounds = Bounds(left = 0, top = 90, right = 800, bottom = 190))
+        val password = field(1, passwordByType = true, at = 1).copy(bounds = Bounds(left = 0, top = 100, right = 800, bottom = 200))
+
+        val verdicts = AutofillFormAnalyzer.resolve(listOf(other, password))
+
+        assertEquals(AutofillFieldType.UNKNOWN, verdicts[0])
+    }
+
     /** [at] is a row index: rows are 100 tall with 40 between them, so consecutive rows are adjacent. */
     private fun field(
         id: Int,

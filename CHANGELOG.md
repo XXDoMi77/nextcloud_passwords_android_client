@@ -67,6 +67,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - Favicons arriving during a sync left half-faded copies of rows on the list, and a row could stay
   on its placeholder icon until something else redrew it.
 - The app could crash on the folders tab when the theme was changed, even while another tab was showing.
+- Autofill found no username on pages that keep the password box collapsed right under the address
+  box, as Netflix does in Edge. The two boxes may now overlap slightly and still count as a pair.
+- An entry was offered on a site whose address merely appears inside the entry's label: on x.com,
+  entries labelled dropbox.com or netflix.com showed up. The label has to name the site itself.
 
 ## 1.0.1
 

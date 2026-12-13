@@ -47,9 +47,18 @@ internal object AutofillCredentialMatcher {
         ) {
             return 80
         }
-        if (password.label.contains(targetHost, ignoreCase = true)) return 40
+        if (labelNamesHost(password.label, targetHost)) return 40
         return 0
     }
+
+    /**
+     * Whether a label mentions this host as a host of its own.
+     *
+     * A plain substring test is not enough: "x.com" is inside "dropbox.com" and "netflix.com", and an entry for
+     * either was offered on x.com. The host has to stand alone or follow a dot, as in "www.x.com".
+     */
+    private fun labelNamesHost(label: String, host: String): Boolean =
+        Regex("(?<![a-z0-9-])${Regex.escape(host)}(?![a-z0-9-])", RegexOption.IGNORE_CASE).containsMatchIn(label)
 
     private fun scoreApplicationMatch(password: Password, applicationName: String): Int {
         if (applicationName.isBlank()) return 0
