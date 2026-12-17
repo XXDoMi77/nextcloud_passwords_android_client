@@ -431,6 +431,17 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
         clickable(label).performClick()
     }
 
+    /**
+     * Clicks the view that reads exactly [text] in the window a tap would reach.
+     *
+     * For a pick list over the password list: the same name is on a row underneath, and [clickExactText] takes
+     * whichever window it finds first.
+     */
+    fun clickExactTextOnTop(text: String) = onMain {
+        clickable(checkNotNull(findExactText(topRoot(), text)) { "the top window has no view reading '$text'" })
+            .performClick()
+    }
+
     private fun findExactText(root: View, text: String): View? {
         val found = ArrayList<View>()
         root.findViewsWithText(found, text, View.FIND_VIEWS_WITH_TEXT)

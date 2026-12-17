@@ -68,17 +68,28 @@ constructor(
         }
     }
 
-    fun update(password: Password, onDone: () -> Unit = {}) {
+    /** [tags] replaces the entry's tags where given; [onFailed] lets an editor hand its fields back. */
+    fun update(
+        password: Password,
+        tags: List<String>? = null,
+        onFailed: () -> Unit = {},
+        onDone: () -> Unit = {},
+    ) {
         viewModelScope.launch {
-            when (val result = repository.updatePassword(password)) {
+            when (val result = repository.updatePassword(password, tags)) {
                 is ApiResult.Success -> {
                     uiMessageManager.show(R.string.password_successfully_updated)
                     onDone()
                 }
-                is ApiResult.Failure -> result.reportFailure(uiMessageManager)
+                is ApiResult.Failure -> {
+                    result.reportFailure(uiMessageManager)
+                    onFailed()
+                }
             }
         }
     }
+
+    fun passwordsSnapshot() = repository.passwords.value
 
     fun tagsSnapshot() = repository.tags.value
 

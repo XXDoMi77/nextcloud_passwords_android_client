@@ -1,5 +1,10 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
+import androidx.core.graphics.ColorUtils
+import com.google.android.material.R as MaterialR
+import com.google.android.material.color.MaterialColors
+import android.content.res.ColorStateList
+import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
 import android.annotation.SuppressLint
 import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
@@ -44,6 +49,9 @@ class PasswordEditorSheet(
      *
      * @param defaultFolderId folder pre-selected in the picker
      * @param initial what the fields start out holding, for an entry captured elsewhere and offered for review
+     * @param title what the sheet is for; it also reviews a change to an entry there already is
+     * @param changedFrom the entry [initial] is a change of. The fields that differ from it are marked, so what
+     *   saving would do to the entry can be seen before it is done
      * @param onClosed invoked once the sheet is gone, however it went
      * @param onSave invoked with the new password; the sheet waits, frozen, until the outcome comes back
      */
@@ -51,6 +59,8 @@ class PasswordEditorSheet(
     fun show(
         defaultFolderId: String = Folder.ROOT_ID,
         initial: Password? = null,
+        @StringRes title: Int = R.string.create_password,
+        changedFrom: Password? = null,
         onClosed: () -> Unit = {},
         onSave: (Password, SaveOutcome) -> Unit,
     ) {
@@ -63,7 +73,7 @@ class PasswordEditorSheet(
 
         view.findViewById<View>(R.id.tableRowButtons).visibility = View.GONE
         view.findViewById<View>(R.id.tableRowTitle).visibility = View.VISIBLE
-        view.findViewById<TextView>(R.id.textViewTitle).setText(R.string.create_password)
+        view.findViewById<TextView>(R.id.textViewTitle).setText(title)
 
         val saveButton =
             view.findViewById<ImageButton>(R.id.imageButtonSwoosh).apply {
@@ -119,6 +129,20 @@ class PasswordEditorSheet(
             password.setText(it.password)
             url.setText(it.url)
             notes.setText(it.notes)
+        }
+        if (initial != null && changedFrom != null) {
+            if (initial.username != changedFrom.username) {
+                val was = changedFrom.username.ifEmpty { activity.getString(R.string.field_change_was_empty) }
+                username.markChanged(activity.getString(R.string.field_changed_from, was))
+            }
+            if (initial.url != changedFrom.url) {
+                val was = changedFrom.url.ifEmpty { activity.getString(R.string.field_change_was_empty) }
+                url.markChanged(activity.getString(R.string.field_changed_from, was))
+            }
+            // The old password is not spelled out next to the new one: it is still the live one until this is saved.
+            if (initial.password != changedFrom.password) {
+                password.markChanged(activity.getString(R.string.field_changed_password))
+            }
         }
 
         var selectedFolderId = defaultFolderId
@@ -298,6 +322,31 @@ class PasswordEditorSheet(
  */
 internal val EditText.actionButton: ImageButton
     get() = row().findViewById(R.id.imagebutton_right)
+
+/**
+ * Marks a field as one that saving would change: the theme's tertiary colour on its outline and label, a faint
+ * tint of it behind, and [note] under it. Only a tint: the tertiary container itself is strong enough to swallow
+ * the label that sits on the outline.
+ *
+ * Tertiary because it is the one accent the sheet does not already use: primary is what a focused field wears, and
+ * green, yellow, red and purple are what the key icons rate a password with. The note says in words what the colour
+ * says, for whoever does not see the colour.
+ */
+private const val CHANGED_FILL_ALPHA = 36
+
+private fun EditText.markChanged(note: String) {
+    val accent = MaterialColors.getColor(this, MaterialR.attr.colorTertiary)
+    // Stateful on purpose: from a list with a single colour the layout takes only the focused outline.
+    val outline = ColorStateList(arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf()), intArrayOf(accent, accent))
+    inputLayout.apply {
+        boxBackgroundColor = ColorUtils.setAlphaComponent(accent, CHANGED_FILL_ALPHA)
+        setBoxStrokeColorStateList(outline)
+        boxStrokeWidth = resources.getDimensionPixelSize(R.dimen.changed_field_outline)
+        helperText = note
+        setHelperTextColor(ColorStateList.valueOf(accent))
+        defaultHintTextColor = ColorStateList.valueOf(accent)
+    }
+}
 
 /** The text box this field lives in, for the actions that belong inside it rather than beside it. */
 internal val EditText.inputLayout: TextInputLayout

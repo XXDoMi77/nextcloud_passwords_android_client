@@ -43,6 +43,7 @@ class AutofillSaveTest {
             ActivityScenario.launch(SavePasswordActivity::class.java).use { scenario ->
                 val sheet = AppDriver(scenario)
                 val camera = ScreenCamera(shots, sheet)
+                chooseNewEntry(sheet)
                 assertTrue(
                     "The review sheet never opened.",
                     sheet.waitUntil { runCatching { sheet.fieldWithHint(sheet.string(R.string.label)) }.isSuccess },
@@ -65,6 +66,88 @@ class AutofillSaveTest {
                 deleteOpenEntry(label)
             }
         }
+
+    /**
+     * A captured login is more often a changed password than a new account. The entry it belongs to is picked from
+     * a list - here through the search, the entry having no address to be matched by - and what saving would change
+     * is shown marked before it is saved: onto that entry, and into no second one.
+     */
+    @Test
+    fun aCapturedLoginUpdatesTheEntryItBelongsTo() =
+        FeatureRun.on("autofill-save-update") {
+            val label = "uitest-updated-${System.currentTimeMillis()}"
+            val address = "https://uitest-update.example.org"
+            val context: Context = ApplicationProvider.getApplicationContext()
+            val existing = step("An entry without an address") { createPassword(label, "update.user", "Ui-Test-Old-1") }
+            AutofillSaveDraft(EncryptedFileManager(context))
+                .park(Password(label = CAPTURED_LABEL, username = "update.user", password = SECRET, url = address))
+
+            ActivityScenario.launch(SavePasswordActivity::class.java).use { scenario ->
+                val sheet = AppDriver(scenario)
+                val camera = ScreenCamera(shots, sheet)
+                val search = sheet.string(R.string.entry_chooser_search)
+                assertTrue("Nothing asked where the login goes.", sheet.waitUntil { sheet.shownTextOnAnyWindow(search) })
+                camera.shoot("00-where-does-it-go", withDialog = true)
+                sheet.clickExactText(search)
+                val hint = sheet.string(R.string.entry_chooser_search_hint)
+                assertTrue("The search did not open.", sheet.waitUntil { sheet.editTextWithHint(hint) != null })
+
+                step("Back from the search is the list again") {
+                    sheet.clickButton(sheet.string(R.string.entry_chooser_back))
+                    assertTrue(sheet.waitUntil { sheet.shownTextOnAnyWindow(search) })
+                    sheet.clickExactText(search)
+                    assertTrue(sheet.waitUntil { sheet.editTextWithHint(hint) != null })
+                }
+
+                // Part of the name only: typed out in full, the field would read the same as the row to be tapped.
+                sheet.type(sheet.editTextWithHint(hint)!!, label.removePrefix("uitest-"))
+                assertTrue("The search did not find the entry.", sheet.waitUntil { sheet.shownTextOnAnyWindow(label) })
+                sheet.clickExactTextOnTop(label)
+
+                val password = sheet.string(R.string.password)
+                assertTrue(
+                    "The review of the change never opened.",
+                    sheet.waitUntil { sheet.shownTextOnAnyWindow(sheet.string(R.string.update_password)) },
+                )
+                assertEquals("The entry lost its name.", label, sheet.fieldWithHint(sheet.string(R.string.label)).text.toString())
+                assertEquals(SECRET, sheet.fieldWithHint(password).text.toString())
+                assertEquals(address, sheet.fieldWithHint(sheet.string(R.string.url)).text.toString())
+                assertEquals(
+                    "The new password is not marked as a change.",
+                    sheet.string(R.string.field_changed_password),
+                    sheet.layoutWithHint(password).helperText?.toString(),
+                )
+                assertEquals(
+                    "An unchanged field is marked.",
+                    null,
+                    sheet.layoutWithHint(sheet.string(R.string.username)).helperText,
+                )
+                camera.shoot("01-what-would-change", withDialog = sheet.dialogRoot() != null)
+
+                sheet.clickDescription(sheet.string(R.string.save_password))
+                val saved = waitForStored(label) { it.password == SECRET }
+                assertNotNull("The change never reached the entry.", saved)
+                assertEquals("It went onto another entry.", existing.id, saved!!.id)
+                assertEquals("The address was not taken over.", address, saved.url)
+                assertTrue(
+                    "The login was stored a second time as well.",
+                    storage.passwords.value.none { it.label == CAPTURED_LABEL && it.username == "update.user" },
+                )
+            }
+
+            step("Delete it") {
+                openEntry(label)
+                deleteOpenEntry(label)
+            }
+        }
+
+    /** Answers the question of where a captured login goes with "a new entry", where the account has any to ask about. */
+    private fun chooseNewEntry(driver: AppDriver) {
+        val newEntry = driver.string(R.string.entry_chooser_new)
+        val label = driver.string(R.string.label)
+        driver.waitUntil { driver.shownTextOnAnyWindow(newEntry) || runCatching { driver.fieldWithHint(label) }.isSuccess }
+        if (driver.shownTextOnAnyWindow(newEntry)) driver.clickExactText(newEntry)
+    }
 
     /**
      * The hand-over to the review screen can fail - the system opens it through the app that was being filled, and
@@ -92,6 +175,7 @@ class AutofillSaveTest {
                     assertTrue("Nothing was offered.", app.waitUntil { app.shownButton(review) })
                 }
                 app.clickButton(review)
+                chooseNewEntry(app)
                 assertTrue(
                     "Reviewing did not open the sheet with the login in it.",
                     app.waitUntil {
@@ -132,5 +216,6 @@ class AutofillSaveTest {
     private companion object {
         const val LONG_AGO_MILLIS = 60_000L
         const val SECRET = "Ui-Test-Saved-1"
+        const val CAPTURED_LABEL = "uitest-update.example.org"
     }
 }
