@@ -338,4 +338,22 @@
     <string name="password_status_outdated">This password has not been changed for a long time</string>
     <string name="password_status_breached">This password is on a list of leaked passwords</string>
     <string name="password_dates">Created %1$s\nLast changed %2$s</string>
+    <string name="passkey_verify_title">Confirm it is you</string>
+    <string name="passkey_verify_create">Save a passkey for %1$s</string>
+    <string name="passkey_verify_use">Sign in to %1$s with your passkey</string>
+    <string name="passkey_provider_subtitle">Passkeys kept with your passwords</string>
+    <string name="passkeys">Passkeys</string>
+    <string name="passkeys_empty_short">None saved yet</string>
+    <plurals name="passkeys_count">
+        <item quantity="one">%d passkey on this device</item>
+        <item quantity="other">%d passkeys on this device</item>
+    </plurals>
+    <string name="passkeys_empty">A passkey you save in Nextcloud Passwords from a browser appears here. For now passkeys are kept on this device only and are not synced.</string>
+    <string name="passkeys_local_only">Kept on this device only and not synced for now. Uninstalling the app or clearing its data deletes them.</string>
+    <string name="passkey_row_details">%1$s · since %2$s</string>
+    <string name="passkey_delete_for">Delete the passkey for %1$s, %2$s</string>
+    <string name="passkey_delete_title">Delete passkey?</string>
+    <string name="passkey_delete_confirm">Delete passkey</string>
+    <string name="passkey_delete_message">The passkey for %1$s (%2$s) is deleted from this device. You can no longer sign in with it; the site still lists it until you remove it there.</string>
+    <string name="settings_keywords_passkeys">passkey passkeys webauthn fido passwordless credential</string>
 </resources>

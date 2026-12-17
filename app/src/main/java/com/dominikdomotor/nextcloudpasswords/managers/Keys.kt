@@ -22,6 +22,9 @@ object Keys {
     /** One file per password that was created here and has not reached the server yet. */
     const val PENDING_PASSWORDS_DIRECTORY: String = "pending_passwords"
 
+    /** One file per passkey kept on this device. */
+    const val PASSKEYS_DIRECTORY: String = "passkeys"
+
     /** What the autofill service captured from a form, waiting for the save screen to pick it up. */
     const val AUTOFILL_SAVE_DRAFT: String = "autofill_save_draft"
 }

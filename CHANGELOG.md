@@ -17,6 +17,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - A new password can be made a favourite straight away, with a star beside its name on the
   create sheet.
 - A password's details say when it was created and last changed.
+- **Passkeys, as a trial.** On Android 14 and later the app can be chosen as the place a
+  website's passkey is saved, and signs you in with it afterwards. Before a passkey is made or
+  used the app lock is asked for, or the phone's own lock where no app lock is set. Passkeys
+  are listed under Settings, Security, where one can be deleted. For now they stay on the
+  device and are not synced, and only websites in a known browser are served, not apps.
 
 ### Changed
 

@@ -336,4 +336,22 @@
     <string name="password_status_outdated">Dieses Passwort wurde lange nicht geändert</string>
     <string name="password_status_breached">Dieses Passwort steht auf einer Liste bekannt gewordener Passwörter</string>
     <string name="password_dates">Erstellt am %1$s\nZuletzt geändert am %2$s</string>
+    <string name="passkey_verify_title">Bestätige, dass du es bist</string>
+    <string name="passkey_verify_create">Passkey für %1$s speichern</string>
+    <string name="passkey_verify_use">Mit deinem Passkey bei %1$s anmelden</string>
+    <string name="passkey_provider_subtitle">Passkeys bei deinen Passwörtern</string>
+    <string name="passkeys">Passkeys</string>
+    <string name="passkeys_empty_short">Noch keine gespeichert</string>
+    <plurals name="passkeys_count">
+        <item quantity="one">%d Passkey auf diesem Gerät</item>
+        <item quantity="other">%d Passkeys auf diesem Gerät</item>
+    </plurals>
+    <string name="passkeys_empty">Ein Passkey, den du aus einem Browser in Nextcloud Passwords speicherst, erscheint hier. Vorerst bleiben Passkeys nur auf diesem Gerät und werden nicht synchronisiert.</string>
+    <string name="passkeys_local_only">Vorerst nur auf diesem Gerät und nicht synchronisiert. Beim Deinstallieren der App oder Löschen ihrer Daten gehen sie verloren.</string>
+    <string name="passkey_row_details">%1$s · seit %2$s</string>
+    <string name="passkey_delete_for">Passkey für %1$s, %2$s löschen</string>
+    <string name="passkey_delete_title">Passkey löschen?</string>
+    <string name="passkey_delete_confirm">Passkey löschen</string>
+    <string name="passkey_delete_message">Der Passkey für %1$s (%2$s) wird von diesem Gerät gelöscht. Du kannst dich damit nicht mehr anmelden; die Seite führt ihn weiter, bis du ihn dort entfernst.</string>
+    <string name="settings_keywords_passkeys">passkey passkeys webauthn fido passwortlos anmeldung schlüssel</string>
 </resources>

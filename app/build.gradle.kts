@@ -99,6 +99,7 @@ dependencies {
     implementation(libs.androidx.autofill)
     implementation(libs.androidx.browser)
     implementation(libs.androidx.biometric)
+    implementation(libs.androidx.credentials)
 
     // UI
     implementation(libs.material)

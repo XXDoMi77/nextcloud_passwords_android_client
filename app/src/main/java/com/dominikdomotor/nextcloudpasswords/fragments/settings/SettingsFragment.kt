@@ -1,5 +1,9 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.settings
 
+import android.os.Build
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyStore
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeysDialog
+import javax.inject.Inject
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.net.Uri
@@ -50,6 +54,8 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SettingsFragment : Fragment(), BackHandler {
+    @Inject lateinit var passkeyStore: PasskeyStore
+
     private val viewModel: SettingsViewModel by viewModels()
 
     private var search: SettingsSearch? = null
@@ -304,7 +310,20 @@ class SettingsFragment : Fragment(), BackHandler {
         view.bindSwitch(R.id.animateSearchResultsSettingSwitch) { s, on -> s.animateSearchResults = on }
     }
 
+    /** How many passkeys there are, under the row that lists them. Read when shown: they are made outside the app. */
+    private fun renderPasskeys(view: View) {
+        val count = passkeyStore.all().size
+        view.findViewById<TextView>(R.id.passkeysSettingDescription).text =
+            if (count == 0) getString(R.string.passkeys_empty_short)
+            else resources.getQuantityString(R.plurals.passkeys_count, count, count)
+    }
+
     private fun setUpSecuritySection(view: View) {
+        view.findViewById<ConstraintLayout>(R.id.passkeysSetting).apply {
+            visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) View.VISIBLE else View.GONE
+            setOnClickListener { PasskeysDialog.show(requireActivity(), passkeyStore) { renderPasskeys(view) } }
+        }
+        renderPasskeys(view)
         view.findViewById<ConstraintLayout>(R.id.appLockSetting).setOnClickListener { showAppLockDialog() }
         val biometrics = view.findViewById<SwitchCompat>(R.id.appLockBiometricsSettingSwitch)
         view.bindSwitchRow(R.id.appLockBiometricsSettingSwitch) { enabled ->
@@ -522,7 +541,13 @@ class SettingsFragment : Fragment(), BackHandler {
     }
 
     /** A search left open would still be filtering the list when the tab is next shown. */
+    override fun onResume() {
+        super.onResume()
+        view?.let(::renderPasskeys)
+    }
+
     override fun onHiddenChanged(hidden: Boolean) {
+        if (!hidden) view?.let(::renderPasskeys)
         super.onHiddenChanged(hidden)
         if (hidden) closeSearch()
     }
