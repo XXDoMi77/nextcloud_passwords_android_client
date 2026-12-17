@@ -7,8 +7,12 @@ import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.data.CustomField
 import com.dominikdomotor.nextcloudpasswords.data.CustomFields
 import com.dominikdomotor.nextcloudpasswords.features.FeatureRun
+import com.dominikdomotor.nextcloudpasswords.managers.network.PasswordsApiClient
+import com.dominikdomotor.nextcloudpasswords.ui.PullToRefreshLayout
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,8 +22,9 @@ import org.junit.runner.RunWith
  * a second one and removed again.
  *
  * Checked against the entry the server sent back, like the other feature tests: a field only counts as saved once
- * the stored entry carries it. That fields of another client's type survive an edit is `CustomFieldsTest` in the
- * unit tests; this run has no way to put one on the server.
+ * the stored entry carries it. Part way through, a field of a type the app does not show is put on the entry
+ * directly on the server, the way another client would keep something of its own there, and it has to still be
+ * there, untouched and in its place, after every edit that follows.
  *
  * Guarded and photographed as [FeatureRun] describes.
  */
@@ -47,9 +52,34 @@ class CustomFieldsTest {
                 )
             }
 
-            step("It is shown on the details, read-only") {
+            step("Another client keeps a field of its own on the entry") {
                 assertTrue("The create sheet did not close.", app.waitUntil { app.dialogRoot() == null })
+                val entry = waitForStored(label)!!
+                val planted = CustomFields.serialize(listOf(text(FIRST_PIN), OTHER_CLIENTS))
+                val result = runBlocking {
+                    PasswordsApiClient(storage)
+                        .call(
+                            "password/update",
+                            "PATCH",
+                            mapOf(
+                                "id" to entry.id,
+                                "password" to entry.password,
+                                "label" to entry.label,
+                                "hash" to entry.hash,
+                                "customFields" to planted,
+                            ),
+                        )
+                }
+                assertNull("The field could not be put on the server.", result.failureOrNull())
+                sync { fieldsOf(waitForStored(label)!!.customFields) == listOf(text(FIRST_PIN), OTHER_CLIENTS) }
+            }
+
+            step("Only the app's own kind is shown on the details, read-only") {
                 openEntry(label)
+                assertTrue(
+                    "The other client's field is shown.",
+                    runCatching { app.fieldWithHint(OTHER_CLIENTS.label) }.isFailure,
+                )
                 val pin = app.fieldWithHint(PIN)
                 assertEquals(FIRST_PIN, pin.text.toString())
                 assertTrue("The field can be typed into without the pencil.", !pin.isEnabled)
@@ -65,9 +95,10 @@ class CustomFieldsTest {
                         !storage.settings.value.hidePasswords,
                 )
                 app.clickDescription(app.string(R.string.edit_password))
-                val expected = listOf(text(SECOND_PIN), CustomField(RECOVERY, CustomFields.TYPE_SECRET, RECOVERY_CODE))
+                val expected =
+                    listOf(text(SECOND_PIN), OTHER_CLIENTS, CustomField(RECOVERY, CustomFields.TYPE_SECRET, RECOVERY_CODE))
                 assertNotNull(
-                    "The changed and the new field never reached the stored entry.",
+                    "The changed and the new field never reached the stored entry, or the other client's was lost.",
                     waitForStored(label) { fieldsOf(it.customFields) == expected },
                 )
             }
@@ -80,11 +111,13 @@ class CustomFieldsTest {
                     app.waitUntil { app.clickDescribedExactly(app.string(R.string.custom_field_remove, PIN)) },
                 )
                 app.clickDescription(app.string(R.string.edit_password))
-                val expected = listOf(CustomField(RECOVERY, CustomFields.TYPE_SECRET, RECOVERY_CODE))
+                val expected = listOf(OTHER_CLIENTS, CustomField(RECOVERY, CustomFields.TYPE_SECRET, RECOVERY_CODE))
                 assertNotNull(
-                    "The removed field is still on the stored entry.",
+                    "The removed field is still on the stored entry, or the other client's was lost.",
                     waitForStored(label) { fieldsOf(it.customFields) == expected },
                 )
+                // And as the server has it, not only as the app remembers having sent it.
+                sync { fieldsOf(waitForStored(label)!!.customFields) == expected }
             }
 
             step("Delete it") {
@@ -112,6 +145,17 @@ class CustomFieldsTest {
         app.type(app.fieldWithHint(name), value)
     }
 
+    private fun FeatureRun.sync(done: () -> Boolean) {
+        var finished = false
+        repeat(SYNC_ATTEMPTS) {
+            if (finished) return@repeat
+            if (app.dialogRoot() != null) app.closeDialog()
+            app.act(R.id.passwords_pull_refresh) { (it as PullToRefreshLayout).onRefresh?.invoke() }
+            finished = app.waitUntil(SYNC_MILLIS) { done() }
+        }
+        assertTrue("The sync never brought what was expected.", finished)
+    }
+
     private fun fieldsOf(raw: String): List<CustomField>? = CustomFields.parse(raw)
 
     private fun text(value: String) = CustomField(PIN, CustomFields.TYPE_TEXT, value)
@@ -123,5 +167,10 @@ class CustomFieldsTest {
         const val SECOND_PIN = "9876"
         const val RECOVERY = "Recovery code"
         const val RECOVERY_CODE = "abcd-efgh"
+        const val SYNC_ATTEMPTS = 3
+        const val SYNC_MILLIS = 15_000L
+
+        /** Shaped like what one Android client keeps its one-time-code secrets in. */
+        val OTHER_CLIENTS = CustomField("client.ios.otp", "data", "{\"secret\":\"JBSWY3DP\"}")
     }
 }

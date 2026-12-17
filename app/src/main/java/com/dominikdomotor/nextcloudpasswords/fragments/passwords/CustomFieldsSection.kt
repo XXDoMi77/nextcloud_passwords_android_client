@@ -49,7 +49,7 @@ class CustomFieldsSection(
         container.addView(rows)
         container.addView(addButton)
         addButton.setOnClickListener { askForNewField() }
-        original?.filter { it.isVisible }?.forEach(::addRow)
+        original?.forEachIndexed { index, field -> if (field.isVisible) addRow(field, index) }
         setEditing(false)
     }
 
@@ -66,13 +66,14 @@ class CustomFieldsSection(
     /** The fields as they now stand, in the form the password carries them. */
     fun serialized(): String {
         val before = original ?: return raw
-        val edited = shown.map { CustomField(it.field.label, it.field.type, it.input.text.toString()) }
-        val merged = CustomFields.merge(before, edited)
+        val (old, new) = shown.partition { it.origin != null }
+        val merged = CustomFields.merge(before, old.associate { it.origin!! to it.current() }, new.map { it.current() })
         // A password that had no fields and still has none keeps saying so the way it did.
         return if (merged.isEmpty() && before.isEmpty()) raw else CustomFields.serialize(merged)
     }
 
-    private fun addRow(field: CustomField) {
+    /** @param origin where the field sits among the fields the password came with, or null for one added here */
+    private fun addRow(field: CustomField, origin: Int? = null) {
         val item = inflater.inflate(R.layout.password_edit_bottom_sheet_dialog_property_item, rows, false)
         val layout = item.findViewById<TextInputLayout>(R.id.property_input_layout)
         val input = item.findViewById<EditText>(R.id.edittext_middle_left)
@@ -80,7 +81,8 @@ class CustomFieldsSection(
         input.inputType = inputTypeFor(field.type)
         input.filters = arrayOf(InputFilter.LengthFilter(CustomFields.MAX_VALUE))
         input.setText(field.value)
-        val row = Row(field, item, PasswordDetailsController.EditorField(layout, input, item.findViewById(R.id.imagebutton_right)))
+        val row =
+            Row(field, origin, item, PasswordDetailsController.EditorField(layout, input, item.findViewById(R.id.imagebutton_right)))
         if (field.type == CustomFields.TYPE_SECRET) {
             layout.endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
             if (!hideSecrets) row.editor.endIcon()?.performClick()
@@ -173,7 +175,15 @@ class CustomFieldsSection(
             else -> R.string.custom_field_type_text
         }
 
-    private class Row(val field: CustomField, val item: View, val editor: PasswordDetailsController.EditorField) {
+    private class Row(
+        val field: CustomField,
+        val origin: Int?,
+        val item: View,
+        val editor: PasswordDetailsController.EditorField,
+    ) {
+        /** The field with the value its row holds now. */
+        fun current() = field.copy(value = input.text.toString())
+
         val input: EditText
             get() = editor.input
 

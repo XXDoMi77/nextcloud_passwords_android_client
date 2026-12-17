@@ -45,18 +45,26 @@ class CustomFieldsTest {
     @Test
     fun `another client's field stays in its place through an edit`() {
         val changed = text.copy(value = "9999")
-        assertEquals(listOf(changed, otp, secret), CustomFields.merge(listOf(text, otp, secret), listOf(changed, secret)))
+        assertEquals(
+            listOf(changed, otp, secret),
+            CustomFields.merge(listOf(text, otp, secret), mapOf(0 to changed, 2 to secret), emptyList()),
+        )
+    }
+
+    @Test
+    fun `removing a field leaves the others in their order`() {
+        assertEquals(listOf(otp, secret), CustomFields.merge(listOf(text, otp, secret), mapOf(2 to secret), emptyList()))
     }
 
     @Test
     fun `removing every visible field keeps the hidden one`() {
-        assertEquals(listOf(otp), CustomFields.merge(listOf(text, otp, secret), emptyList()))
+        assertEquals(listOf(otp), CustomFields.merge(listOf(text, otp, secret), emptyMap(), emptyList()))
     }
 
     @Test
     fun `a new field goes to the end`() {
         val added = CustomField("Mail", CustomFields.TYPE_EMAIL, "a@b.c")
-        assertEquals(listOf(text, otp, added), CustomFields.merge(listOf(text, otp), listOf(text, added)))
+        assertEquals(listOf(text, otp, added), CustomFields.merge(listOf(text, otp), mapOf(0 to text), listOf(added)))
     }
 
     @Test

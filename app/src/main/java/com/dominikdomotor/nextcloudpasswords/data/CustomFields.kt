@@ -80,17 +80,11 @@ object CustomFields {
             .toString()
 
     /**
-     * [original] with its visible fields replaced by [edited], in the order they were edited in.
+     * [original] after an edit that kept some of its visible fields, perhaps with new values, and added others.
      *
-     * The fields the app does not show stay where they were: each keeps its position relative to the visible
-     * fields before it, and visible fields added since go to the end.
+     * [kept] is by position in [original], so every field that stays is exactly where it was, and so is every
+     * field the app does not show. A visible field missing from [kept] was removed. [added] goes to the end.
      */
-    fun merge(original: List<CustomField>, edited: List<CustomField>): List<CustomField> {
-        val remaining = edited.toMutableList()
-        val merged = mutableListOf<CustomField>()
-        original.forEach { field ->
-            if (!field.isVisible) merged += field else remaining.removeFirstOrNull()?.let(merged::add)
-        }
-        return merged + remaining
-    }
+    fun merge(original: List<CustomField>, kept: Map<Int, CustomField>, added: List<CustomField>): List<CustomField> =
+        original.mapIndexedNotNull { index, field -> if (field.isVisible) kept[index] else field } + added
 }
