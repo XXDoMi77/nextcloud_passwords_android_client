@@ -44,6 +44,8 @@ welcome.
   browser handover and returns you to the app automatically.
 - **Full password management:** create, view, edit, delete, and mark favourites. A password opens
   masked until you tap the eye, unless you turn that off.
+- **Custom fields:** text, secret, email and link fields are shown on a password and can be added,
+  changed and removed; fields of other types are carried through an edit untouched.
 - **Folders:** browse a folder tree with breadcrumbs, and create, rename, move and delete folders.
 - **End-to-end encryption:** full `CSEv1r1` support: the `PWDv1r1` challenge, keychain decryption,
   and per-field encryption on write. The passphrase stays in memory unless you opt into storing it.

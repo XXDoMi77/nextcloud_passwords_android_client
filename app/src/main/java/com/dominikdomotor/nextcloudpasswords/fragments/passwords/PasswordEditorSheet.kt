@@ -91,6 +91,9 @@ class PasswordEditorSheet(
         val notes =
             addField(fields, root, R.string.notes, InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                 .apply { minLines = NOTES_MIN_LINES }
+        val customFields =
+            CustomFieldsSection(activity, fields, initial?.customFields.orEmpty(), copy = null, settings.hidePasswords)
+        customFields.setEditing(true)
         val folder = addField(fields, root, R.string.folder)
 
         initial?.let {
@@ -137,10 +140,12 @@ class PasswordEditorSheet(
                 it.setEditable(!saving)
                 it.action.isEnabled = !saving
             }
+            customFields.setEditing(!saving)
             saveButton.isEnabled = !saving
         }
         val confirmAndClose = {
-            if (inputs.none { it.text.isNotEmpty() && it.text.toString() != PasswordUrls.WEB_PREFIX }) {
+            val untouched = inputs.none { it.text.isNotEmpty() && it.text.toString() != PasswordUrls.WEB_PREFIX }
+            if (untouched && !customFields.hasFields) {
                 dialog.dismiss()
             } else {
                 AppDialog(activity)
@@ -194,6 +199,7 @@ class PasswordEditorSheet(
                             password = password.text.toString(),
                             url = enteredUrl,
                             notes = notes.text.toString(),
+                            customFields = customFields.serialized(),
                             folder = selectedFolderId,
                         ),
                         SaveOutcome { created -> if (created) dialog.dismissIfAttached() else setSaving(false) },

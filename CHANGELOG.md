@@ -5,6 +5,13 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ## Unreleased
 
+### Added
+
+- **Custom fields.** A password's custom fields are shown under its notes: text, email addresses
+  and links as they are, secrets masked behind an eye. While editing, values can be changed, a
+  field removed, and a new one added with a name and a type; the create sheet offers the same.
+  Fields other clients keep for themselves are left exactly as they were.
+
 ### Changed
 
 - **Colour picker.** The three sliders of the accent colour picker have thicker, rounded tracks that

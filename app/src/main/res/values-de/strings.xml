@@ -321,4 +321,13 @@
     <string name="trash_entry_question">„%1$s“ liegt im Papierkorb. Wiederherstellen oder endgültig löschen?</string>
     <string name="trash_restored">Wiederhergestellt</string>
     <string name="trash_deleted">Endgültig gelöscht</string>
+    <string name="custom_field_add">Eigenes Feld hinzufügen</string>
+    <string name="custom_field_add_confirm">Hinzufügen</string>
+    <string name="custom_field_remove">%1$s entfernen</string>
+    <string name="custom_field_name_required">Ein Feld braucht einen Namen</string>
+    <string name="custom_field_limit">Ein Passwort fasst höchstens %1$d eigene Felder.</string>
+    <string name="custom_field_type_text">Text</string>
+    <string name="custom_field_type_secret">Geheim, verdeckt angezeigt</string>
+    <string name="custom_field_type_email">E-Mail-Adresse</string>
+    <string name="custom_field_type_url">Link</string>
 </resources>

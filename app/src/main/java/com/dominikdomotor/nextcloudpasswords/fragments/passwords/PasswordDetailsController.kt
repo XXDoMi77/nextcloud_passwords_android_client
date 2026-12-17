@@ -90,6 +90,9 @@ class PasswordDetailsController(
         configureUrlAction(url)
         url.input.offerWebPrefix()
 
+        val customFields =
+            CustomFieldsSection(activity, fields, password.customFields, actions::copy, actions.settings.hidePasswords)
+
         // Held in one place so the folder picker knows whether it should PATCH immediately.
         var editing = false
         var selectedFolderId = password.folder
@@ -117,7 +120,7 @@ class PasswordDetailsController(
         }
 
         val editable = listOf(label, username, secret, url, notes)
-        configureEditing(view, password, editable, { editing = it }, { selectedFolderId })
+        configureEditing(view, password, editable, customFields, { editing = it }, { selectedFolderId })
         configureStatus(view, password)
         configureFavorite(view, password)
         configureDelete(view, dialog, password)
@@ -195,6 +198,7 @@ class PasswordDetailsController(
         view: View,
         password: Password,
         fields: List<EditorField>,
+        customFields: CustomFieldsSection,
         onEditingChanged: (Boolean) -> Unit,
         selectedFolderId: () -> String,
     ) {
@@ -216,6 +220,7 @@ class PasswordDetailsController(
             editing = !editing
             onEditingChanged(editing)
             fields.forEach { it.setEditable(editing) }
+            customFields.setEditing(editing)
             secret.action.apply {
                 setImageResource(if (editing) R.drawable.icon_autorenew_24 else R.drawable.icon_copy_24)
                 contentDescription =
@@ -235,6 +240,7 @@ class PasswordDetailsController(
                         password = secret.input.text.toString(),
                         url = PasswordUrls.normalize(url.input.text.toString()),
                         notes = notes.input.text.toString(),
+                        customFields = customFields.serialized(),
                         folder = selectedFolderId(),
                     )
                 )

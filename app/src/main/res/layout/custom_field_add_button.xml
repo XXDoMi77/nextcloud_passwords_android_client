@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Under the fields of a password while it is being edited. -->
+<com.google.android.material.button.MaterialButton xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/custom_field_add"
+    style="@style/Widget.Material3.Button.TextButton.Icon"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/spacing_group_horizontal"
+    android:minHeight="@dimen/touch_target_minimum"
+    android:text="@string/custom_field_add"
+    app:icon="@drawable/icon_add_24" />

@@ -183,6 +183,9 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
     /** The app's own wording for [id], so a camera finds views by the same strings the user reads. */
     fun string(id: Int): String = InstrumentationRegistry.getInstrumentation().targetContext.getString(id)
 
+    fun string(id: Int, vararg arguments: Any): String =
+        InstrumentationRegistry.getInstrumentation().targetContext.getString(id, *arguments)
+
     /** How many rows the list with [id] currently holds. */
     fun rowCount(id: Int): Int {
         var count = 0

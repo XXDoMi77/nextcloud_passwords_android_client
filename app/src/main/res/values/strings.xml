@@ -323,4 +323,13 @@
     <string name="trash_entry_question">“%1$s” is in the trash. Put it back, or delete it for good?</string>
     <string name="trash_restored">Restored</string>
     <string name="trash_deleted">Deleted for good</string>
+    <string name="custom_field_add">Add custom field</string>
+    <string name="custom_field_add_confirm">Add</string>
+    <string name="custom_field_remove">Remove %1$s</string>
+    <string name="custom_field_name_required">A field needs a name</string>
+    <string name="custom_field_limit">A password holds at most %1$d custom fields.</string>
+    <string name="custom_field_type_text">Text</string>
+    <string name="custom_field_type_secret">Secret, shown masked</string>
+    <string name="custom_field_type_email">Email address</string>
+    <string name="custom_field_type_url">Link</string>
 </resources>
