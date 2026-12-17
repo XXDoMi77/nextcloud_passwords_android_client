@@ -128,7 +128,7 @@ class PasswordDetailsController(
             setEndIconOnClickListener { pickFolder() }
         }
 
-        addPasskey(fields, password)
+        addPasskey(fields, entry)
         configureTags(fields, entry)
 
         val editable = listOf(label, username, secret, url, notes)
@@ -179,11 +179,41 @@ class PasswordDetailsController(
         }
     }
 
-    /** Says that the entry carries a passkey, which nothing else on the card would show: its field is a hidden one. */
-    private fun addPasskey(fields: LinearLayout, password: Password) {
-        val passkey = PasskeyFields.read(password.customFields) ?: return
+    /**
+     * Says that the entry carries a passkey, and is where it is deleted.
+     *
+     * Nothing else on the card would show it: its field is a hidden one, which the custom fields leave alone. The
+     * site keeps listing the passkey until it is removed there too, which the question before deleting says.
+     */
+    private fun addPasskey(fields: LinearLayout, entry: Entry) {
+        val passkey = PasskeyFields.read(entry.value.customFields) ?: return
         val day = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(passkey.created))
-        addField(fields, R.string.passkey, activity.getString(R.string.passkey_row_details, passkey.rpId, day), copyLabel = null)
+        val row =
+            addField(fields, R.string.passkey, activity.getString(R.string.passkey_row_details, passkey.rpId, day), copyLabel = null)
+        if (!entry.value.editable) return
+        row.action.apply {
+            visibility = View.VISIBLE
+            setImageResource(R.drawable.icon_delete_24)
+            contentDescription = activity.getString(R.string.passkey_delete_confirm)
+            setOnClickListener {
+                AppDialog(activity)
+                    .title(R.string.passkey_delete_title)
+                    .message(
+                        activity.getString(
+                            R.string.passkey_delete_message,
+                            passkey.rpId,
+                            passkey.userName.ifEmpty { passkey.userDisplayName },
+                        )
+                    )
+                    .button(R.string.cancel)
+                    .button(R.string.passkey_delete_confirm, destructive = true) {
+                        val without = PasskeyFields.write(entry.value.customFields, null) ?: return@button
+                        actions.update(entry.change { it.copy(customFields = without) })
+                        fields.removeView(row.action.parent as View)
+                    }
+                    .showCompact()
+            }
+        }
     }
 
     /** When the entry was made and last changed, in small print under everything else. */

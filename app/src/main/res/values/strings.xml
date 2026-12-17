@@ -343,21 +343,11 @@
     <string name="passkey_verify_use">Sign in to %1$s with your passkey</string>
     <string name="passkey_provider_subtitle">Passkeys kept with your passwords</string>
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_empty_short">None saved yet</string>
-    <plurals name="passkeys_count">
-        <item quantity="one">%d passkey</item>
-        <item quantity="other">%d passkeys</item>
-    </plurals>
-    <string name="passkeys_empty">A passkey you save in Nextcloud Passwords from a browser appears here. It is kept on the password entry for its site and syncs with it.</string>
-    <string name="passkeys_local_only">Each is kept on the password entry for its site and syncs with it. Deleting that entry deletes the passkey.</string>
     <string name="passkey_row_details">%1$s · since %2$s</string>
-    <string name="passkey_delete_for">Delete the passkey for %1$s, %2$s</string>
     <string name="passkey_delete_title">Delete passkey?</string>
     <string name="passkey_delete_confirm">Delete passkey</string>
     <string name="passkey_delete_message">The passkey for %1$s (%2$s) is deleted from its entry on all your devices. You can no longer sign in with it; the site still lists it until you remove it there.</string>
-    <string name="settings_keywords_passkeys">passkey passkeys webauthn fido passwordless credential</string>
     <string name="passkey">Passkey</string>
-    <string name="passkey_delete_failed">The passkey could not be deleted. Check the connection and try again.</string>
     <string name="passkey_entry_title">Save passkey</string>
     <string name="passkey_entry_message">Where should the passkey for %1$s (%2$s) be kept?</string>
     <string name="entry_chooser_new">New entry</string>

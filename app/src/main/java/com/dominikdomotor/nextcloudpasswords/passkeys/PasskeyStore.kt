@@ -100,15 +100,6 @@ constructor(
         }
     }
 
-    /** Takes the passkey off its entry. The entry stays: its password may well still be the way in. */
-    suspend fun remove(passkey: Passkey): ApiResult<Unit> {
-        val entry =
-            storageManager.passwords.value.firstOrNull { PasskeyFields.read(it.customFields)?.id == passkey.id }
-                ?: return ApiResult.Success(Unit)
-        val fields = PasskeyFields.write(entry.customFields, null) ?: return ApiResult.Success(Unit)
-        return repository.updatePassword(entry.copy(customFields = fields))
-    }
-
     /**
      * Moves passkeys from the first trial, which kept them in files on the device, onto entries.
      *

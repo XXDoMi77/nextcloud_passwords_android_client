@@ -2,8 +2,6 @@ package com.dominikdomotor.nextcloudpasswords.fragments.settings
 
 import com.dominikdomotor.nextcloudpasswords.data.ApiResult
 import android.os.Build
-import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyStore
-import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeysDialog
 import javax.inject.Inject
 import android.annotation.SuppressLint
 import android.content.Intent
@@ -55,7 +53,6 @@ import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class SettingsFragment : Fragment(), BackHandler {
-    @Inject lateinit var passkeyStore: PasskeyStore
 
     private val viewModel: SettingsViewModel by viewModels()
 
@@ -311,34 +308,7 @@ class SettingsFragment : Fragment(), BackHandler {
         view.bindSwitch(R.id.animateSearchResultsSettingSwitch) { s, on -> s.animateSearchResults = on }
     }
 
-    /** How many passkeys there are, under the row that lists them. Read when shown: they are made outside the app. */
-    private fun renderPasskeys(view: View) {
-        val count = passkeyStore.all().size
-        view.findViewById<TextView>(R.id.passkeysSettingDescription).text =
-            if (count == 0) getString(R.string.passkeys_empty_short)
-            else resources.getQuantityString(R.plurals.passkeys_count, count, count)
-    }
-
-    private fun showPasskeysDialog(view: View) {
-        val scope = viewLifecycleOwner.lifecycleScope
-        scope.launch {
-            // Passkeys from the first trial sat in files on the device; they are moved onto entries on the way in.
-            passkeyStore.adoptDeviceOnlyPasskeys()
-            PasskeysDialog.show(
-                requireActivity(),
-                passkeyStore,
-                delete = { passkey, done -> scope.launch { done(passkeyStore.remove(passkey) is ApiResult.Success) } },
-                onChanged = { renderPasskeys(view) },
-            )
-        }
-    }
-
     private fun setUpSecuritySection(view: View) {
-        view.findViewById<ConstraintLayout>(R.id.passkeysSetting).apply {
-            visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) View.VISIBLE else View.GONE
-            setOnClickListener { showPasskeysDialog(view) }
-        }
-        renderPasskeys(view)
         view.findViewById<ConstraintLayout>(R.id.appLockSetting).setOnClickListener { showAppLockDialog() }
         val biometrics = view.findViewById<SwitchCompat>(R.id.appLockBiometricsSettingSwitch)
         view.bindSwitchRow(R.id.appLockBiometricsSettingSwitch) { enabled ->
@@ -558,11 +528,9 @@ class SettingsFragment : Fragment(), BackHandler {
     /** A search left open would still be filtering the list when the tab is next shown. */
     override fun onResume() {
         super.onResume()
-        view?.let(::renderPasskeys)
     }
 
     override fun onHiddenChanged(hidden: Boolean) {
-        if (!hidden) view?.let(::renderPasskeys)
         super.onHiddenChanged(hidden)
         if (hidden) closeSearch()
     }

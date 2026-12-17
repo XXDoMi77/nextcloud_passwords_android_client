@@ -23,8 +23,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
   that entry. A list asks which entry it belongs to: the site's entries first, a search through
   all the others, and a new entry as the last choice. Before a passkey is made or used the app
   lock is asked for, or the phone's own lock where no app lock is set. A "Passkeys" view lists
-  the entries that carry one, and Settings, Security lists the passkeys themselves, where one
-  can be deleted. Only websites in a known browser are served for now, not apps.
+  the entries that carry one, and an entry's details show its passkey, with a button to delete
+  it. Only websites in a known browser are served for now, not apps.
 - **Updating a password from autofill.** "Save" in the system's prompt no longer always makes a
   new entry. A list asks whether the login is a change to an entry there already is: the
   entries for that site or app, a search through all the others, or a new entry. The chosen

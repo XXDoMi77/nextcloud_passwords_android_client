@@ -1,5 +1,11 @@
 package com.dominikdomotor.nextcloudpasswords.capture
 
+import kotlinx.coroutines.MainScope
+import com.dominikdomotor.nextcloudpasswords.ui.FaviconBinder
+import com.dominikdomotor.nextcloudpasswords.ui.EntryChooser
+import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
+import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
+import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import android.app.Activity
 import android.content.Context
 import android.view.View
@@ -122,6 +128,34 @@ class DialogTourTest {
                         listOf("Arbeit" to "#d93025", "Privat" to "#188038", "Banken und Versicherungen" to "#0082c9")
                             .mapIndexed { index, (name, color) -> Tag(id = "tag$index", label = name, color = color) }
                     TagPicker(a) { tags }.show(listOf("tag1")) {}
+                },
+            "entry-chooser" to
+                { a ->
+                    val entries =
+                        listOf(
+                                "Banken und Versicherungen Gemeinschaftskonto" to "familie.mustermann@example.org",
+                                "Example" to "erin",
+                                "Example (Arbeit)" to "",
+                            )
+                            .mapIndexed { index, (label, user) -> Password(id = "entry$index", label = label, username = user) }
+                    EntryChooser.show(
+                        a,
+                        FaviconBinder(FaviconStore(EncryptedFileManager(a)), MainScope()),
+                        R.string.save_login_title,
+                        a.getString(R.string.save_login_message, "example.org", "erin"),
+                        entries,
+                        others = entries,
+                        onCancelled = {},
+                    ) {}
+                },
+            "passkey-delete" to
+                { a ->
+                    AppDialog(a)
+                        .title(R.string.passkey_delete_title)
+                        .message(a.getString(R.string.passkey_delete_message, "example.org", "erin"))
+                        .button(R.string.cancel)
+                        .button(R.string.passkey_delete_confirm, destructive = true)
+                        .showCompact()
                 },
             // From here on, the confirmations written inline in the screens, rebuilt from their strings.
             "app-lock-current" to

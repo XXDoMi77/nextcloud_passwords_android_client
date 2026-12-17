@@ -341,21 +341,11 @@
     <string name="passkey_verify_use">Mit deinem Passkey bei %1$s anmelden</string>
     <string name="passkey_provider_subtitle">Passkeys bei deinen Passwörtern</string>
     <string name="passkeys">Passkeys</string>
-    <string name="passkeys_empty_short">Noch keine gespeichert</string>
-    <plurals name="passkeys_count">
-        <item quantity="one">%d Passkey</item>
-        <item quantity="other">%d Passkeys</item>
-    </plurals>
-    <string name="passkeys_empty">Ein Passkey, den du aus einem Browser in Nextcloud Passwords speicherst, erscheint hier. Er liegt beim Passwort-Eintrag seiner Seite und wird mit ihm synchronisiert.</string>
-    <string name="passkeys_local_only">Jeder liegt beim Passwort-Eintrag seiner Seite und wird mit ihm synchronisiert. Wird der Eintrag gelöscht, ist auch der Passkey weg.</string>
     <string name="passkey_row_details">%1$s · seit %2$s</string>
-    <string name="passkey_delete_for">Passkey für %1$s, %2$s löschen</string>
     <string name="passkey_delete_title">Passkey löschen?</string>
     <string name="passkey_delete_confirm">Passkey löschen</string>
     <string name="passkey_delete_message">Der Passkey für %1$s (%2$s) wird auf allen deinen Geräten von seinem Eintrag gelöscht. Du kannst dich damit nicht mehr anmelden; die Seite führt ihn weiter, bis du ihn dort entfernst.</string>
-    <string name="settings_keywords_passkeys">passkey passkeys webauthn fido passwortlos anmeldung schlüssel</string>
     <string name="passkey">Passkey</string>
-    <string name="passkey_delete_failed">Der Passkey konnte nicht gelöscht werden. Prüfe die Verbindung und versuche es erneut.</string>
     <string name="passkey_entry_title">Passkey speichern</string>
     <string name="passkey_entry_message">Wo soll der Passkey für %1$s (%2$s) liegen?</string>
     <string name="entry_chooser_new">Neuer Eintrag</string>
