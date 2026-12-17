@@ -41,6 +41,7 @@
     <dimen name="dialog_text_area_minimum">112dp</dimen>
     <!-- Material's own ceiling for a dialog, so that one on a tablet is not a band across the whole screen. -->
     <dimen name="dialog_maximum_width">560dp</dimen>
+    <dimen name="dialog_scrollbar_gutter">10dp</dimen>
     <dimen name="colour_slider_track">20dp</dimen>
     <dimen name="colour_slider_thumb">32dp</dimen>
     <dimen name="colour_slider_thumb_half">16dp</dimen>

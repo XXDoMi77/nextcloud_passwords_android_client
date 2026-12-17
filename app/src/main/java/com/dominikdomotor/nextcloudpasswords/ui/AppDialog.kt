@@ -6,14 +6,15 @@ import android.graphics.Color
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Space
 import android.widget.TextView
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.core.graphics.drawable.toDrawable
+import androidx.core.view.updatePadding
 import com.dominikdomotor.nextcloudpasswords.R
 import com.google.android.material.button.MaterialButton
 
@@ -32,6 +33,7 @@ class AppDialog(private val activity: Activity) {
     private val inflater = LayoutInflater.from(dialog.context)
     private val root = inflater.inflate(R.layout.app_dialog, null) as LinearLayout
 
+    private val header: LinearLayout = root.findViewById(R.id.app_dialog_header)
     private val titleView: TextView = root.findViewById(R.id.app_dialog_title)
     private val contentHost: ViewGroup = root.findViewById(R.id.app_dialog_content)
     private val buttonRow: LinearLayout = root.findViewById(R.id.app_dialog_buttons)
@@ -45,6 +47,7 @@ class AppDialog(private val activity: Activity) {
     fun title(@StringRes label: Int) = apply {
         titleView.setText(label)
         titleView.visibility = View.VISIBLE
+        header.visibility = View.VISIBLE
     }
 
     fun message(text: CharSequence) = apply {
@@ -71,16 +74,26 @@ class AppDialog(private val activity: Activity) {
      * less height than its content, and what does not fit would otherwise be cut off with no way to reach it. Content
      * that scrolls by itself, a list or an editor that fills the dialog, goes through [content] instead.
      */
-    fun scrollingContent(view: View) =
-        content(
+    fun scrollingContent(view: View) = apply {
+        contentHost.removeAllViews()
+        contentHost.addView(
             ScrollView(context).apply {
                 isFillViewport = true
+                // The scrollbar goes in the dialog's own side margin: over the content it sat on top of a field's
+                // border and the last letters of a line.
+                val gutter = resources.getDimensionPixelSize(R.dimen.dialog_scrollbar_gutter)
+                scrollBarStyle = View.SCROLLBARS_OUTSIDE_OVERLAY
+                updatePadding(right = gutter)
+                layoutParams =
+                    FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                        .apply { rightMargin = -gutter }
                 addView(
                     view,
                     ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
                 )
             }
         )
+    }
 
     /**
      * Adds a button to the right of the previous one, so callers add the dismissing action first.
@@ -108,20 +121,19 @@ class AppDialog(private val activity: Activity) {
     }
 
     /**
-     * Adds the reset button, at the start of the row and as an icon rather than a word.
+     * Adds the reset button, beside the title and as an icon rather than a word.
      *
-     * Separate from [button] because it is not one of the row's answers - it changes the dialog's contents and leaves
-     * it open, so it never dismisses. Pinning it to the start also keeps it away from the button a hurried tap is
-     * aiming for.
-     *
-     * The pinning is a weighted spacer rather than a gravity: the row is laid out end-first so the confirming button
-     * stays where the thumb expects it, and a spacer is what pushes this one the other way without disturbing that.
+     * Not in the button row because it is not one of the row's answers - it changes the dialog's contents and leaves
+     * it open, so it never dismisses. It used to sit at the start of that row, and on a narrow screen that was one
+     * button too many: the row stacked, the icon took a line to itself, and the last control of the colour picker
+     * was pushed out of sight. Up here it costs no height at all, and it is well away from the button a hurried tap
+     * is aiming for.
      */
     fun resetButton(onClick: () -> Unit) = apply {
-        val button = inflater.inflate(R.layout.app_dialog_button_reset, buttonRow, false) as MaterialButton
+        val button = inflater.inflate(R.layout.app_dialog_button_reset, header, false) as MaterialButton
         button.setOnClickListener { onClick() }
-        buttonRow.addView(button, 0)
-        buttonRow.addView(Space(context).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) }, 1)
+        header.addView(button)
+        header.visibility = View.VISIBLE
     }
 
     fun dismiss() = dialog.dismissIfAttached()

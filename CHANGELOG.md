@@ -10,6 +10,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Colour picker.** The three sliders of the accent colour picker have thicker, rounded tracks that
   show the colours they lead to, and a round thumb filled with the colour it is on.
 - Dialogs on a tablet are no longer stretched across the whole screen.
+- The reset button of a dialog sits beside its title, so it no longer takes room from the buttons
+  below. A dialog's scrollbar is drawn beside the content, not over it.
 
 ### Fixed
 

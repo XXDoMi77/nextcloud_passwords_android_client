@@ -6,6 +6,9 @@ Works on any folder of PNGs, searched through its subfolders, so the theme tour'
 way. Marks and notes are saved as they are made, to review.txt (one line per marked picture, for reading) and
 review.json (for picking the review up again) in that folder.
 
+A marked picture is one that shows a problem. Space, or the button, marks the current picture and marks it
+again to take the mark back; a marked picture has a red frame. What is wrong can be typed into the note field.
+
 Keys: Right / Left to move, Space to mark or unmark, Tab into the note field and Enter to leave it,
 F to show only the marked ones, Home / End for the first and last picture.
 """
@@ -41,20 +44,30 @@ class Review:
         self.header.pack(fill="x", padx=12, pady=(10, 0))
         self.profile = tk.Label(self.root, anchor="w", bg="#202124", fg="#8ab4f8", font=("Segoe UI", 11))
         self.profile.pack(fill="x", padx=12, pady=(2, 4))
-        self.canvas = tk.Label(self.root, bg="#202124")
-        self.canvas.pack(fill="both", expand=True)
+        # Packed before the picture so that the picture takes what is left and never pushes these off the window.
         bar = tk.Frame(self.root, bg="#202124")
-        bar.pack(fill="x", padx=12, pady=10)
-        tk.Label(bar, text="Note:", bg="#202124", fg="#9aa0a6", font=("Segoe UI", 11)).pack(side="left")
+        bar.pack(side="bottom", fill="x", padx=12, pady=10)
+        self.mark = tk.Button(bar, font=("Segoe UI", 11, "bold"), width=26, relief="flat", command=self.toggle)
+        self.mark.pack(side="left")
+        tk.Label(bar, text="What is wrong:", bg="#202124", fg="#9aa0a6", font=("Segoe UI", 11)).pack(
+            side="left", padx=(14, 0)
+        )
         self.note = tk.Entry(bar, font=("Segoe UI", 11))
         self.note.pack(side="left", fill="x", expand=True, padx=8)
+        self.only = tk.Button(bar, font=("Segoe UI", 10), relief="flat", command=self.filter)
+        self.only.pack(side="right")
         tk.Label(
-            bar,
-            text="←/→ move   Space mark   Tab note   F marked only",
+            self.root,
+            text="←  →  move between pictures        Space  mark / unmark as a problem        "
+            "Tab  write a note, Enter when done        F  show only the marked ones",
             bg="#202124",
             fg="#9aa0a6",
             font=("Segoe UI", 10),
-        ).pack(side="right")
+        ).pack(side="bottom", fill="x")
+        self.frame = tk.Frame(self.root, bg="#202124", padx=6, pady=6)
+        self.frame.pack(fill="both", expand=True)
+        self.canvas = tk.Label(self.frame, bg="#202124")
+        self.canvas.pack(fill="both", expand=True)
 
         self.root.bind("<Right>", lambda e: self.guarded(e, lambda: self.move(1)))
         self.root.bind("<Left>", lambda e: self.guarded(e, lambda: self.move(-1)))
@@ -129,6 +142,7 @@ class Review:
         else:
             self.notes[key] = self.note.get().strip()
         self.save()
+        self.root.focus_set()
         self.show()
 
     def filter(self):
@@ -143,9 +157,20 @@ class Review:
         marked = key in self.notes
         scope = "marked only, " if self.only_marked else ""
         self.header.configure(
-            text=f"{'● MARKED   ' if marked else ''}{key}    ({scope}{self.index + 1} of {len(self.shown())}, "
-            f"{len(self.notes)} marked)",
-            fg="#f28b82" if marked else "#e8eaed",
+            text=f"{key}    ({scope}{self.index + 1} of {len(self.shown())}, {len(self.notes)} marked as a problem)",
+        )
+        self.frame.configure(bg="#d93025" if marked else "#202124")
+        self.mark.configure(
+            text="✖  Marked as a problem (undo)" if marked else "Mark as a problem  (Space)",
+            bg="#d93025" if marked else "#3c4043",
+            fg="white",
+            activebackground="#b3261e" if marked else "#5f6368",
+            activeforeground="white",
+        )
+        self.only.configure(
+            text="Show all pictures  (F)" if self.only_marked else "Show only marked  (F)",
+            bg="#3c4043",
+            fg="white",
         )
         self.profile.configure(text=self.describe(picture.parent))
         self.root.title(f"Tour review - {key}")
