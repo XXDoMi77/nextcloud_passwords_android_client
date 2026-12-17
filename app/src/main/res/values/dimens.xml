@@ -34,11 +34,8 @@
 
     <!-- The platform's minimum comfortable touch target. -->
     <dimen name="touch_target_minimum">48dp</dimen>
-    <!--
-        The least a multi-line field in a dialog is given. Two such fields share whatever height the dialog has left,
-        and on a small screen that was close to none; below this the dialog scrolls instead.
-    -->
-    <dimen name="dialog_text_area_minimum">112dp</dimen>
+    <!-- Around each dialog button. Dropped above and below when the buttons are stacked; see DialogButtonRow. -->
+    <dimen name="dialog_button_margin">6dp</dimen>
     <!-- Material's own ceiling for a dialog, so that one on a tablet is not a band across the whole screen. -->
     <dimen name="dialog_maximum_width">560dp</dimen>
     <dimen name="dialog_scrollbar_gutter">10dp</dimen>

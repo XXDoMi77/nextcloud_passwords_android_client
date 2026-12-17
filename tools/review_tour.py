@@ -47,19 +47,21 @@ class Review:
         # Packed before the picture so that the picture takes what is left and never pushes these off the window.
         bar = tk.Frame(self.root, bg="#202124")
         bar.pack(side="bottom", fill="x", padx=12, pady=10)
-        self.mark = tk.Button(bar, font=("Segoe UI", 11, "bold"), width=26, relief="flat", command=self.toggle)
+        self.mark = tk.Button(
+            bar, font=("Segoe UI", 11, "bold"), width=26, relief="flat", takefocus=0, command=self.toggle
+        )
         self.mark.pack(side="left")
         tk.Label(bar, text="What is wrong:", bg="#202124", fg="#9aa0a6", font=("Segoe UI", 11)).pack(
             side="left", padx=(14, 0)
         )
         self.note = tk.Entry(bar, font=("Segoe UI", 11))
         self.note.pack(side="left", fill="x", expand=True, padx=8)
-        self.only = tk.Button(bar, font=("Segoe UI", 10), relief="flat", command=self.filter)
+        self.only = tk.Button(bar, font=("Segoe UI", 10), relief="flat", takefocus=0, command=self.filter)
         self.only.pack(side="right")
         tk.Label(
             self.root,
             text="←  →  move between pictures        Space  mark / unmark as a problem        "
-            "Tab  write a note, Enter when done        F  show only the marked ones",
+            "Tab  into the note and back out        F  show only the marked ones",
             bg="#202124",
             fg="#9aa0a6",
             font=("Segoe UI", 10),
@@ -75,6 +77,10 @@ class Review:
         self.root.bind("<f>", lambda e: self.guarded(e, self.filter))
         self.root.bind("<Home>", lambda e: self.guarded(e, lambda: self.go(0)))
         self.root.bind("<End>", lambda e: self.guarded(e, lambda: self.go(len(self.shown()) - 1)))
+        # Tab goes into the note and back out, and nowhere else: a button that held the focus would take the next
+        # Space for itself, and Space has to mean "mark" wherever it is pressed outside the note.
+        self.root.bind_all("<Tab>", self.switch_focus)
+        self.root.bind_all("<Shift-Tab>", self.switch_focus)
         self.note.bind("<Return>", lambda e: self.leave_note())
         self.note.bind("<Escape>", lambda e: self.leave_note())
         self.canvas.bind("<Configure>", lambda e: self.draw())
@@ -121,6 +127,14 @@ class Review:
             self.notes[key] = self.note.get().strip()
             self.save()
 
+    def switch_focus(self, event=None):
+        if self.root.focus_get() is self.note:
+            self.leave_note()
+        else:
+            self.note.focus_set()
+            self.note.icursor("end")
+        return "break"
+
     def leave_note(self):
         self.keep_note()
         self.root.focus_set()
@@ -149,6 +163,7 @@ class Review:
         self.keep_note()
         self.only_marked = not self.only_marked
         self.index = 0
+        self.root.focus_set()
         self.show()
 
     def show(self):

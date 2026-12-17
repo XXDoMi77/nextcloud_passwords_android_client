@@ -242,7 +242,7 @@
     <style name="AppDialogButton" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:minWidth">76dp</item>
-        <item name="android:layout_margin">6dp</item>
+        <item name="android:layout_margin">@dimen/dialog_button_margin</item>
         <!--
             Narrower than Material's 24dp, and with no extra gap between neighbours: with the default, a reset
             button, "Abbrechen" and "Speichern" missed fitting side by side on a 360dp phone by a few dp.

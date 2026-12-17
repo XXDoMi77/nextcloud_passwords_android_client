@@ -12,6 +12,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - Dialogs on a tablet are no longer stretched across the whole screen.
 - The reset button of a dialog sits beside its title, so it no longer takes room from the buttons
   below. A dialog's scrollbar is drawn beside the content, not over it.
+- The two word lists under "Words for field detection" are as tall as their words, so the dialog
+  scrolls as a whole and the lists no longer scroll inside it.
 
 ### Fixed
 

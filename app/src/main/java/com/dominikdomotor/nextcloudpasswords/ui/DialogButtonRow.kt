@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.children
+import com.dominikdomotor.nextcloudpasswords.R
 import com.google.android.material.button.MaterialButton
 
 /**
@@ -50,12 +51,15 @@ class DialogButtonRow @JvmOverloads constructor(context: Context, attrs: Attribu
     private fun setStacked(stacked: Boolean) {
         if (stacked == (orientation == VERTICAL)) return
         orientation = if (stacked) VERTICAL else HORIZONTAL
+        val margin = resources.getDimensionPixelSize(R.dimen.dialog_button_margin)
         children.filterIsInstance<MaterialButton>().forEach { button ->
-            // The icon-only reset button keeps its own width either way.
-            if (button.text.isNullOrEmpty()) return@forEach
             button.layoutParams =
                 (button.layoutParams as LayoutParams).apply {
                     width = if (stacked) ViewGroup.LayoutParams.MATCH_PARENT else ViewGroup.LayoutParams.WRAP_CONTENT
+                    // A button already draws itself inset from its own top and bottom. Side by side that is
+                    // invisible; stacked, with the margin on top of it, the buttons stood too far apart.
+                    topMargin = if (stacked) 0 else margin
+                    bottomMargin = if (stacked) 0 else margin
                 }
         }
     }
