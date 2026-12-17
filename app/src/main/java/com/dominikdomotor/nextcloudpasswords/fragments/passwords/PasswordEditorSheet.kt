@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
+import androidx.core.content.ContextCompat
 import android.annotation.SuppressLint
 import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
 import com.dominikdomotor.nextcloudpasswords.ui.offerWebPrefix
@@ -69,9 +70,19 @@ class PasswordEditorSheet(
                 setImageResource(R.drawable.icon_check_24)
                 contentDescription = activity.getString(R.string.save_password)
             }
+        val closeButton =
+            view.findViewById<ImageButton>(R.id.imageButtonCloseRow).apply {
+                // "Cancel", not "Close": leaving here discards what was typed.
+                contentDescription = activity.getString(R.string.cancel)
+            }
+
+        val label = addField(fields, root, R.string.label, showAction = true)
+        // The star of a password that does not exist yet, so it can be a favourite from the start. Beside the name,
+        // where the password has its own button: the header has no room for it next to the title.
         var favorite = initial?.favorite == true
-        view.findViewById<ImageButton>(R.id.imageButtonStarCreate).apply {
-            setColorFilter(androidx.core.content.ContextCompat.getColor(activity, R.color.favorite_star))
+        label.actionButton.apply {
+            contentDescription = activity.getString(R.string.toggle_favorite)
+            setColorFilter(ContextCompat.getColor(activity, R.color.favorite_star))
             val render = {
                 setImageResource(if (favorite) R.drawable.icon_star_filled_24 else R.drawable.icon_star_outline_24)
             }
@@ -81,13 +92,6 @@ class PasswordEditorSheet(
                 render()
             }
         }
-        val closeButton =
-            view.findViewById<ImageButton>(R.id.imageButtonCloseRow).apply {
-                // "Cancel", not "Close": leaving here discards what was typed.
-                contentDescription = activity.getString(R.string.cancel)
-            }
-
-        val label = addField(fields, root, R.string.label)
         val username = addField(fields, root, R.string.username)
         val password =
             addField(

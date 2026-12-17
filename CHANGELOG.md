@@ -14,7 +14,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Tags on a password.** A password shows its tags, and tapping them opens a list of the
   account's tags to tick, each with its colour. The create sheet has the same field. Tags are
   still made and renamed in the web interface.
-- A new password can be made a favourite straight away, with a star on the create sheet.
+- A new password can be made a favourite straight away, with a star beside its name on the
+  create sheet.
 - A password's details say when it was created and last changed.
 
 ### Changed

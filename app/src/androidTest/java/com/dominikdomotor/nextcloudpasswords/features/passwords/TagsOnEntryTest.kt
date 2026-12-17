@@ -65,7 +65,7 @@ class TagsOnEntryTest {
                         app.type(app.fieldWithHint(app.string(R.string.label)), label)
                         app.type(app.fieldWithHint(app.string(R.string.password)), SECRET)
                         choose(tick = listOf(first))
-                        app.clickOnAnyWindow(R.id.imageButtonStarCreate)
+                        app.clickDescription(app.string(R.string.toggle_favorite))
                         app.clickDescription(app.string(R.string.save_password))
                         val created = waitForStored(label) { it.id.isNotEmpty() && it.tags == listOf(made.getValue(first)) }
                         assertTrue("The new password never came back carrying the tag.", created != null)
