@@ -76,7 +76,7 @@ welcome.
 - **Views:** a row of chips narrows the list to favourites, passwords shared with you or by you, weak
   ones, tagged ones or the trash; which views are offered, where the list starts and where the row sits
   are settings.
-- **Tags and trash:** the Tags view narrows to one tag, and the Trash view restores a deleted password
+- **Tags and trash:** a password's tags are shown on it and chosen from a list; the Tags view narrows to one tag, and the Trash view restores a deleted password
   or deletes it for good.
 - **Swipe between tabs:** dragging sideways moves between Folders, Passwords and Settings.
 - **Searchable settings:** a search button at the top of the settings finds a setting by its name,

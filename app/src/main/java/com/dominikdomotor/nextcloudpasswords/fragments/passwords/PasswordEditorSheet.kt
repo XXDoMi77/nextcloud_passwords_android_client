@@ -35,6 +35,7 @@ class PasswordEditorSheet(
     private val activity: Activity,
     private val settings: Settings,
     private val folderPicker: FolderPicker,
+    private val tagPicker: TagPicker? = null,
 ) {
     /**
      * Inflated with a null root on purpose: the dialog is the parent, and it does not exist until this content is
@@ -111,6 +112,25 @@ class PasswordEditorSheet(
             folderPicker.show { id, name ->
                 selectedFolderId = id
                 folder.setText(name)
+            }
+        }
+        var selectedTags = initial?.tags.orEmpty()
+        if (tagPicker?.hasTags == true) {
+            val tags = addField(fields, root, R.string.password_view_tags)
+            tags.isFocusable = false
+            tags.setText(tagPicker.names(selectedTags))
+            val pickTags = {
+                tagPicker.show(selectedTags) { ids ->
+                    selectedTags = ids
+                    tags.setText(tagPicker.names(ids))
+                }
+            }
+            tags.setOnClickListener { pickTags() }
+            tags.inputLayout.apply {
+                endIconMode = TextInputLayout.END_ICON_CUSTOM
+                setEndIconDrawable(R.drawable.icon_label_24)
+                setEndIconContentDescription(R.string.tags_choose)
+                setEndIconOnClickListener { pickTags() }
             }
         }
         folder.setOnClickListener { pickFolder() }
@@ -201,6 +221,7 @@ class PasswordEditorSheet(
                             notes = notes.text.toString(),
                             customFields = customFields.serialized(),
                             folder = selectedFolderId,
+                            tags = selectedTags,
                         ),
                         SaveOutcome { created -> if (created) dialog.dismissIfAttached() else setSaving(false) },
                     )

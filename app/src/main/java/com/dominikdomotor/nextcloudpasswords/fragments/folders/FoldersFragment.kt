@@ -25,6 +25,7 @@ import com.dominikdomotor.nextcloudpasswords.fragments.passwords.FolderPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordActionsViewModel
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordDetailsController
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordEditorSheet
+import com.dominikdomotor.nextcloudpasswords.fragments.passwords.TagPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.setVisible
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
@@ -202,11 +203,13 @@ class FoldersFragment : Fragment(), BackHandler {
 
     private fun folderPicker() = FolderPicker(requireActivity()) { actionsViewModel.foldersSnapshot() }
 
+    private fun tagPicker() = TagPicker(requireActivity(), actionsViewModel::tagsSnapshot)
+
     private fun detailsController() =
         PasswordDetailsController(requireActivity(), actionsViewModel, folderPicker(), uiMessageManager)
 
     private fun showCreatePasswordDialog() {
-        PasswordEditorSheet(requireActivity(), actionsViewModel.settings, folderPicker()).show(
+        PasswordEditorSheet(requireActivity(), actionsViewModel.settings, folderPicker(), tagPicker()).show(
             defaultFolderId = viewModel.currentFolderId.value
         ) { password, outcome ->
             // onFailed matters as much as onCreated: the sheet disables its fields while the request is in flight, so

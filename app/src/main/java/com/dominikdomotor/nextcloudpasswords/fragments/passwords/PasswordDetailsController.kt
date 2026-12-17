@@ -48,6 +48,10 @@ class PasswordDetailsController(
         val dialog = BottomSheetDialog(activity)
         val view = activity.layoutInflater.inflate(R.layout.password_edit_bottom_sheet_dialog, null)
         val fields = view.findViewById<LinearLayout>(R.id.myLinearLayout)
+        // What the entry is by now, after whatever this card has already changed. The star, the folder, the tags
+        // and the pencil each send the whole entry, so each has to start from the last one's result: starting
+        // from the entry as it was opened, saving an edit took back a star given a moment before.
+        val entry = Entry(password)
 
         view.findViewById<View>(R.id.nestedScrollView).padBottomForSystemBars()
 
@@ -106,7 +110,7 @@ class PasswordDetailsController(
             folderPicker.show(excluded = emptySet()) { id, name ->
                 selectedFolderId = id
                 folderField.input.setText(name)
-                if (!editing) actions.update(password.copy(folder = id))
+                if (!editing) actions.update(entry.change { it.copy(folder = id) })
             }
         }
         folderField.input.setOnClickListener { pickFolder() }
@@ -119,10 +123,12 @@ class PasswordDetailsController(
             setEndIconOnClickListener { pickFolder() }
         }
 
+        configureTags(fields, entry)
+
         val editable = listOf(label, username, secret, url, notes)
-        configureEditing(view, password, editable, customFields, { editing = it }, { selectedFolderId })
+        configureEditing(view, entry, editable, customFields, { editing = it }, { selectedFolderId })
         configureStatus(view, password)
-        configureFavorite(view, password)
+        configureFavorite(view, entry)
         configureDelete(view, dialog, password)
 
         // Not for an entry still waiting to be uploaded either: the server has nothing to share yet.
@@ -133,6 +139,36 @@ class PasswordDetailsController(
         dialog.setContentView(view)
         dialog.openAtHeightFor(actions.settings)
         dialog.show()
+    }
+
+    /**
+     * The tags field: the names of the password's tags, and a tap away from choosing others.
+     *
+     * Like the folder, a change here is its own request and is sent at once, whether or not the card is being
+     * edited. Left out on an account with no tags, where there would be nothing to choose.
+     */
+    private fun configureTags(fields: LinearLayout, entry: Entry) {
+        val picker = TagPicker(activity, actions::tagsSnapshot)
+        if (!picker.hasTags) return
+        var chosen = entry.value.tags
+        val field = addField(fields, R.string.password_view_tags, picker.names(chosen), copyLabel = null)
+        field.setEditable(true)
+        field.input.isFocusable = false
+        val pick = {
+            picker.show(chosen) { ids ->
+                chosen = ids
+                field.input.setText(picker.names(ids))
+                actions.setTags(entry.value, ids)
+                entry.change { it.copy(tags = ids) }
+            }
+        }
+        field.input.setOnClickListener { pick() }
+        field.layout.apply {
+            endIconMode = TextInputLayout.END_ICON_CUSTOM
+            setEndIconDrawable(R.drawable.icon_label_24)
+            setEndIconContentDescription(R.string.tags_choose)
+            setEndIconOnClickListener { pick() }
+        }
     }
 
     private fun configureUrlAction(url: EditorField) {
@@ -196,7 +232,7 @@ class PasswordDetailsController(
 
     private fun configureEditing(
         view: View,
-        password: Password,
+        entry: Entry,
         fields: List<EditorField>,
         customFields: CustomFieldsSection,
         onEditingChanged: (Boolean) -> Unit,
@@ -205,7 +241,7 @@ class PasswordDetailsController(
         val button = view.findViewById<ImageButton>(R.id.imageButtonPencil)
         button.contentDescription = activity.getString(R.string.edit_password)
 
-        if (!password.editable) {
+        if (!entry.value.editable) {
             button.setColorFilter(color(R.color.password_status_insecure))
             button.setOnClickListener {
                 uiMessageManager.show(R.string.this_password_is_not_editable, UiMessageDuration.LONG)
@@ -234,15 +270,17 @@ class PasswordDetailsController(
 
             if (!editing) {
                 actions.update(
-                    password.copy(
-                        label = label.input.text.toString(),
-                        username = username.input.text.toString(),
-                        password = secret.input.text.toString(),
-                        url = PasswordUrls.normalize(url.input.text.toString()),
-                        notes = notes.input.text.toString(),
-                        customFields = customFields.serialized(),
-                        folder = selectedFolderId(),
-                    )
+                    entry.change {
+                        it.copy(
+                            label = label.input.text.toString(),
+                            username = username.input.text.toString(),
+                            password = secret.input.text.toString(),
+                            url = PasswordUrls.normalize(url.input.text.toString()),
+                            notes = notes.input.text.toString(),
+                            customFields = customFields.serialized(),
+                            folder = selectedFolderId(),
+                        )
+                    }
                 )
             }
         }
@@ -262,11 +300,11 @@ class PasswordDetailsController(
         if (status == PasswordStatus.PENDING) uiMessageManager.show(status.explanationResId, UiMessageDuration.LONG)
     }
 
-    private fun configureFavorite(view: View, password: Password) {
+    private fun configureFavorite(view: View, entry: Entry) {
         view.findViewById<ImageButton>(R.id.imageButtonStar).apply {
             contentDescription = activity.getString(R.string.toggle_favorite)
             setColorFilter(color(R.color.favorite_star))
-            var favorite = password.favorite
+            var favorite = entry.value.favorite
             val render = {
                 setImageResource(if (favorite) R.drawable.icon_star_filled_24 else R.drawable.icon_star_outline_24)
             }
@@ -274,7 +312,7 @@ class PasswordDetailsController(
             setOnClickListener {
                 favorite = !favorite
                 render()
-                actions.update(password.copy(favorite = favorite))
+                actions.update(entry.change { it.copy(favorite = favorite) })
             }
         }
     }
@@ -296,6 +334,11 @@ class PasswordDetailsController(
     }
 
     private fun color(resId: Int) = ContextCompat.getColor(activity, resId)
+
+    /** The entry a card is showing, kept up to date with what the card itself has changed. */
+    private class Entry(var value: Password) {
+        fun change(change: (Password) -> Password): Password = change(value).also { value = it }
+    }
 
     data class EditorField(val layout: TextInputLayout, val input: EditText, val action: ImageButton) {
         fun setEditable(editable: Boolean) {

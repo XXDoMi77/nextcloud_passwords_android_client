@@ -11,6 +11,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
   and links as they are, secrets masked behind an eye. While editing, values can be changed, a
   field removed, and a new one added with a name and a type; the create sheet offers the same.
   Fields other clients keep for themselves are left exactly as they were.
+- **Tags on a password.** A password shows its tags, and tapping them opens a list of the
+  account's tags to tick, each with its colour. The create sheet has the same field. Tags are
+  still made and renamed in the web interface.
 
 ### Changed
 
@@ -24,6 +27,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Fixed
 
+- A star given on a password's details was taken back by an edit saved on the same card
+  afterwards. Each change now builds on the one before it.
 - **Dialog buttons on narrow screens.** Where the buttons of a dialog did not fit side by side, on a
   small phone, with a large font or in German, the last one was squeezed until its label ran down
   the screen one letter per line. The buttons are now placed one under the other in that case.

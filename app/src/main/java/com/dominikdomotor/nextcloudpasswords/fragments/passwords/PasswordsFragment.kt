@@ -355,11 +355,13 @@ class PasswordsFragment : Fragment(), BackHandler {
 
     private fun folderPicker() = FolderPicker(requireActivity()) { actionsViewModel.foldersSnapshot() }
 
+    private fun tagPicker() = TagPicker(requireActivity(), actionsViewModel::tagsSnapshot)
+
     private fun detailsController() =
         PasswordDetailsController(requireActivity(), actionsViewModel, folderPicker(), uiMessageManager)
 
     private fun showCreatePasswordDialog() {
-        PasswordEditorSheet(requireActivity(), actionsViewModel.settings, folderPicker()).show { password, outcome ->
+        PasswordEditorSheet(requireActivity(), actionsViewModel.settings, folderPicker(), tagPicker()).show { password, outcome ->
             // The create call answers with nothing but success, so the new row is whichever id the list did not hold
             // before it.
             val idsBefore = adapter.currentList.mapTo(mutableSetOf()) { it.id }

@@ -277,7 +277,13 @@ constructor(
 
     private suspend fun upload(password: Password): ApiResult<Unit> {
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
-        return api.call("password/create", "POST", passwordBody(payload))
+        // Tags and the star go along only when there are any: the server's defaults are "none" for both.
+        val extras =
+            buildMap<String, Any> {
+                if (password.tags.isNotEmpty()) put("tags", password.tags)
+                if (password.favorite) put("favorite", true)
+            }
+        return api.call("password/create", "POST", passwordBody(payload) + extras)
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .onSuccess { passwordChanges.incrementAndGet() }
     }
@@ -296,14 +302,23 @@ constructor(
         }
     }
 
-    suspend fun updatePassword(password: Password): ApiResult<Unit> {
+    /**
+     * @param tags the ids of the tags the password should carry from now on, or null to leave its tags alone.
+     *   Left alone is the default and not a formality: the list the app holds leaves out tags the server hides,
+     *   so sending it back with every edit would quietly take those off.
+     */
+    suspend fun updatePassword(password: Password, tags: List<String>? = null): ApiResult<Unit> {
+        val password = if (tags == null) password else password.copy(tags = tags)
         if (PendingPasswordStore.isPending(password)) {
             pendingPasswords.replace(password)
             storageManager.refreshPendingPasswords()
             return ApiResult.Success(Unit)
         }
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
-        val body = passwordBody(payload) + mapOf("id" to password.id, "favorite" to password.favorite)
+        // The server reads an empty list as "no change", so taking the last tag off is said with one id that is no
+        // tag's: the empty string, which it skips. Checked against a live server; an unknown id would be an error.
+        val tagChange = if (tags == null) emptyMap() else mapOf("tags" to tags.ifEmpty { listOf(NO_TAG) })
+        val body = passwordBody(payload) + mapOf("id" to password.id, "favorite" to password.favorite) + tagChange
         return api.call("password/update", "PATCH", body)
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .onSuccess {
@@ -512,5 +527,8 @@ constructor(
     private companion object {
         /** How often a list that a change overtook is asked for again before the stored one is kept. */
         const val STALE_LIST_RETRIES = 3
+
+        /** Stands in for "no tags at all" in a tag list; see [updatePassword]. */
+        const val NO_TAG = ""
     }
 }

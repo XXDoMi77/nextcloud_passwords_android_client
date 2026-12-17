@@ -71,6 +71,16 @@ class PasswordLifecycleTest {
                 )
             }
 
+            step("An edit on the same card keeps the star") {
+                // The star and the pencil each send the whole entry; the second has to start from the first's result.
+                app.clickDescription(app.string(R.string.edit_password))
+                app.type(app.fieldWithHint(app.string(R.string.username)), THIRD_USERNAME)
+                app.clickDescription(app.string(R.string.edit_password))
+                val edited = waitForStored(label) { it.username == THIRD_USERNAME }
+                assertNotNull("The second edit never reached the stored entry.", edited)
+                assertTrue("Saving an edit took the star back.", edited!!.favorite)
+            }
+
             step("Delete it") {
                 if (app.dialogRoot() == null) openEntry(label)
                 deleteOpenEntry(label)
@@ -80,6 +90,7 @@ class PasswordLifecycleTest {
     private companion object {
         const val FIRST_USERNAME = "first.user"
         const val SECOND_USERNAME = "second.user"
+        const val THIRD_USERNAME = "third.user"
         const val SECRET = "Ui-Test-Secret-1"
     }
 }

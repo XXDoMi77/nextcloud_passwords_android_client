@@ -44,4 +44,5 @@
     <dimen name="colour_slider_thumb_half">16dp</dimen>
     <dimen name="colour_slider_thumb_ring">4dp</dimen>
     <dimen name="colour_slider_thumb_outline">1dp</dimen>
+    <dimen name="tag_dot">14dp</dimen>
 </resources>

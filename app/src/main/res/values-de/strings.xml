@@ -330,4 +330,6 @@
     <string name="custom_field_type_secret">Geheim, verdeckt angezeigt</string>
     <string name="custom_field_type_email">E-Mail-Adresse</string>
     <string name="custom_field_type_url">Link</string>
+    <string name="tags_none">Keine Tags</string>
+    <string name="tags_choose">Tags wählen</string>
 </resources>

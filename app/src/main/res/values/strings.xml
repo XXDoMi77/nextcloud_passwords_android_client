@@ -332,4 +332,6 @@
     <string name="custom_field_type_secret">Secret, shown masked</string>
     <string name="custom_field_type_email">Email address</string>
     <string name="custom_field_type_url">Link</string>
+    <string name="tags_none">No tags</string>
+    <string name="tags_choose">Choose tags</string>
 </resources>

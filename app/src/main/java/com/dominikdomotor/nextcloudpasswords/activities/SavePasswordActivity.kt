@@ -9,6 +9,7 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.FolderPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordActionsViewModel
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordEditorSheet
+import com.dominikdomotor.nextcloudpasswords.fragments.passwords.TagPicker
 import dagger.hilt.android.AndroidEntryPoint
 import jakarta.inject.Inject
 import kotlinx.coroutines.launch
@@ -54,7 +55,7 @@ class SavePasswordActivity : BaseActivity() {
 
     private fun showEditor(draft: Password) {
         val folderPicker = FolderPicker(this) { actionsViewModel.foldersSnapshot() }
-        PasswordEditorSheet(this, actionsViewModel.settings, folderPicker).show(
+        PasswordEditorSheet(this, actionsViewModel.settings, folderPicker, TagPicker(this, actionsViewModel::tagsSnapshot)).show(
             initial = draft,
             onClosed = ::finish,
         ) { password, outcome ->

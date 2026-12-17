@@ -80,6 +80,18 @@ constructor(
         }
     }
 
+    fun tagsSnapshot() = repository.tags.value
+
+    /** Changes which tags [password] carries, and nothing else about it. */
+    fun setTags(password: Password, tags: List<String>) {
+        viewModelScope.launch {
+            when (val result = repository.updatePassword(password, tags)) {
+                is ApiResult.Success -> uiMessageManager.show(R.string.password_successfully_updated)
+                is ApiResult.Failure -> result.reportFailure(uiMessageManager)
+            }
+        }
+    }
+
     fun delete(password: Password, onDone: () -> Unit = {}) {
         viewModelScope.launch {
             when (val result = repository.deletePassword(password)) {

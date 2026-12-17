@@ -16,6 +16,7 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.FolderPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordActionsViewModel
 import com.dominikdomotor.nextcloudpasswords.fragments.passwords.PasswordEditorSheet
+import com.dominikdomotor.nextcloudpasswords.fragments.passwords.TagPicker
 import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -61,7 +62,12 @@ class AutofillCreateActivity : BaseActivity() {
                     url = intent.getStringExtra(EXTRA_URL).orEmpty(),
                 )
             val folderPicker = FolderPicker(this@AutofillCreateActivity) { actionsViewModel.foldersSnapshot() }
-            PasswordEditorSheet(this@AutofillCreateActivity, actionsViewModel.settings, folderPicker).show(
+            PasswordEditorSheet(
+                    this@AutofillCreateActivity,
+                    actionsViewModel.settings,
+                    folderPicker,
+                    TagPicker(this@AutofillCreateActivity, actionsViewModel::tagsSnapshot),
+                ).show(
                 initial = draft,
                 onClosed = ::finish,
             ) { password, outcome ->
