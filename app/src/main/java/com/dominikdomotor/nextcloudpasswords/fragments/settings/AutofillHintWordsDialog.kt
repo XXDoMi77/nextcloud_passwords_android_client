@@ -30,7 +30,7 @@ object AutofillHintWordsDialog {
 
         dialog
             .title(R.string.autofill_hint_words)
-            .content(content)
+            .scrollingContent(content)
             // Refills the fields rather than saving, so a mistaken tap can still be cancelled.
             .resetButton {
                 usernameInput.setText(HintWords.format(HintWords.DEFAULT_USERNAME_WORDS))

@@ -90,7 +90,7 @@ object AppLockDialog {
 
         dialog
             .title(R.string.app_lock_set_up)
-            .content(content)
+            .scrollingContent(content)
             .button(R.string.cancel)
             .button(R.string.save, dismissOnClick = false) { save() }
             .showCompact()
@@ -156,7 +156,7 @@ object AppLockDialog {
 
         dialog
             .title(R.string.app_lock)
-            .content(content)
+            .scrollingContent(content)
             .button(R.string.cancel)
             .button(R.string.app_lock_turn_off, destructive = true, dismissOnClick = false) { verifyThen(onTurnOff) }
             .button(R.string.app_lock_change, dismissOnClick = false) { verifyThen(onChange) }

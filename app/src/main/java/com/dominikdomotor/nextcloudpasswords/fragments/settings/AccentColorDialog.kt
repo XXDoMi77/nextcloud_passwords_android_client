@@ -1,6 +1,10 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.settings
 
 import android.app.Activity
+import com.google.android.material.color.MaterialColors
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.Drawable
+import android.content.Context
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.view.LayoutInflater
@@ -30,7 +34,22 @@ object AccentColorDialog {
         val brightness = content.findViewById<SeekBar>(R.id.accent_brightness)
 
         preview.background = GradientDrawable().apply { cornerRadius = radiusOf(activity) }
-        hue.progressDrawable = hueSpectrum(activity)
+        val sliders = listOf(hue, saturation, brightness)
+        val thumbs = sliders.associateWith { bar -> thumb(dialog.context).also { bar.thumb = it.first }.second }
+        hue.progressDrawable = track(dialog.context).apply { colors = HUES }
+        saturation.progressDrawable = track(dialog.context)
+        brightness.progressDrawable = track(dialog.context)
+
+        /** Repaints the two tracks that depend on the colour, and each thumb with what it is standing on. */
+        fun paintSliders(h: Float, s: Float, v: Float) {
+            (saturation.progressDrawable as GradientDrawable).colors =
+                intArrayOf(Color.HSVToColor(floatArrayOf(h, 0f, v)), Color.HSVToColor(floatArrayOf(h, 1f, v)))
+            (brightness.progressDrawable as GradientDrawable).colors =
+                intArrayOf(Color.BLACK, Color.HSVToColor(floatArrayOf(h, s, 1f)))
+            thumbs.getValue(hue).setColor(Color.HSVToColor(floatArrayOf(h, 1f, 1f)))
+            thumbs.getValue(saturation).setColor(Color.HSVToColor(floatArrayOf(h, s, v)))
+            thumbs.getValue(brightness).setColor(Color.HSVToColor(floatArrayOf(h, s, v)))
+        }
 
         var applying = false
         var chosen = current
@@ -47,6 +66,9 @@ object AccentColorDialog {
                 saturation.progress = (hsv[1] * PERCENT).toInt()
                 brightness.progress = (hsv[2] * PERCENT).toInt()
             }
+            // From the sliders and not from the colour: at no saturation or no brightness a colour has forgotten
+            // its hue, and the tracks would snap to red while the hue slider still stood on blue.
+            paintSliders(hue.progress.toFloat(), saturation.progress / PERCENT, brightness.progress / PERCENT)
             applying = false
         }
 
@@ -67,7 +89,7 @@ object AccentColorDialog {
 
                 override fun onStopTrackingTouch(bar: SeekBar) = Unit
             }
-        listOf(hue, saturation, brightness).forEach { it.setOnSeekBarChangeListener(fromSliders) }
+        sliders.forEach { it.setOnSeekBarChangeListener(fromSliders) }
 
         hex.doAfterTextChanged { text ->
             if (applying) return@doAfterTextChanged
@@ -79,7 +101,7 @@ object AccentColorDialog {
 
         dialog
             .title(R.string.accent_colour)
-            .content(content)
+            .scrollingContent(content)
             // Puts the server's colour back in the picker rather than saving it, so it can still be cancelled.
             .resetButton {
                 render(serverDefault, updateHex = true, updateSliders = true)
@@ -93,12 +115,31 @@ object AccentColorDialog {
             .show()
     }
 
-    /** The rainbow behind the hue slider, so the control shows what it selects. */
-    private fun hueSpectrum(activity: Activity): GradientDrawable {
-        val colors = IntArray(HUE_STOPS) { Color.HSVToColor(floatArrayOf(it * HUE_STEP, 1f, 1f)) }
-        return GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, colors).apply {
-            cornerRadius = radiusOf(activity)
+    /** A slider's track: a pill, painted end to end with the colours the slider leads to. */
+    private fun track(context: Context) =
+        GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.GRAY, Color.GRAY)).apply {
+            cornerRadius = context.resources.getDimension(R.dimen.colour_slider_track) / 2
         }
+
+    /**
+     * A slider's thumb, and the part of it that takes the colour.
+     *
+     * A white disc with a thin outline, so it stands out on any colour of track and on either theme, around a disc
+     * of the colour the slider is on - the thumb then shows the choice instead of covering it.
+     */
+    private fun thumb(context: Context): Pair<Drawable, GradientDrawable> {
+        val size = context.resources.getDimensionPixelSize(R.dimen.colour_slider_thumb)
+        val ring = context.resources.getDimensionPixelSize(R.dimen.colour_slider_thumb_ring)
+        val outline = MaterialColors.getColor(context, com.google.android.material.R.attr.colorOutline, Color.GRAY)
+        val disc =
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.WHITE)
+                setStroke(context.resources.getDimensionPixelSize(R.dimen.colour_slider_thumb_outline), outline)
+                setSize(size, size)
+            }
+        val fill = GradientDrawable().apply { shape = GradientDrawable.OVAL }
+        return LayerDrawable(arrayOf(disc, fill)).apply { setLayerInset(1, ring, ring, ring, ring) } to fill
     }
 
     private fun radiusOf(activity: Activity) = activity.resources.getDimension(R.dimen.radius_item)
@@ -107,4 +148,7 @@ object AccentColorDialog {
     private const val PERCENT = 100f
     private const val HUE_STOPS = 13
     private const val HUE_STEP = 30f
+
+    /** The rainbow behind the hue slider, so the control shows what it selects. */
+    private val HUES = IntArray(HUE_STOPS) { Color.HSVToColor(floatArrayOf(it * HUE_STEP, 1f, 1f)) }
 }

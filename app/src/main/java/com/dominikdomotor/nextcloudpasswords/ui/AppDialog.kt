@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.Space
 import android.widget.TextView
 import androidx.activity.ComponentDialog
@@ -50,7 +51,7 @@ class AppDialog(private val activity: Activity) {
         val view = inflater.inflate(R.layout.app_dialog_message, contentHost, false) as TextView
         view.text = text
         messageView = view
-        content(view)
+        scrollingContent(view)
     }
 
     fun message(@StringRes text: Int) = message(activity.getString(text))
@@ -62,6 +63,24 @@ class AppDialog(private val activity: Activity) {
             ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT),
         )
     }
+
+    /**
+     * Content that is as tall as it is, and scrolls where the dialog is shorter than that.
+     *
+     * For a form or a list of choices. On a small screen, with a large font or with the keyboard up, the dialog has
+     * less height than its content, and what does not fit would otherwise be cut off with no way to reach it. Content
+     * that scrolls by itself, a list or an editor that fills the dialog, goes through [content] instead.
+     */
+    fun scrollingContent(view: View) =
+        content(
+            ScrollView(context).apply {
+                isFillViewport = true
+                addView(
+                    view,
+                    ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT),
+                )
+            }
+        )
 
     /**
      * Adds a button to the right of the previous one, so callers add the dismissing action first.
@@ -142,11 +161,12 @@ class AppDialog(private val activity: Activity) {
      */
     private fun show(fillHeight: Boolean) {
         if (!fillHeight) {
-            // Let the body be as tall as it needs instead of claiming the leftover height.
+            // Let the body be as tall as it needs instead of claiming the leftover height. The weight stays: there
+            // is no leftover height to hand out in a dialog sized to its content, but where the content is taller
+            // than the screen the weight is what makes the body give way rather than the buttons.
             contentHost.layoutParams =
                 (contentHost.layoutParams as LinearLayout.LayoutParams).apply {
                     height = ViewGroup.LayoutParams.WRAP_CONTENT
-                    weight = 0f
                 }
             root.layoutParams =
                 ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -163,9 +183,14 @@ class AppDialog(private val activity: Activity) {
             // The rounded surface is drawn by the content's own background.
             setBackgroundDrawable(Color.TRANSPARENT.toDrawable())
             val metrics = activity.resources.displayMetrics
+            val widest = activity.resources.getDimensionPixelSize(R.dimen.dialog_maximum_width)
+            // A short screen has no height to spare for a margin above and below: the buttons may be stacked there,
+            // and what is left for the content has to be worth scrolling in.
+            val short = metrics.heightPixels / metrics.density < SHORT_SCREEN_DP
+            val heightFraction = if (short) HEIGHT_FRACTION_SHORT else HEIGHT_FRACTION
             setLayout(
-                (metrics.widthPixels * WIDTH_FRACTION).toInt(),
-                if (fillHeight) (metrics.heightPixels * HEIGHT_FRACTION).toInt()
+                minOf((metrics.widthPixels * WIDTH_FRACTION).toInt(), widest),
+                if (fillHeight) (metrics.heightPixels * heightFraction).toInt()
                 else ViewGroup.LayoutParams.WRAP_CONTENT,
             )
         }
@@ -175,6 +200,8 @@ class AppDialog(private val activity: Activity) {
     private companion object {
         const val WIDTH_FRACTION = 0.92f
         const val HEIGHT_FRACTION = 0.75f
+        const val HEIGHT_FRACTION_SHORT = 0.9f
+        const val SHORT_SCREEN_DP = 700
     }
 }
 

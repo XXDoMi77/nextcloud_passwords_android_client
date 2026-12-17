@@ -161,7 +161,11 @@ The instrumented tests under `app/src/androidTest` drive the real app on an emul
 whose touch injection no longer works on Android 17. `ThemeTourTest` walks every screen and dialog in
 light, dark and pure black for seven seed colours and draws a picture of each from inside the app, so
 secure windows do not blank it; `tools/Capture-ThemeTour.ps1` runs it and lays the pictures out on one
-contact sheet per mode. `StoreScreenshotsTest` raises the screens behind the store and README set, and
+contact sheet per mode. `DialogTourTest` opens every dialog and fails if a button label wraps or is cut,
+or if content cannot be scrolled to; `tools/Capture-DialogTour.ps1` runs it on one emulator as a small
+phone, a common one, a large one and a tablet, in English and German and with a large font, and
+`tools/review_tour.py` steps through the pictures of either tour so the wrong ones can be marked.
+`StoreScreenshotsTest` raises the screens behind the store and README set, and
 leaves the actual capture to a host-side script, because those shots want the status bar and the
 keyboard that an in-process drawing cannot show.
 

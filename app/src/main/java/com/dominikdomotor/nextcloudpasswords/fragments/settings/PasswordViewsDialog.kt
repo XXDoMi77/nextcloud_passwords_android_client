@@ -35,7 +35,7 @@ object PasswordViewsDialog {
         lateinit var startGroup: RadioGroup
         lateinit var positionGroup: RadioGroup
 
-        dialog.content(
+        dialog.scrollingContent(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 updatePadding(

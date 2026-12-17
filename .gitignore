@@ -63,3 +63,6 @@ Thumbs.db
 
 # Scratch files at the repo root
 test.kt
+
+# Python caches of the tools
+__pycache__/

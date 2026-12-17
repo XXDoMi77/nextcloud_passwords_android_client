@@ -3,6 +3,23 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
+## Unreleased
+
+### Changed
+
+- **Colour picker.** The three sliders of the accent colour picker have thicker, rounded tracks that
+  show the colours they lead to, and a round thumb filled with the colour it is on.
+- Dialogs on a tablet are no longer stretched across the whole screen.
+
+### Fixed
+
+- **Dialog buttons on narrow screens.** Where the buttons of a dialog did not fit side by side, on a
+  small phone, with a large font or in German, the last one was squeezed until its label ran down
+  the screen one letter per line. The buttons are now placed one under the other in that case.
+- **Dialogs taller than the screen.** The options of "Views of the password list" and of other
+  dialogs could run past the bottom edge with no way to reach them. They now scroll, and dialogs
+  use more of the height on a short screen.
+
 ## 1.1.0
 
 ### Added

@@ -34,7 +34,7 @@
         android:layout_marginEnd="@dimen/spacing_horizontal"
         android:layout_weight="1" />
 
-    <LinearLayout
+    <com.dominikdomotor.nextcloudpasswords.ui.DialogButtonRow
         android:id="@+id/app_dialog_buttons"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

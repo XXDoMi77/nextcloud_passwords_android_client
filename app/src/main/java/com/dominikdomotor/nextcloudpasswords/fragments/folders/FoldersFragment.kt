@@ -250,7 +250,7 @@ class FoldersFragment : Fragment(), BackHandler {
         val dialog = AppDialog(requireActivity())
         dialog
             .title(if (folder == null) R.string.create_folder else R.string.edit_folder)
-            .content(content)
+            .scrollingContent(content)
             .button(R.string.cancel)
             .button(if (folder == null) R.string.create_folder else R.string.save, dismissOnClick = false) {
                 val label = nameInput.text.toString().trim()

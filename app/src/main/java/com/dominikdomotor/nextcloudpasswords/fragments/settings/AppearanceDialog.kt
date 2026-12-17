@@ -36,7 +36,7 @@ object AppearanceDialog {
         lateinit var modeGroup: RadioGroup
         lateinit var sourceGroup: RadioGroup
 
-        dialog.content(
+        dialog.scrollingContent(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
                 updatePadding(

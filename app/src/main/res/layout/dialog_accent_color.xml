@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    The accent colour picker: a preview, a hex field, and one slider per HSV component.
+    The accent colour picker: a preview, a hex field, and one slider per HSV component. Each slider's track is
+    painted with the colours it leads to, and its thumb with the one it is on; see AccentColorDialog.
 
     Sliders rather than a colour wheel because a wheel needs custom touch handling to be usable, while three seek bars
     are accessible, work with a screen reader, and let someone land on an exact value.
@@ -47,13 +48,13 @@
 
     <SeekBar
         android:id="@+id/accent_hue"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/ColourSlider"
         android:max="360" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_vertical"
         android:labelFor="@+id/accent_saturation"
         android:text="@string/accent_colour_saturation"
         android:textColor="?attr/colorOnSurfaceVariant"
@@ -61,13 +62,13 @@
 
     <SeekBar
         android:id="@+id/accent_saturation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/ColourSlider"
         android:max="100" />
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/spacing_vertical"
         android:labelFor="@+id/accent_brightness"
         android:text="@string/accent_colour_brightness"
         android:textColor="?attr/colorOnSurfaceVariant"
@@ -75,7 +76,6 @@
 
     <SeekBar
         android:id="@+id/accent_brightness"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        style="@style/ColourSlider"
         android:max="100" />
 </LinearLayout>

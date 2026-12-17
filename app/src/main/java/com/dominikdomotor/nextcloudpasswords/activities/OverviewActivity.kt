@@ -329,7 +329,7 @@ class OverviewActivity : BaseActivity() {
         var unlocking = false
         dialog
             .title(R.string.e2e_unlock_required)
-            .content(content)
+            .scrollingContent(content)
             .button(R.string.cancel) { viewModel.dismissPassphrasePrompt() }
             // Stays open on a wrong passphrase so the error lands on the field the user is looking at.
             .button(R.string.unlock, dismissOnClick = false) {
