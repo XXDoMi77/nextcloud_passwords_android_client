@@ -31,6 +31,10 @@
     <dimen name="spacing_dialog_body_alone">20dp</dimen>
     <dimen name="radius_group">20dp</dimen>
     <dimen name="radius_item">4dp</dimen>
+    <!-- Between the rows of a grouped block that is built by hand rather than by a list with a divider. -->
+    <dimen name="list_group_gap">2dp</dimen>
+    <!-- The outline of a field that a reviewed change would alter, against the 1dp of the others. -->
+    <dimen name="changed_field_outline">2dp</dimen>
 
     <!-- The platform's minimum comfortable touch target. -->
     <dimen name="touch_target_minimum">48dp</dimen>

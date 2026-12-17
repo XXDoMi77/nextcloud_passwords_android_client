@@ -27,6 +27,8 @@ data class Settings(
     @SerializedName("floatingSearchButton") var floatingSearchButton: Boolean = true,
     /** The views the password list offers beside "All", the one it opens on, and whether their row is on top. */
     @SerializedName("passwordViews") var passwordViews: List<PasswordView> = PasswordViews.OPTIONAL,
+    /** How many rounds of new views this choice has been offered; see [PasswordViews.addedSince]. */
+    @SerializedName("passwordViewsRevision") var passwordViewsRevision: Int = 0,
     @SerializedName("defaultPasswordView") var defaultPasswordView: PasswordView = PasswordView.ALL,
     @SerializedName("passwordViewsAtTop") var passwordViewsAtTop: Boolean = false,
     /** Whether the list opens on the view it was left on instead, and which view that was. */

@@ -61,8 +61,11 @@ welcome.
 - **Creating from autofill:** where no entry matches, the suggestion list offers "Create login". It opens
   the create sheet with the site, its address, the username typed so far and a generated password, and
   saving it fills the form.
-- **Saving from autofill:** "Save" in the system's prompt after signing in somewhere opens the new
-  login in the app's editor to check before it is stored.
+- **Saving from autofill:** "Save" in the system's prompt after signing in somewhere asks whether
+  the login is a change to an entry there already is or a new one, and opens it in the app's editor
+  to check before it is stored, with the fields a change would alter marked.
+- **Passkeys (trial):** on Android 14 and later the app can keep a website's passkey on the password
+  entry for that site and sign in with it.
 - **Offline caching:** passwords and favicons are stored AES-256-GCM encrypted with a key held in
   the Android Keystore, and are readable without a connection. A password created offline is kept on
   the device, marked as waiting, and uploaded with the next sync.

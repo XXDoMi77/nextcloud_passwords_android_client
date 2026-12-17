@@ -12,6 +12,7 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
 import com.google.android.material.color.MaterialColors
 import java.text.DateFormat
 import java.util.Date
@@ -127,6 +128,7 @@ class PasswordDetailsController(
             setEndIconOnClickListener { pickFolder() }
         }
 
+        addPasskey(fields, password)
         configureTags(fields, entry)
 
         val editable = listOf(label, username, secret, url, notes)
@@ -175,6 +177,13 @@ class PasswordDetailsController(
             setEndIconContentDescription(R.string.tags_choose)
             setEndIconOnClickListener { pick() }
         }
+    }
+
+    /** Says that the entry carries a passkey, which nothing else on the card would show: its field is a hidden one. */
+    private fun addPasskey(fields: LinearLayout, password: Password) {
+        val passkey = PasskeyFields.read(password.customFields) ?: return
+        val day = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(passkey.created))
+        addField(fields, R.string.passkey, activity.getString(R.string.passkey_row_details, passkey.rpId, day), copyLabel = null)
     }
 
     /** When the entry was made and last changed, in small print under everything else. */

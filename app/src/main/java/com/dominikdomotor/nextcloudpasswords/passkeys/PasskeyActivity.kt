@@ -55,6 +55,7 @@ abstract class PasskeyActivity : BaseActivity() {
         lifecycleScope.launch {
             // Started by the system, possibly into a fresh process that has read nothing yet.
             storageManager.load()
+            store.adoptDeviceOnlyPasskeys()
             handle()
         }
     }

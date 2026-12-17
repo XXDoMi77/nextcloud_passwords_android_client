@@ -1,5 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import com.dominikdomotor.nextcloudpasswords.passkeys.Passkey
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
 import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
@@ -100,6 +102,24 @@ class PasswordViewsTest {
         assertEquals(listOf(one, two), PasswordViews.filter(tagged, PasswordView.TAGS))
         assertEquals(listOf(two), PasswordViews.filter(tagged, PasswordView.TAGS, tag = "blue"))
         assertEquals(emptyList<Password>(), PasswordViews.filter(tagged, PasswordView.TAGS, tag = "gone"))
+    }
+
+    @Test
+    fun `a view added later is switched on once for a choice made before it`() {
+        val before = listOf(PasswordView.FAVORITES, PasswordView.TRASH)
+        assertEquals(
+            listOf(PasswordView.FAVORITES, PasswordView.PASSKEYS, PasswordView.TRASH),
+            PasswordViews.addedSince(0, before),
+        )
+        assertEquals(before, PasswordViews.addedSince(PasswordViews.REVISION, before))
+    }
+
+    @Test
+    fun `the passkeys view holds the entries that carry one`() {
+        val passkey = Passkey(id = "aWQ", rpId = "example.org", privateKey = "a2V5")
+        val with = Password(id = "with", customFields = PasskeyFields.write("", passkey)!!)
+        val without = Password(id = "without", customFields = "[{\"label\":\"PIN\",\"type\":\"text\",\"value\":\"1\"}]")
+        assertEquals(listOf(with), PasswordViews.filter(listOf(with, without), PasswordView.PASSKEYS))
     }
 
     @Test

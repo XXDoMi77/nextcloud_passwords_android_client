@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.managers
 
+import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.GF
 import com.dominikdomotor.nextcloudpasswords.autofill.HintWords
@@ -243,6 +244,11 @@ constructor(
                     .filterNot { it in settings.autofillUsernameWords }
             settings.autofillUsernameWords = settings.autofillUsernameWords + missing
             settings.autofillWordsRevision = HintWords.REVISION
+            writeData()
+        }
+        if (settings.passwordViewsRevision < PasswordViews.REVISION) {
+            settings.passwordViews = PasswordViews.addedSince(settings.passwordViewsRevision, settings.passwordViews)
+            settings.passwordViewsRevision = PasswordViews.REVISION
             writeData()
         }
     }

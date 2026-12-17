@@ -106,6 +106,7 @@ class StoredDocumentShapeTest {
               passwordLength: kotlin.Int
               passwordViews: kotlin.collections.List<com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView>
               passwordViewsAtTop: kotlin.Boolean
+              passwordViewsRevision: kotlin.Int
               pendingLoginServer: kotlin.String
               rememberPasswordView: kotlin.Boolean
               server: kotlin.String

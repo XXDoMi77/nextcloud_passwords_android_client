@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
 import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
@@ -13,6 +14,23 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 object PasswordViews {
     /** The views that can be switched off. [PasswordView.ALL] cannot: it is the list. */
     val OPTIONAL: List<PasswordView> = PasswordView.entries - PasswordView.ALL
+
+    /**
+     * Raised whenever a view is added, with the new view listed under the number it replaced.
+     *
+     * The chosen views are stored as a list, so a view added later is in nobody's list and would stay switched off
+     * for everyone who installed the app before it existed, with nothing to tell them it is there. Each round is
+     * therefore switched on once for an existing choice. Switched off again afterwards, it stays off.
+     */
+    const val REVISION = 1
+
+    private val ADDED_SINCE = mapOf(0 to listOf(PasswordView.PASSKEYS))
+
+    /** [chosen] with the views that arrived since [revision] switched on. */
+    fun addedSince(revision: Int, chosen: List<PasswordView?>): List<PasswordView> {
+        val arrived = (revision until REVISION).flatMap { ADDED_SINCE[it].orEmpty() }
+        return OPTIONAL.filter { it in chosen || it in arrived }
+    }
 
     /** The server's ratings for a password that is outdated or a duplicate, and for one that is known to be broken. */
     private const val STATUS_WEAKENED = 1
@@ -37,6 +55,8 @@ object PasswordViews {
             // One still waiting to be uploaded has not been rated, and not rated is not the same as weak.
             PasswordView.WEAK -> passwords.filter { it.status == STATUS_WEAKENED || it.status == STATUS_INSECURE }
             PasswordView.TAGS -> passwords.filter { if (tag == null) it.tags.isNotEmpty() else tag in it.tags }
+            // Read off the entry like the rest: a passkey is a hidden field of the entry for its site.
+            PasswordView.PASSKEYS -> passwords.filter { PasskeyFields.read(it.customFields) != null }
             PasswordView.TRASH -> trash
         }
 

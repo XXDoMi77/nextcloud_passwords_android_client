@@ -15,13 +15,22 @@ import java.text.DateFormat
 import java.util.Date
 
 /**
- * The passkeys kept on this device: which site, which account, since when, and a way to delete one.
+ * The account's passkeys: which site, which account, since when, and a way to delete one.
  *
  * A passkey is otherwise invisible. It is made in a sheet the system shows over a browser and used the same way,
  * so without this list there would be no telling what is stored here.
  */
 object PasskeysDialog {
-    fun show(activity: Activity, store: PasskeyStore, onChanged: () -> Unit) {
+    /**
+     * @param delete takes the passkey off its entry and reports whether the server went along; the entry is the
+     *   caller's to change, with the scope it runs such things in
+     */
+    fun show(
+        activity: Activity,
+        store: PasskeyStore,
+        delete: (Passkey, done: (deleted: Boolean) -> Unit) -> Unit,
+        onChanged: () -> Unit,
+    ) {
         val dialog = AppDialog(activity).title(R.string.passkeys)
         val passkeys = store.all().sortedWith(compareBy({ it.rpId }, { it.userName }))
         val list =
@@ -33,10 +42,19 @@ object PasskeysDialog {
             list.addView(
                 row(activity, passkey) {
                     confirmDelete(activity, passkey) {
-                        store.remove(passkey)
-                        onChanged()
-                        dialog.dismiss()
-                        show(activity, store, onChanged)
+                        delete(passkey) { deleted ->
+                            if (deleted) {
+                                onChanged()
+                                dialog.dismiss()
+                                show(activity, store, delete, onChanged)
+                            } else {
+                                AppDialog(activity)
+                                    .title(R.string.passkey_delete_title)
+                                    .message(R.string.passkey_delete_failed)
+                                    .button(R.string.close)
+                                    .showCompact()
+                            }
+                        }
                     }
                 }
             )

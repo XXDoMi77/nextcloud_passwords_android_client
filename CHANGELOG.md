@@ -18,10 +18,19 @@ pre-release tag means the line is still settling and belongs on a testing track.
   create sheet.
 - A password's details say when it was created and last changed.
 - **Passkeys, as a trial.** On Android 14 and later the app can be chosen as the place a
-  website's passkey is saved, and signs you in with it afterwards. Before a passkey is made or
-  used the app lock is asked for, or the phone's own lock where no app lock is set. Passkeys
-  are listed under Settings, Security, where one can be deleted. For now they stay on the
-  device and are not synced, and only websites in a known browser are served, not apps.
+  website's passkey is saved, and signs you in with it afterwards. A passkey is kept on the
+  password entry for its site, in a hidden field, so it is encrypted, synced and shared with
+  that entry. A list asks which entry it belongs to: the site's entries first, a search through
+  all the others, and a new entry as the last choice. Before a passkey is made or used the app
+  lock is asked for, or the phone's own lock where no app lock is set. A "Passkeys" view lists
+  the entries that carry one, and Settings, Security lists the passkeys themselves, where one
+  can be deleted. Only websites in a known browser are served for now, not apps.
+- **Updating a password from autofill.** "Save" in the system's prompt no longer always makes a
+  new entry. A list asks whether the login is a change to an entry there already is: the
+  entries for that site or app, a search through all the others, or a new entry. The chosen
+  entry then opens as it would be after the change, with the changed fields marked and what
+  they held before, to be saved or closed. An entry found through the search also gets the
+  site's address, so it is offered there next time.
 
 ### Changed
 

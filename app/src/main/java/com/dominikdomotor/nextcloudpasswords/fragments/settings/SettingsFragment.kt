@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.settings
 
+import com.dominikdomotor.nextcloudpasswords.data.ApiResult
 import android.os.Build
 import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyStore
 import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeysDialog
@@ -318,10 +319,24 @@ class SettingsFragment : Fragment(), BackHandler {
             else resources.getQuantityString(R.plurals.passkeys_count, count, count)
     }
 
+    private fun showPasskeysDialog(view: View) {
+        val scope = viewLifecycleOwner.lifecycleScope
+        scope.launch {
+            // Passkeys from the first trial sat in files on the device; they are moved onto entries on the way in.
+            passkeyStore.adoptDeviceOnlyPasskeys()
+            PasskeysDialog.show(
+                requireActivity(),
+                passkeyStore,
+                delete = { passkey, done -> scope.launch { done(passkeyStore.remove(passkey) is ApiResult.Success) } },
+                onChanged = { renderPasskeys(view) },
+            )
+        }
+    }
+
     private fun setUpSecuritySection(view: View) {
         view.findViewById<ConstraintLayout>(R.id.passkeysSetting).apply {
             visibility = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) View.VISIBLE else View.GONE
-            setOnClickListener { PasskeysDialog.show(requireActivity(), passkeyStore) { renderPasskeys(view) } }
+            setOnClickListener { showPasskeysDialog(view) }
         }
         renderPasskeys(view)
         view.findViewById<ConstraintLayout>(R.id.appLockSetting).setOnClickListener { showAppLockDialog() }

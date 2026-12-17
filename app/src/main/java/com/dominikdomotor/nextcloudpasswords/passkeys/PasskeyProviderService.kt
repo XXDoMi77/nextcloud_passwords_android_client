@@ -21,8 +21,14 @@ import androidx.credentials.provider.CredentialProviderService
 import androidx.credentials.provider.ProviderClearCredentialStateRequest
 import androidx.credentials.provider.PublicKeyCredentialEntry
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.managers.StorageManager
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
 /**
  * Answers the system's credential picker: "could you save a passkey here?" and "which passkeys have you for this
@@ -35,6 +41,14 @@ import javax.inject.Inject
 @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
 class PasskeyProviderService : CredentialProviderService() {
     @Inject lateinit var store: PasskeyStore
+    @Inject lateinit var storageManager: StorageManager
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
 
     override fun onBeginCreateCredentialRequest(
         request: BeginCreateCredentialRequest,
@@ -54,7 +68,15 @@ class PasskeyProviderService : CredentialProviderService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<BeginGetCredentialResponse, GetCredentialException>,
     ) {
-        val entries =
+        scope.launch {
+            // Asked by the system, possibly in a process that has read nothing yet: the passkeys are on the
+            // password entries, and those have to be loaded before any can be offered.
+            storageManager.load()
+            callback.onResult(BeginGetCredentialResponse.Builder().setCredentialEntries(entriesFor(request)).build())
+        }
+    }
+
+    private fun entriesFor(request: BeginGetCredentialRequest) =
             request.beginGetCredentialOptions.filterIsInstance<BeginGetPublicKeyCredentialOption>().flatMap { option ->
                 val options = WebAuthn.parseRequest(option.requestJson) ?: return@flatMap emptyList()
                 store.matching(options).map { passkey ->
@@ -68,8 +90,6 @@ class PasskeyProviderService : CredentialProviderService() {
                         .build()
                 }
             }
-        callback.onResult(BeginGetCredentialResponse.Builder().setCredentialEntries(entries).build())
-    }
 
     /** Signing out of a site leaves its passkey where it is; there is no session here to forget. */
     override fun onClearCredentialStateRequest(

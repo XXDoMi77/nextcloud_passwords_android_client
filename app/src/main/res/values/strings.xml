@@ -345,15 +345,31 @@
     <string name="passkeys">Passkeys</string>
     <string name="passkeys_empty_short">None saved yet</string>
     <plurals name="passkeys_count">
-        <item quantity="one">%d passkey on this device</item>
-        <item quantity="other">%d passkeys on this device</item>
+        <item quantity="one">%d passkey</item>
+        <item quantity="other">%d passkeys</item>
     </plurals>
-    <string name="passkeys_empty">A passkey you save in Nextcloud Passwords from a browser appears here. For now passkeys are kept on this device only and are not synced.</string>
-    <string name="passkeys_local_only">Kept on this device only and not synced for now. Uninstalling the app or clearing its data deletes them.</string>
+    <string name="passkeys_empty">A passkey you save in Nextcloud Passwords from a browser appears here. It is kept on the password entry for its site and syncs with it.</string>
+    <string name="passkeys_local_only">Each is kept on the password entry for its site and syncs with it. Deleting that entry deletes the passkey.</string>
     <string name="passkey_row_details">%1$s · since %2$s</string>
     <string name="passkey_delete_for">Delete the passkey for %1$s, %2$s</string>
     <string name="passkey_delete_title">Delete passkey?</string>
     <string name="passkey_delete_confirm">Delete passkey</string>
-    <string name="passkey_delete_message">The passkey for %1$s (%2$s) is deleted from this device. You can no longer sign in with it; the site still lists it until you remove it there.</string>
+    <string name="passkey_delete_message">The passkey for %1$s (%2$s) is deleted from its entry on all your devices. You can no longer sign in with it; the site still lists it until you remove it there.</string>
     <string name="settings_keywords_passkeys">passkey passkeys webauthn fido passwordless credential</string>
+    <string name="passkey">Passkey</string>
+    <string name="passkey_delete_failed">The passkey could not be deleted. Check the connection and try again.</string>
+    <string name="passkey_entry_title">Save passkey</string>
+    <string name="passkey_entry_message">Where should the passkey for %1$s (%2$s) be kept?</string>
+    <string name="entry_chooser_new">New entry</string>
+    <string name="save_login_title">Save login</string>
+    <string name="save_login_message">Is the login for %1$s (%2$s) a change to one of these entries?</string>
+    <string name="save_login_no_username">no user name</string>
+    <string name="update_password">Update password</string>
+    <string name="field_changed_from">Changed, was: %1$s</string>
+    <string name="field_change_was_empty">empty</string>
+    <string name="field_changed_password">New password</string>
+    <string name="entry_chooser_search">Search all entries</string>
+    <string name="entry_chooser_search_hint">Name, user name or address</string>
+    <string name="save_login_message_none">No entry matches the login for %1$s (%2$s). Save it as a new entry, or search for the entry it belongs to.</string>
+    <string name="entry_chooser_back">Back</string>
 </resources>
