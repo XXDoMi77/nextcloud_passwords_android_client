@@ -3,4 +3,6 @@
     <!-- Marks which password a favicon ImageView is currently showing, so a slow decode that
          finishes after the row was recycled does not paint the wrong icon. -->
     <item name="favicon_password_id" type="id" />
+    <!-- The dates line under a password's details, made in code. -->
+    <item name="password_dates" type="id" />
 </resources>

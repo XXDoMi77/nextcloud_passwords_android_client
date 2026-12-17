@@ -65,9 +65,11 @@ class TagsOnEntryTest {
                         app.type(app.fieldWithHint(app.string(R.string.label)), label)
                         app.type(app.fieldWithHint(app.string(R.string.password)), SECRET)
                         choose(tick = listOf(first))
+                        app.clickOnAnyWindow(R.id.imageButtonStarCreate)
                         app.clickDescription(app.string(R.string.save_password))
                         val created = waitForStored(label) { it.id.isNotEmpty() && it.tags == listOf(made.getValue(first)) }
                         assertTrue("The new password never came back carrying the tag.", created != null)
+                        assertTrue("The star given while creating did not reach the server.", created!!.favorite)
                         assertEquals(listOf(made.getValue(first)), serverTags(api, created!!.id))
                         created.id
                     }
@@ -76,6 +78,7 @@ class TagsOnEntryTest {
                     assertTrue("The create sheet did not close.", app.waitUntil { app.dialogRoot() == null })
                     openEntry(label)
                     assertEquals(first, app.fieldWithHint(app.string(R.string.password_view_tags)).text.toString())
+                    assertTrue("The details do not say when the entry was made.", app.findOnAnyWindow(R.id.password_dates) != null)
                     choose(tick = listOf(first, second))
                     assertTrue(
                         "The server never had the second tag alone on the password.",

@@ -334,4 +334,8 @@
     <string name="custom_field_type_url">Link</string>
     <string name="tags_none">No tags</string>
     <string name="tags_choose">Choose tags</string>
+    <string name="password_status_duplicate">This password is used for another entry as well</string>
+    <string name="password_status_outdated">This password has not been changed for a long time</string>
+    <string name="password_status_breached">This password is on a list of leaked passwords</string>
+    <string name="password_dates">Created %1$s\nLast changed %2$s</string>
 </resources>

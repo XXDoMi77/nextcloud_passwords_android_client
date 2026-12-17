@@ -21,6 +21,21 @@ enum class PasswordStatus(@param:ColorRes val colorResId: Int, @param:StringRes 
     PENDING(R.color.password_status_pending, R.string.password_waiting_for_upload);
 
     companion object {
+        /**
+         * Why the server rated a password the way it did, where it said.
+         *
+         * The rating alone leaves "weakened" meaning either of two things that call for different remedies, and the
+         * server sends which one in [statusCode]. An unknown code falls back to what the rating says.
+         */
+        @StringRes
+        fun explanationFor(status: Int, statusCode: String): Int =
+            when (statusCode) {
+                "DUPLICATE" -> R.string.password_status_duplicate
+                "OUTDATED" -> R.string.password_status_outdated
+                "BREACHED" -> R.string.password_status_breached
+                else -> from(status).explanationResId
+            }
+
         fun from(status: Int): PasswordStatus =
             when (status) {
                 0 -> SECURE

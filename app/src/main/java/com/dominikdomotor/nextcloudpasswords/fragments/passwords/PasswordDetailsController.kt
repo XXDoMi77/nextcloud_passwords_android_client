@@ -11,6 +11,10 @@ import android.view.View
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
+import android.widget.TextView
+import com.google.android.material.color.MaterialColors
+import java.text.DateFormat
+import java.util.Date
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.dominikdomotor.nextcloudpasswords.R
@@ -136,6 +140,8 @@ class PasswordDetailsController(
             PasswordShareController(activity, actions, uiMessageManager).addSection(password, fields)
         }
 
+        addDates(fields, password)
+
         dialog.setContentView(view)
         dialog.openAtHeightFor(actions.settings)
         dialog.show()
@@ -169,6 +175,25 @@ class PasswordDetailsController(
             setEndIconContentDescription(R.string.tags_choose)
             setEndIconOnClickListener { pick() }
         }
+    }
+
+    /** When the entry was made and last changed, in small print under everything else. */
+    private fun addDates(fields: LinearLayout, password: Password) {
+        // An entry still waiting to be uploaded has neither yet.
+        if (password.created <= 0) return
+        val format = DateFormat.getDateInstance(DateFormat.MEDIUM)
+        val day = { seconds: Int -> format.format(Date(seconds * MILLIS_PER_SECOND)) }
+        val changed = password.edited.takeIf { it > 0 } ?: password.created
+        fields.addView(
+            TextView(activity).apply {
+                id = R.id.password_dates
+                text = activity.getString(R.string.password_dates, day(password.created), day(changed))
+                textSize = DATES_TEXT_SIZE
+                setTextColor(MaterialColors.getColor(this, com.google.android.material.R.attr.colorOnSurfaceVariant))
+                val side = resources.getDimensionPixelSize(R.dimen.spacing_horizontal)
+                setPadding(side, side / 2, side, side)
+            }
+        )
     }
 
     private fun configureUrlAction(url: EditorField) {
@@ -294,7 +319,8 @@ class PasswordDetailsController(
             // its own, so "not uploaded yet" never reads as a verdict on the password.
             if (status == PasswordStatus.PENDING) setImageResource(R.drawable.icon_cloud_upload_24)
             setColorFilter(color(status.colorResId))
-            setOnClickListener { uiMessageManager.show(status.explanationResId, UiMessageDuration.LONG) }
+            val explanation = PasswordStatus.explanationFor(password.status, password.statusCode)
+            setOnClickListener { uiMessageManager.show(explanation, UiMessageDuration.LONG) }
         }
         // Said once on opening as well: the icon alone would be easy to miss.
         if (status == PasswordStatus.PENDING) uiMessageManager.show(status.explanationResId, UiMessageDuration.LONG)
@@ -354,6 +380,8 @@ class PasswordDetailsController(
 
     private companion object {
         const val NOTES_MIN_LINES = 3
+        const val DATES_TEXT_SIZE = 12f
+        const val MILLIS_PER_SECOND = 1000L
     }
 }
 

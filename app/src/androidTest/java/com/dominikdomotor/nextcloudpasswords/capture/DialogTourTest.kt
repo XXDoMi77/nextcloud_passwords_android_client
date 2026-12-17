@@ -22,6 +22,8 @@ import com.dominikdomotor.nextcloudpasswords.dataclasses.AppLockKind
 import com.dominikdomotor.nextcloudpasswords.dataclasses.PasswordView
 import com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeMode
 import com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeSeedSource
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
+import com.dominikdomotor.nextcloudpasswords.fragments.passwords.TagPicker
 import com.dominikdomotor.nextcloudpasswords.fragments.settings.AccentColorDialog
 import com.dominikdomotor.nextcloudpasswords.fragments.settings.AppLockDialog
 import com.dominikdomotor.nextcloudpasswords.fragments.settings.AppearanceDialog
@@ -114,6 +116,13 @@ class DialogTourTest {
                 },
             "remembered-empty" to { a -> AutofillRememberedDialog.show(a, emptyList()) {} },
             "chrome-autofill" to { a -> ChromeAutofillDialog.show(a) },
+            "tag-picker" to
+                { a ->
+                    val tags =
+                        listOf("Arbeit" to "#d93025", "Privat" to "#188038", "Banken und Versicherungen" to "#0082c9")
+                            .mapIndexed { index, (name, color) -> Tag(id = "tag$index", label = name, color = color) }
+                    TagPicker(a) { tags }.show(listOf("tag1")) {}
+                },
             // From here on, the confirmations written inline in the screens, rebuilt from their strings.
             "app-lock-current" to
                 { a ->

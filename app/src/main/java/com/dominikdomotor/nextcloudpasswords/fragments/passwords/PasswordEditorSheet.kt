@@ -69,6 +69,18 @@ class PasswordEditorSheet(
                 setImageResource(R.drawable.icon_check_24)
                 contentDescription = activity.getString(R.string.save_password)
             }
+        var favorite = initial?.favorite == true
+        view.findViewById<ImageButton>(R.id.imageButtonStarCreate).apply {
+            setColorFilter(androidx.core.content.ContextCompat.getColor(activity, R.color.favorite_star))
+            val render = {
+                setImageResource(if (favorite) R.drawable.icon_star_filled_24 else R.drawable.icon_star_outline_24)
+            }
+            render()
+            setOnClickListener {
+                favorite = !favorite
+                render()
+            }
+        }
         val closeButton =
             view.findViewById<ImageButton>(R.id.imageButtonCloseRow).apply {
                 // "Cancel", not "Close": leaving here discards what was typed.
@@ -221,6 +233,7 @@ class PasswordEditorSheet(
                             notes = notes.text.toString(),
                             customFields = customFields.serialized(),
                             folder = selectedFolderId,
+                            favorite = favorite,
                             tags = selectedTags,
                         ),
                         SaveOutcome { created -> if (created) dialog.dismissIfAttached() else setSaving(false) },

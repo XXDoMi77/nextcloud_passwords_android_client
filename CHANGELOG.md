@@ -14,9 +14,13 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **Tags on a password.** A password shows its tags, and tapping them opens a list of the
   account's tags to tick, each with its colour. The create sheet has the same field. Tags are
   still made and renamed in the web interface.
+- A new password can be made a favourite straight away, with a star on the create sheet.
+- A password's details say when it was created and last changed.
 
 ### Changed
 
+- The shield on a password's details now says why the server rated it down: used for another
+  entry as well, not changed for a long time, or on a list of leaked passwords.
 - **Colour picker.** The three sliders of the accent colour picker have thicker, rounded tracks that
   show the colours they lead to, and a round thumb filled with the colour it is on.
 - Dialogs on a tablet are no longer stretched across the whole screen.

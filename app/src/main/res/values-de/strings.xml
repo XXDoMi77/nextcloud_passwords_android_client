@@ -332,4 +332,8 @@
     <string name="custom_field_type_url">Link</string>
     <string name="tags_none">Keine Tags</string>
     <string name="tags_choose">Tags wählen</string>
+    <string name="password_status_duplicate">Dieses Passwort wird auch für einen anderen Eintrag verwendet</string>
+    <string name="password_status_outdated">Dieses Passwort wurde lange nicht geändert</string>
+    <string name="password_status_breached">Dieses Passwort steht auf einer Liste bekannt gewordener Passwörter</string>
+    <string name="password_dates">Erstellt am %1$s\nZuletzt geändert am %2$s</string>
 </resources>
