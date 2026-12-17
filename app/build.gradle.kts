@@ -32,8 +32,8 @@ android {
         // versionName is semantic. versionCode is the same version written as one number: the major version,
         // then the minor and the patch with two digits each, so 1.1.0 is 10100. A code is spent the moment Play
         // sees it, and deleting the release does not hand it back, so a second upload needs the next patch.
-        versionCode = 10100
-        versionName = "1.1.0"
+        versionCode = 10200
+        versionName = "1.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

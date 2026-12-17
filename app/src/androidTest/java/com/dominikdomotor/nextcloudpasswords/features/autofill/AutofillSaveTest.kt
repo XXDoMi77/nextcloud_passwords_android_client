@@ -107,7 +107,12 @@ class AutofillSaveTest {
                 val password = sheet.string(R.string.password)
                 assertTrue(
                     "The review of the change never opened.",
-                    sheet.waitUntil { sheet.shownTextOnAnyWindow(sheet.string(R.string.update_password)) },
+                    // The fields as well as the title: the title is up a moment before the sheet has taken over
+                    // from the list that is closing, and a field read in between is not found.
+                    sheet.waitUntil {
+                        sheet.shownTextOnAnyWindow(sheet.string(R.string.update_password)) &&
+                            runCatching { sheet.fieldWithHint(sheet.string(R.string.label)) }.isSuccess
+                    },
                 )
                 assertEquals("The entry lost its name.", label, sheet.fieldWithHint(sheet.string(R.string.label)).text.toString())
                 assertEquals(SECRET, sheet.fieldWithHint(password).text.toString())

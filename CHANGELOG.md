@@ -3,7 +3,7 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
-## Unreleased
+## 1.2.0
 
 ### Added
 
