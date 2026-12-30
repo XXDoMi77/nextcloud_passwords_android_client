@@ -116,6 +116,9 @@ class StoreScreenshotsTest {
             app.showKeyboard(app.fieldOf(R.id.password_search_input))
             camera.shoot("03-search")
 
+            // As after a touch: driven by calls and not by taps, the card would open with a focus ring on its first
+            // button, which nobody who tapped the row would see.
+            InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
             openEntry(app, detail)
             app.waitForDialog()
             // The card opens with the password masked; the picture is of an entry being read.
