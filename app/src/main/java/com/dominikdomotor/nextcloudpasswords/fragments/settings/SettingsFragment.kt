@@ -150,6 +150,9 @@ class SettingsFragment : Fragment(), BackHandler {
         view.findViewById<TextView>(R.id.appearanceSettingDescription).text =
             getString(R.string.theme_setting_description, getString(modeLabel), getString(sourceLabel))
 
+        view.findViewById<TextView>(R.id.languageSettingDescription).text =
+            LanguageDialog.chosen()?.name ?: getString(R.string.appearance_mode_system)
+
         val lockOn = settings.appLockKind != AppLockKind.NONE
         view
             .findViewById<TextView>(R.id.appLockSettingDescription)
@@ -300,6 +303,9 @@ class SettingsFragment : Fragment(), BackHandler {
         view.bindSwitch(R.id.excludeSimilarCharactersSettingSwitch) { s, on -> s.excludeSimilarCharacters = on }
         view.findViewById<ConstraintLayout>(R.id.accentColourSetting).setOnClickListener { showAccentColourDialog() }
         view.findViewById<ConstraintLayout>(R.id.appearanceSetting).setOnClickListener { showAppearanceDialog() }
+        view.findViewById<ConstraintLayout>(R.id.languageSetting).setOnClickListener {
+            LanguageDialog.show(requireActivity())
+        }
 
         // Not bindSwitch: this one regenerates the palette and restarts the activity, which a plain settings write
         // does not do.

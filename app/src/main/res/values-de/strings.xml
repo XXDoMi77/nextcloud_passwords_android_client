@@ -367,4 +367,6 @@
     <string name="passkey_saved_message_replaced">Der neue Passkey für %1$s hat den alten bei diesem Eintrag ersetzt:</string>
     <string name="passkey_saved_title">Passkey gespeichert</string>
     <string name="passkey_saved_message">Der Passkey für %1$s liegt bei diesem Eintrag:</string>
+    <string name="language_setting">Sprache</string>
+    <string name="settings_keywords_language">sprache englisch deutsch english language übersetzung</string>
 </resources>

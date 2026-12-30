@@ -369,4 +369,6 @@
     <string name="passkey_saved_message_replaced">The new passkey for %1$s replaced the old one on this entry:</string>
     <string name="passkey_saved_title">Passkey saved</string>
     <string name="passkey_saved_message">The passkey for %1$s is kept with this entry:</string>
+    <string name="language_setting">Language</string>
+    <string name="settings_keywords_language">language english german deutsch locale translation</string>
 </resources>

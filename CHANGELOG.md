@@ -5,6 +5,12 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ## Unreleased
 
+### Added
+
+- **Language.** The app's language can be chosen in the settings, apart from the phone's: English,
+  German, or following the system as before. On Android 13 and later it is the same choice the
+  system's own per-app language setting shows.
+
 ### Changed
 
 - A password's details show when it was created and last changed with the time, to the second,
