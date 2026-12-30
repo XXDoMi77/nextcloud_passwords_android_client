@@ -97,6 +97,19 @@ class PasskeyFieldsTest {
     }
 
     @Test
+    fun `an entry whose passkey for the account the site does not know of can be replaced`() {
+        val account = passkey.copy(userHandle = "dXNlcg")
+        val dead = entry("https://example.org", "erin", PasskeyFields.write("", account.copy(id = "ZGVhZA"))!!)
+        val known = entry("https://example.org", "erin", PasskeyFields.write("", account.copy(id = "a25vd24"))!!)
+        val otherAccount =
+            entry("https://example.org", "frank", PasskeyFields.write("", account.copy(id = "b3RoZXI", userHandle = "b3RoZXI"))!!)
+        assertEquals(
+            listOf(dead),
+            PasskeyFields.replaceable(account, known = listOf("a25vd24"), entries = listOf(dead, known, otherAccount)),
+        )
+    }
+
+    @Test
     fun `the entries to choose from are the site's, whatever their user name`() {
         val mine = entry("https://example.org", "erin")
         val other = entry("https://example.org", "erin@example.org")

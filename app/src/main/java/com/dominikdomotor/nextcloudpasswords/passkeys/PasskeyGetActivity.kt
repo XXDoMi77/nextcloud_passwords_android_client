@@ -57,6 +57,7 @@ class PasskeyGetActivity : PasskeyActivity() {
             )
             setResult(RESULT_OK, answer)
             finish()
+            store.markUsed(passkey)
         }
     }
 

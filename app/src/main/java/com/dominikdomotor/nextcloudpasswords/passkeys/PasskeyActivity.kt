@@ -57,6 +57,8 @@ abstract class PasskeyActivity : BaseActivity() {
             storageManager.load()
             store.adoptDeviceOnlyPasskeys()
             handle()
+            // A passkey made earlier may still be waiting for the server, if the app has not been opened since.
+            store.uploadSoon()
         }
     }
 

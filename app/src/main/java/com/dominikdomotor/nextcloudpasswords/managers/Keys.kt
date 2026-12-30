@@ -22,6 +22,9 @@ object Keys {
     /** One file per password that was created here and has not reached the server yet. */
     const val PENDING_PASSWORDS_DIRECTORY: String = "pending_passwords"
 
+    /** One file per passkey that is waiting to be put on its entry on the server. */
+    const val PENDING_PASSKEYS_DIRECTORY: String = "pending_passkeys"
+
     /** One file per passkey kept on this device. */
     const val PASSKEYS_DIRECTORY: String = "passkeys"
 

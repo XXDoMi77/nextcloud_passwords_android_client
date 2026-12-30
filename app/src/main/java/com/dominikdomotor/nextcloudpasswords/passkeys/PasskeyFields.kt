@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.passkeys
 
+import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.data.CustomField
 import com.dominikdomotor.nextcloudpasswords.data.CustomFields
 import com.dominikdomotor.nextcloudpasswords.data.Domains
@@ -56,6 +57,25 @@ object PasskeyFields {
     }
 
     /**
+     * The entries holding a passkey for the same account on the same site that the site does not know of.
+     *
+     * When saving a passkey goes wrong after it was kept here - the site timed out or refused it - the site never
+     * took it in, and trying again makes a second one. A site lists the passkeys it knows for an account when it asks
+     * for a new one ([known]), so one of the account's passkeys that is not on that list is one the site has never
+     * seen, and its entry is the place for the new one, replacing it.
+     */
+    fun replaceable(passkey: Passkey, known: List<String>, entries: List<Password>): List<Password> =
+        entries.filter { entry ->
+            val held = read(entry.customFields) ?: return@filter false
+            entry.editable &&
+                !entry.trashed &&
+                held.rpId == passkey.rpId &&
+                held.userHandle.isNotEmpty() &&
+                held.userHandle == passkey.userHandle &&
+                held.id !in known
+        }
+
+    /**
      * Every entry [passkey] could be put on: those for its site that can be edited and have no passkey yet.
      *
      * Wider than [entryFor] on purpose. This is the list a person chooses from, and the account's name on the site
@@ -68,6 +88,23 @@ object PasskeyFields {
                 servesSite(entry.url, passkey.rpId) &&
                 read(entry.customFields) == null
         }
+
+    /**
+     * An entry of its own for [passkey], with [password] as its password.
+     *
+     * The server takes no entry without a password, and a random one nobody knows is the honest filler for an
+     * account that signs in by passkey: it is not a way in, and it is ready for the day the site asks to have a
+     * password set.
+     */
+    fun newEntry(passkey: Passkey, password: String): Password =
+        Password(
+            label = passkey.rpName.ifBlank { passkey.rpId },
+            username = passkey.userName,
+            password = password,
+            url = "https://${passkey.rpId}",
+            folder = Folder.ROOT_ID,
+            customFields = write("", passkey).orEmpty(),
+        )
 
     /** Whether an entry with [url] is for the site a passkey of [rpId] signs in to. */
     fun servesSite(url: String, rpId: String): Boolean {

@@ -10,7 +10,6 @@ import androidx.credentials.exceptions.CreateCredentialUnknownException
 import androidx.credentials.provider.PendingIntentHandler
 import androidx.lifecycle.lifecycleScope
 import com.dominikdomotor.nextcloudpasswords.R
-import com.dominikdomotor.nextcloudpasswords.data.ApiResult
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.FaviconStore
 import com.dominikdomotor.nextcloudpasswords.ui.EntryChooser
@@ -55,13 +54,14 @@ class PasskeyCreateActivity : PasskeyActivity() {
                     privateKey = WebAuthn.encode(credential.keys.private.encoded),
                     created = System.currentTimeMillis(),
                 )
-            chooseEntry(passkey) { entry ->
+            chooseEntry(passkey, options.excluded) { entry ->
               lifecycleScope.launch {
                 // Kept before the site hears of it: a passkey the site knows and nobody holds is the worse half.
-                // So a passkey that could not be kept is one the site is never told about.
-                if (store.add(passkey, entry) is ApiResult.Failure) {
-                    return@launch refuse("The passkey could not be saved with your passwords.")
-                }
+                // So a passkey that could not be kept is one the site is never told about. Kept on this device,
+                // that is, which takes no time; the site is not made to wait for the server as well.
+                val kept =
+                    store.keep(passkey, entry)
+                        ?: return@launch refuse("The passkey could not be saved with your passwords.")
                 val answer = Intent()
                 PendingIntentHandler.setCreateCredentialResponse(
                     answer,
@@ -70,7 +70,12 @@ class PasskeyCreateActivity : PasskeyActivity() {
                     ),
                 )
                 setResult(RESULT_OK, answer)
+                // Said by a screen of its own, which stays while this one goes: the site gets its answer when this
+                // closes, and the page says nothing of where the passkey went.
+                val replaced = entry != null && PasskeyFields.read(entry.customFields) != null
+                startActivity(PasskeySavedActivity.intent(this@PasskeyCreateActivity, kept, passkey.rpId, replaced))
                 finish()
+                store.uploadSoon()
               }
             }
         }
@@ -83,20 +88,21 @@ class PasskeyCreateActivity : PasskeyActivity() {
      * the user name an entry was saved under. An entry that does not look like the site's can still be searched
      * for, and a new entry is always the last choice.
      */
-    private fun chooseEntry(passkey: Passkey, then: (Password?) -> Unit) {
-        val suggested = store.suggestedEntry(passkey)
-        val candidates = store.candidates(passkey).sortedByDescending { it.id == suggested?.id }
+    private fun chooseEntry(passkey: Passkey, known: List<String>, then: (Password?) -> Unit) {
+        // An entry with a passkey for this account that the site never took in comes first: choosing it replaces
+        // that passkey, rather than leaving a second, dead one beside the new one.
+        val stale = store.replaceable(passkey, known)
+        val suggested = stale.firstOrNull() ?: store.suggestedEntry(passkey)
+        val candidates = (stale + store.candidates(passkey)).sortedByDescending { it.id == suggested?.id }
         val others = store.attachable() - candidates.toSet()
         if (candidates.isEmpty() && others.isEmpty()) return then(null)
+        val account = passkey.userName.ifEmpty { passkey.userDisplayName }
         EntryChooser.show(
             this,
             FaviconBinder(faviconStore, lifecycleScope),
             R.string.passkey_entry_title,
-            getString(
-                R.string.passkey_entry_message,
-                passkey.rpId,
-                passkey.userName.ifEmpty { passkey.userDisplayName },
-            ),
+            if (stale.isEmpty()) getString(R.string.passkey_entry_message, passkey.rpId, account)
+            else getString(R.string.passkey_entry_message_stale, passkey.rpId, account, stale.first().label),
             candidates,
             others,
             onCancelled = { refuse() },

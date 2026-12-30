@@ -343,7 +343,6 @@
     <string name="passkey_verify_use">Sign in to %1$s with your passkey</string>
     <string name="passkey_provider_subtitle">Passkeys kept with your passwords</string>
     <string name="passkeys">Passkeys</string>
-    <string name="passkey_row_details">%1$s · since %2$s</string>
     <string name="passkey_delete_title">Delete passkey?</string>
     <string name="passkey_delete_confirm">Delete passkey</string>
     <string name="passkey_delete_message">The passkey for %1$s (%2$s) is deleted from its entry on all your devices. You can no longer sign in with it; the site still lists it until you remove it there.</string>
@@ -362,4 +361,12 @@
     <string name="entry_chooser_search_hint">Name, user name or address</string>
     <string name="save_login_message_none">No entry matches the login for %1$s (%2$s). Save it as a new entry, or search for the entry it belongs to.</string>
     <string name="entry_chooser_back">Back</string>
+    <string name="passkey_entry_message_stale">Where should the passkey for %1$s (%2$s) be kept?\n\nThe entry “%3$s” already has a passkey for this account that the site does not know, probably from an attempt that failed. Choosing that entry replaces it.</string>
+    <string name="passkey_row_made">Made %1$s</string>
+    <string name="passkey_row_first_used">First used %1$s</string>
+    <string name="passkey_row_not_used">Not used to sign in yet</string>
+    <string name="passkey_row_waiting">Waiting to be saved on the server</string>
+    <string name="passkey_saved_message_replaced">The new passkey for %1$s replaced the old one on this entry:</string>
+    <string name="passkey_saved_title">Passkey saved</string>
+    <string name="passkey_saved_message">The passkey for %1$s is kept with this entry:</string>
 </resources>

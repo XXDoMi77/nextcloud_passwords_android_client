@@ -80,6 +80,12 @@ object EntryChooser {
             .showCompact()
     }
 
+    /** Puts [message] and under it [entry], as the one row of a block, into [content]: an entry to see, not to pick. */
+    fun showEntry(activity: Activity, content: LinearLayout, favicons: FaviconBinder, message: String, entry: Password) {
+        content.addView(message(content.context, message))
+        content.addGroup(listOf(entryRow(activity, content, favicons, entry)))
+    }
+
     /** Every entry in [all], narrowed by what is typed: by name, user name or address. */
     private fun search(
         activity: Activity,

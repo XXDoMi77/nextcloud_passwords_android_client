@@ -9,6 +9,19 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 - A password's details show when it was created and last changed with the time, to the second,
   not only the day.
+- Saving a passkey no longer makes the website wait for the Nextcloud server. The passkey is kept
+  on the device first, the website gets its answer at once, and the upload follows in the
+  background; until it is through, the passkey's details say it is waiting. A card then
+  confirms that the passkey was saved and shows the entry it is on; it closes by itself after
+  ten seconds.
+- A passkey's details say when it was made and when it first signed in.
+
+### Fixed
+
+- A passkey that a website never took in, because saving it failed on the website's side, no
+  longer piles up beside the one that works. Asking for a new passkey for that account offers the
+  entry with the dead one first, and choosing it replaces it. And since only a working passkey
+  ever signs in, "not used to sign in yet" marks the one that can go.
 
 ## 1.2.0
 

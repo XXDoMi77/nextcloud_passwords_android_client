@@ -1,5 +1,8 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
+import com.dominikdomotor.nextcloudpasswords.passkeys.Passkey
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
@@ -44,6 +47,7 @@ constructor(
     private val faviconDownloader: FaviconDownloader,
     private val e2eSessionManager: E2eSessionManager,
     private val pendingPasswords: PendingPasswordStore,
+    private val pendingPasskeys: PendingPasskeyStore,
 ) {
     val passwords: StateFlow<List<Password>> = storageManager.passwords
     val folders: StateFlow<List<Folder>> = storageManager.folders
@@ -136,6 +140,10 @@ constructor(
             storageManager.refreshPendingPasswords()
             return it
         }
+
+        // After the pull, unlike the queued passwords: each goes onto an entry, and whether that entry is still
+        // there is only known from a fresh list.
+        uploadPendingPasskeys()
 
         // Folders, shares and the server's theme are supporting data: report their failure but keep the
         // passwords we got.
@@ -275,6 +283,58 @@ constructor(
                 }
         }
 
+    /**
+     * Puts [password] in the upload queue without trying the server first, and returns it as it is now listed.
+     *
+     * For a caller that cannot wait for a server: the entry exists on this device at once and goes up with the
+     * next [sync].
+     */
+    fun queue(password: Password): Password =
+        pendingPasswords.add(password).also { storageManager.refreshPendingPasswords() }
+
+    /** Whether anything made on this device is still waiting to be uploaded. */
+    fun hasQueued(): Boolean = pendingPasswords.all().isNotEmpty() || pendingPasskeys.all().isNotEmpty()
+
+    /** A passkey waiting for an entry on the server, by the passkey's id, or null when none does. */
+    fun waitingPasskey(passkeyId: String): WaitingPasskey? = pendingPasskeys.find(passkeyId)
+
+    /** Queues [passkey] for [entry], where it is listed from now on; it goes up with the next [sync]. */
+    fun queue(passkey: Passkey, entry: Password) {
+        pendingPasskeys.add(passkey, entry.id)
+        storageManager.refreshPendingPasswords()
+    }
+
+    /** Takes a passkey out of the queue: it was deleted before it ever reached the server. */
+    fun dropWaitingPasskey(passkeyId: String) {
+        pendingPasskeys.remove(passkeyId)
+        storageManager.refreshPendingPasswords()
+    }
+
+    /**
+     * Puts the passkeys that were made without waiting for the server onto their entries.
+     *
+     * An entry that is gone or can no longer be edited is no reason to lose a passkey a site already knows: it
+     * gets an entry of its own instead. Anything else the server refuses stays queued, like a queued password.
+     */
+    private suspend fun uploadPendingPasskeys() {
+        val waiting = pendingPasskeys.all().ifEmpty { return }
+        var madeEntries = false
+        for (item in waiting) {
+            val entry = storageManager.passwords.value.firstOrNull { it.id == item.entry && it.editable }
+            val fields = entry?.let { PasskeyFields.write(it.customFields, item.passkey) }
+            val result =
+                if (entry == null || fields == null) {
+                    upload(PasskeyFields.newEntry(item.passkey, PasswordGenerator.generate(settings.value)))
+                        .onSuccess { madeEntries = true }
+                } else {
+                    updatePassword(entry.copy(customFields = fields))
+                }
+            if (result.isSuccess) pendingPasskeys.remove(item.passkey.id)
+            else if (result.failureOrNull()?.reason == FailureReason.NETWORK) break
+        }
+        if (madeEntries) pullPasswords() else storageManager.refreshPendingPasswords()
+    }
+
     private suspend fun upload(password: Password): ApiResult<Unit> {
         val payload = e2eSessionManager.encrypt(password.copy(hash = sha1(password.password)))
         // Tags and the star go along only when there are any: the server's defaults are "none" for both.
@@ -323,6 +383,7 @@ constructor(
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .onSuccess {
                 passwordChanges.incrementAndGet()
+                pendingPasskeys.settle(password)
                 storageManager.replacePassword(password)
                 carryAcrossIfShared(password)
             }

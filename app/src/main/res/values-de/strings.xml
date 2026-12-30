@@ -341,7 +341,6 @@
     <string name="passkey_verify_use">Mit deinem Passkey bei %1$s anmelden</string>
     <string name="passkey_provider_subtitle">Passkeys bei deinen Passwörtern</string>
     <string name="passkeys">Passkeys</string>
-    <string name="passkey_row_details">%1$s · seit %2$s</string>
     <string name="passkey_delete_title">Passkey löschen?</string>
     <string name="passkey_delete_confirm">Passkey löschen</string>
     <string name="passkey_delete_message">Der Passkey für %1$s (%2$s) wird auf allen deinen Geräten von seinem Eintrag gelöscht. Du kannst dich damit nicht mehr anmelden; die Seite führt ihn weiter, bis du ihn dort entfernst.</string>
@@ -360,4 +359,12 @@
     <string name="entry_chooser_search_hint">Name, Benutzername oder Adresse</string>
     <string name="save_login_message_none">Kein Eintrag passt zum Login für %1$s (%2$s). Speichere ihn als neuen Eintrag oder suche den Eintrag, zu dem er gehört.</string>
     <string name="entry_chooser_back">Zurück</string>
+    <string name="passkey_entry_message_stale">Wo soll der Passkey für %1$s (%2$s) liegen?\n\nDer Eintrag „%3$s“ hat für dieses Konto schon einen Passkey, den die Seite nicht kennt, vermutlich von einem fehlgeschlagenen Versuch. Wählst du diesen Eintrag, wird er ersetzt.</string>
+    <string name="passkey_row_made">Erstellt %1$s</string>
+    <string name="passkey_row_first_used">Zuerst benutzt %1$s</string>
+    <string name="passkey_row_not_used">Noch nicht zum Anmelden benutzt</string>
+    <string name="passkey_row_waiting">Wartet darauf, auf dem Server gespeichert zu werden</string>
+    <string name="passkey_saved_message_replaced">Der neue Passkey für %1$s hat den alten bei diesem Eintrag ersetzt:</string>
+    <string name="passkey_saved_title">Passkey gespeichert</string>
+    <string name="passkey_saved_message">Der Passkey für %1$s liegt bei diesem Eintrag:</string>
 </resources>

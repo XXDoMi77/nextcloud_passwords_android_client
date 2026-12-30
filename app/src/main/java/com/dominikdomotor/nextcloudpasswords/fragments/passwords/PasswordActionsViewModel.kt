@@ -89,6 +89,12 @@ constructor(
         }
     }
 
+    /** Whether the passkey with this id is still only on this device, waiting for the server. */
+    fun passkeyWaits(passkeyId: String): Boolean = repository.waitingPasskey(passkeyId) != null
+
+    /** Deletes a passkey that never reached the server, which is all there is to deleting it. */
+    fun dropWaitingPasskey(passkeyId: String) = repository.dropWaitingPasskey(passkeyId)
+
     fun passwordsSnapshot() = repository.passwords.value
 
     fun tagsSnapshot() = repository.tags.value

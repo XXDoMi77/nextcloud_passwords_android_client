@@ -187,9 +187,25 @@ class PasswordDetailsController(
      */
     private fun addPasskey(fields: LinearLayout, entry: Entry) {
         val passkey = PasskeyFields.read(entry.value.customFields) ?: return
-        val day = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(passkey.created))
-        val row =
-            addField(fields, R.string.passkey, activity.getString(R.string.passkey_row_details, passkey.rpId, day), copyLabel = null)
+        // To the second, and whether it has ever signed in: two passkeys made a moment apart, one of them never
+        // taken in by the site, are told apart by nothing else.
+        val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM)
+        val waits = actions.passkeyWaits(passkey.id)
+        val details =
+            listOfNotNull(
+                    passkey.rpId,
+                    activity.getString(R.string.passkey_row_made, format.format(Date(passkey.created))),
+                    if (passkey.firstUsed == 0L) activity.getString(R.string.passkey_row_not_used)
+                    else activity.getString(R.string.passkey_row_first_used, format.format(Date(passkey.firstUsed))),
+                    activity.getString(R.string.passkey_row_waiting).takeIf { waits },
+                )
+                .joinToString("\n")
+        val row = addField(fields, R.string.passkey, details, copyLabel = null)
+        row.input.apply {
+            // Lines of facts rather than one value: it wraps instead of running off the side.
+            isSingleLine = false
+            maxLines = PASSKEY_ROW_LINES
+        }
         if (!entry.value.editable) return
         row.action.apply {
             visibility = View.VISIBLE
@@ -208,7 +224,14 @@ class PasswordDetailsController(
                     .button(R.string.cancel)
                     .button(R.string.passkey_delete_confirm, destructive = true) {
                         val without = PasskeyFields.write(entry.value.customFields, null) ?: return@button
-                        actions.update(entry.change { it.copy(customFields = without) })
+                        // One the server never had is deleted by taking it out of the queue; there is nothing
+                        // to change on the server.
+                        if (actions.passkeyWaits(passkey.id)) {
+                            actions.dropWaitingPasskey(passkey.id)
+                            entry.change { it.copy(customFields = without) }
+                        } else {
+                            actions.update(entry.change { it.copy(customFields = without) })
+                        }
                         fields.removeView(row.action.parent as View)
                     }
                     .showCompact()
@@ -428,3 +451,5 @@ class PasswordDetailsController(
 private operator fun <T> List<T>.component4(): T = this[3]
 
 private operator fun <T> List<T>.component5(): T = this[4]
+
+private const val PASSKEY_ROW_LINES = 5

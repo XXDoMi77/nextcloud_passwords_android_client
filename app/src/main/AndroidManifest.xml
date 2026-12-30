@@ -170,6 +170,11 @@
             android:theme="@style/Theme.NextcloudPasswords.Overlay"
             tools:targetApi="34" />
         <activity
+            android:name=".passkeys.PasskeySavedActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.NextcloudPasswords.Overlay" />
+        <activity
             android:name=".passkeys.PasskeyGetActivity"
             android:excludeFromRecents="true"
             android:exported="false"

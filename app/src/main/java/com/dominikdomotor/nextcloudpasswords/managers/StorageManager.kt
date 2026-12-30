@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.managers
 
+import com.dominikdomotor.nextcloudpasswords.data.PendingPasskeyStore
 import com.dominikdomotor.nextcloudpasswords.data.PasswordViews
 import android.util.Base64
 import com.dominikdomotor.nextcloudpasswords.GF
@@ -34,6 +35,7 @@ class StorageManager
 constructor(
     private val encryptedFileManager: EncryptedFileManager,
     private val pendingPasswords: PendingPasswordStore,
+    private val pendingPasskeys: PendingPasskeyStore,
 ) {
     private val lock = Any()
     private var data: Data = Data()
@@ -256,10 +258,12 @@ constructor(
     private fun publish() {
         // What is waiting to be uploaded is listed with everything else: it can be read, filled and edited like any
         // other entry, it just has not been given a place on the server yet.
+        // And a passkey waiting to be uploaded is on its entry already, for the same reason.
         val waiting = pendingPasswords.all()
+        val held = pendingPasskeys.onto(data.passwords)
         _passwords.value =
-            if (waiting.isEmpty()) data.passwords
-            else (data.passwords + waiting).sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
+            if (waiting.isEmpty()) held
+            else (held + waiting).sortedWith(compareBy(Collator.getInstance(Locale.getDefault())) { it.label })
         _folders.value = data.folders
         _shares.value = data.shares
         _tags.value = data.tags

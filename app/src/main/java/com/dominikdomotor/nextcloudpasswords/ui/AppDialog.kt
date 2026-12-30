@@ -1,5 +1,13 @@
 package com.dominikdomotor.nextcloudpasswords.ui
 
+import androidx.core.graphics.ColorUtils
+import android.view.animation.LinearInterpolator
+import android.view.accessibility.AccessibilityManager
+import android.view.Gravity
+import android.graphics.drawable.InsetDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ClipDrawable
+import android.animation.ObjectAnimator
 import android.app.Activity
 import android.app.Dialog
 import android.graphics.Color
@@ -121,6 +129,48 @@ class AppDialog(private val activity: Activity) {
     }
 
     /**
+     * Adds a button that closes the dialog, and that the dialog presses by itself after [afterMillis].
+     *
+     * For a dialog that only says something and asks nothing. The button fills from its leading edge while the
+     * time runs, which says both that the dialog will go and that it can be sent away sooner. Somebody who has
+     * asked the system for more time gets it, and with a screen reader, which has to read the dialog out first,
+     * nothing closes by itself at all.
+     */
+    fun closingButton(@StringRes label: Int, afterMillis: Int) = apply {
+        button(label)
+        val button = buttonRow.getChildAt(buttonRow.childCount - 1) as MaterialButton
+        val accessibility = activity.getSystemService(AccessibilityManager::class.java)
+        if (accessibility.isTouchExplorationEnabled) return@apply
+        val time =
+            accessibility
+                .getRecommendedTimeoutMillis(
+                    afterMillis,
+                    AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS,
+                )
+                .toLong()
+        val fill =
+            ClipDrawable(
+                GradientDrawable().apply {
+                    cornerRadius = button.resources.displayMetrics.heightPixels.toFloat()
+                    setColor(ColorUtils.setAlphaComponent(button.currentTextColor, COUNTDOWN_FILL_ALPHA))
+                },
+                Gravity.START,
+                ClipDrawable.HORIZONTAL,
+            )
+        // Inset like the button's own shape, which is drawn short of the view's top and bottom.
+        button.foreground = InsetDrawable(fill, 0, button.insetTop, 0, button.insetBottom)
+        dialog.setOnShowListener {
+            ObjectAnimator.ofInt(fill, "level", 0, CLIP_LEVEL_FULL).apply {
+                duration = time
+                interpolator = LinearInterpolator()
+                start()
+            }
+            // Not at the animation's end: with animations switched off that end is at once.
+            button.postDelayed({ dismiss() }, time)
+        }
+    }
+
+    /**
      * Adds the reset button, beside the title and as an icon rather than a word.
      *
      * Not in the button row because it is not one of the row's answers - it changes the dialog's contents and leaves
@@ -227,3 +277,8 @@ class AppDialog(private val activity: Activity) {
 fun Dialog.dismissIfAttached() {
     if (window?.decorView?.isAttachedToWindow == true) dismiss()
 }
+
+private const val COUNTDOWN_FILL_ALPHA = 0x38
+
+/** The level at which a clip drawable shows all of itself. */
+private const val CLIP_LEVEL_FULL = 10_000
