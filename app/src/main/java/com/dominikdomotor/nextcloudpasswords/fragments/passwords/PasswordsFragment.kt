@@ -228,6 +228,8 @@ class PasswordsFragment : Fragment(), BackHandler {
                 }
                 launch { viewModel.isRefreshing.collect(binding.passwordsSyncIndicator::setVisible) }
                 launch { viewModel.views.collect(::renderViews) }
+                launch { viewModel.viewCounts.collect { renderViewCounts() } }
+                launch { viewModel.shown.collect(::renderShown) }
                 launch { viewModel.tagRow.collect(::renderTags) }
                 launch { viewModel.floatingSearch.collect { renderSearchButton() } }
             }
@@ -249,11 +251,11 @@ class PasswordsFragment : Fragment(), BackHandler {
                 val chip = layoutInflater.inflate(R.layout.password_view_chip, group, false) as Chip
                 chip.id = View.generateViewId()
                 chip.tag = view
-                chip.setText(view.label)
                 chip.setOnClickListener { viewModel.show(view) }
                 group.addView(chip)
             }
         }
+        renderViewCounts()
         group.children.forEach { (it as Chip).isChecked = it.tag == views.showing }
         // The row is wider than the screen once every view is offered, and the chosen one should not be off it.
         group.children
@@ -291,6 +293,27 @@ class PasswordsFragment : Fragment(), BackHandler {
         }
         group.children.forEach { (it as Chip).isChecked = (it.tag as Pair<*, *>).first == tagRow?.picked }
         binding.passwordTagsScroll.setVisible(tags.isNotEmpty())
+    }
+
+    /** Writes each view's name on its chip, with how many passwords it lists once that is known. */
+    private fun renderViewCounts() {
+        val counts = viewModel.viewCounts.value
+        binding.passwordViews.children.forEach { chip ->
+            val view = chip.tag as PasswordView
+            val name = getString(view.label)
+            (chip as Chip).text = counts[view]?.let { getString(R.string.view_with_count, name, it) } ?: name
+        }
+    }
+
+    /** The line above the list: how many passwords there are, or how many of them the list is narrowed to. */
+    private fun renderShown(shown: PasswordsViewModel.Shown) {
+        binding.passwordsCount.text =
+            if (shown.listed == shown.all) {
+                resources.getQuantityString(R.plurals.password_count, shown.all, shown.all)
+            } else {
+                resources.getQuantityString(R.plurals.password_count_shown, shown.all, shown.listed, shown.all)
+            }
+        binding.passwordsCount.setVisible(shown.visible && shown.all > 0)
     }
 
     /** A trashed password is not opened: it can be put back, or removed for good. */

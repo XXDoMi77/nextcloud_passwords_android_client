@@ -1,5 +1,8 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.Dispatchers
+import com.dominikdomotor.nextcloudpasswords.data.PasswordCounts
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -117,6 +120,31 @@ constructor(
                 PasswordSearch.filter(PasswordViews.filter(passwords, views.showing, trash, tagRow?.picked), query)
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
+
+    /** How many passwords each offered view lists, for its chip. */
+    val viewCounts: StateFlow<Map<PasswordView, Int>> =
+        combine(repository.passwords, repository.trash, views, repository.settings) { passwords, trash, views, settings
+                ->
+                if (settings.showCounts) PasswordCounts.perView(passwords, trash, views.offered) else emptyMap()
+            }
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
+
+    /** How many passwords the list shows, and out of how many: the two differ while a view or a search narrows it. */
+    data class Shown(val listed: Int, val all: Int, val visible: Boolean)
+
+    val shown: StateFlow<Shown> =
+        combine(items, repository.passwords, repository.trash, views, repository.settings) {
+                items,
+                passwords,
+                trash,
+                views,
+                settings ->
+                // The trash is no part of the passwords, so it is counted against itself.
+                val all = if (views.showing == PasswordView.TRASH) trash.size else passwords.size
+                Shown(items.size, all, settings.showCounts)
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), Shown(0, 0, false))
 
     init {
         // Cold-start and return-to-foreground syncing is handled by ForegroundSyncCoordinator, so

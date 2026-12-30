@@ -20,6 +20,8 @@ data class Settings(
     @SerializedName("similarCharacters") var similarCharacters: String = DEFAULT_SIMILAR_CHARACTERS,
     @SerializedName("expandBottomSheet") var expandBottomSheet: Boolean = true,
     @SerializedName("animateSearchResults") var animateSearchResults: Boolean = true,
+    /** Whether the lists say how many passwords they hold, above them and on each view's chip. */
+    @SerializedName("showCounts") var showCounts: Boolean = true,
     /**
      * Whether the password list is searched from a floating button, within reach of the thumb, and has no title
      * bar; off puts the search back in a title bar.

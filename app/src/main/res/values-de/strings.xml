@@ -369,4 +369,17 @@
     <string name="passkey_saved_message">Der Passkey für %1$s liegt bei diesem Eintrag:</string>
     <string name="language_setting">Sprache</string>
     <string name="settings_keywords_language">sprache englisch deutsch english language übersetzung</string>
+    <string name="view_with_count">%1$s (%2$d)</string>
+    <plurals name="password_count_shown">
+        <item quantity="one">%1$d von %2$d Passwort</item>
+        <item quantity="other">%1$d von %2$d Passwörtern</item>
+    </plurals>
+    <plurals name="folder_count">
+        <item quantity="one">%d Ordner</item>
+        <item quantity="other">%d Ordner</item>
+    </plurals>
+    <string name="counts_joined">%1$s · %2$s</string>
+    <string name="settings_keywords_counts">anzahl zahl wie viele passwörter ordner gesamt</string>
+    <string name="show_counts">Anzahl anzeigen</string>
+    <string name="show_counts_description">Zeigt, wie viele Passwörter eine Liste oder Ansicht enthält. Ordnerzeilen und die Summen unten behalten ihre Zahlen.</string>
 </resources>

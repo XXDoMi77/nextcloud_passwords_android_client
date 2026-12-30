@@ -40,6 +40,20 @@
         app:trackColor="@android:color/transparent"
         app:trackCornerRadius="2dp" />
 
+    <TextView
+        android:id="@+id/folders_count"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/spacing_horizontal"
+        android:paddingTop="6dp"
+        android:paddingEnd="@dimen/spacing_horizontal"
+        android:paddingBottom="2dp"
+        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textSize="13sp"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/path_scroll" />
+
     <com.dominikdomotor.nextcloudpasswords.ui.PullToRefreshLayout
         android:id="@+id/folders_pull_refresh"
         android:layout_width="0dp"
@@ -47,7 +61,7 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/path_scroll">
+        app:layout_constraintTop_toBottomOf="@id/folders_count">
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/folders_list"

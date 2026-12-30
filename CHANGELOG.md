@@ -7,6 +7,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Added
 
+- **Counts.** A line above the password list says how many passwords there are, or how many of
+  them a view or a search has narrowed the list to. Each view's chip carries its number, the
+  folder screen says what the open folder holds, and the settings give the totals for the account.
+  "Show counts" in the settings turns the line and the chip numbers off.
 - **A "Passkey" tag.** Every password that carries a passkey gets the tag "Passkey", and loses it
   when the passkey is deleted. The passkey itself is in a field other clients do not show, so the
   tag is how the Nextcloud web interface and other apps can list these passwords. The tag is made
@@ -17,6 +21,7 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Changed
 
+- A folder's number of passwords now includes those in the folders inside it.
 - A password's details show when it was created and last changed with the time, to the second,
   not only the day.
 - Saving a passkey no longer makes the website wait for the Nextcloud server. The passkey is kept

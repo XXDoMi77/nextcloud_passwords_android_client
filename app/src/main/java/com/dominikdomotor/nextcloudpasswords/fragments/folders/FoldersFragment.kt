@@ -111,6 +111,17 @@ class FoldersFragment : Fragment(), BackHandler {
                         } }
                 }
                 launch { viewModel.breadcrumbs.collect(::renderBreadcrumbs) }
+                launch {
+                    viewModel.holds.collect { holds ->
+                        binding.foldersCount.setVisible(holds.visible)
+                        binding.foldersCount.text =
+                            getString(
+                                R.string.counts_joined,
+                                resources.getQuantityString(R.plurals.folder_count, holds.folders, holds.folders),
+                                resources.getQuantityString(R.plurals.password_count, holds.passwords, holds.passwords),
+                            )
+                    }
+                }
                 launch { faviconStore.updates.collect(adapter::notifyFaviconChanged) }
                 launch { viewModel.isRefreshing.collect(binding.foldersSyncIndicator::setVisible) }
             }

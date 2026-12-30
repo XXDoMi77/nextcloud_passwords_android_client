@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.folders
 
+import com.dominikdomotor.nextcloudpasswords.data.PasswordCounts
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -54,18 +55,34 @@ constructor(
 
     val items: StateFlow<List<FolderListItem>> =
         combine(repository.folders, repository.passwords, _currentFolderId) { folders, passwords, currentId ->
+                val counts = PasswordCounts.perFolder(folders, passwords)
                 buildList {
                     folders
                         .filter { FolderTree.isChildOf(it, currentId) }
-                        .forEach { folder ->
-                            add(FolderListItem.FolderRow(folder, passwords.count { it.folder == folder.id }))
-                        }
+                        .forEach { folder -> add(FolderListItem.FolderRow(folder, counts[folder.id] ?: 0)) }
                     passwords.filter { it.folder == currentId }.forEach { add(FolderListItem.PasswordRow(it)) }
                 }
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())
 
     /** Root-to-current folder chain, used to render the breadcrumb trail. */
+    /** What the folder being shown holds: the folders directly in it, and the passwords in it and below. */
+    data class Holds(val folders: Int, val passwords: Int, val visible: Boolean)
+
+    val holds: StateFlow<Holds> =
+        combine(repository.folders, repository.passwords, _currentFolderId, repository.settings) {
+                folders,
+                passwords,
+                currentId,
+                settings ->
+                Holds(
+                    folders.count { FolderTree.isChildOf(it, currentId) },
+                    PasswordCounts.within(folders, passwords, currentId),
+                    settings.showCounts,
+                )
+            }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), Holds(0, 0, false))
+
     val breadcrumbs: StateFlow<List<Folder>> =
         combine(repository.folders, _currentFolderId) { folders, currentId -> FolderTree.pathTo(folders, currentId) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyList())

@@ -16,7 +16,9 @@ import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.reportFailure
 import dagger.hilt.android.lifecycle.HiltViewModel
 import jakarta.inject.Inject
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -58,6 +60,12 @@ constructor(
 
     /** Where the labels for the remembered entries come from; the ids on disk mean nothing on their own. */
     fun passwordsForDisplay() = storageManager.passwords.value
+
+    /** The account's passwords and folders, counted; it follows every sync. */
+    val totals: Flow<Pair<Int, Int>> =
+        combine(storageManager.passwords, storageManager.folders) { passwords, folders ->
+            passwords.size to folders.size
+        }
 
     /** Decodes on a miss, so callers keep it off the main thread. */
     fun faviconFor(passwordId: String) = faviconStore.peek(passwordId)

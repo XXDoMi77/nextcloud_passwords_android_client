@@ -88,7 +88,17 @@ class SettingsFragment : Fragment(), BackHandler {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.settings.collect { render(view, it) }
+                launch { viewModel.settings.collect { render(view, it) } }
+                launch {
+                    viewModel.totals.collect { (passwords, folders) ->
+                        view.findViewById<TextView>(R.id.accountCounts).text =
+                            getString(
+                                R.string.counts_joined,
+                                resources.getQuantityString(R.plurals.password_count, passwords, passwords),
+                                resources.getQuantityString(R.plurals.folder_count, folders, folders),
+                            )
+                    }
+                }
             }
         }
     }
@@ -111,6 +121,7 @@ class SettingsFragment : Fragment(), BackHandler {
         view.findViewById<SwitchCompat>(R.id.expandBottomSheetSettingSwitch).isChecked = settings.expandBottomSheet
         view.findViewById<SwitchCompat>(R.id.animateSearchResultsSettingSwitch).isChecked =
             settings.animateSearchResults
+        view.findViewById<SwitchCompat>(R.id.showCountsSettingSwitch).isChecked = settings.showCounts
         view.findViewById<SwitchCompat>(R.id.excludeSimilarCharactersSettingSwitch).isChecked =
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
@@ -312,6 +323,7 @@ class SettingsFragment : Fragment(), BackHandler {
         view.bindSwitchRow(R.id.tintedTextSettingSwitch) { enabled -> applyAppearance { it.tintedText = enabled } }
         view.bindSwitch(R.id.expandBottomSheetSettingSwitch) { s, on -> s.expandBottomSheet = on }
         view.bindSwitch(R.id.animateSearchResultsSettingSwitch) { s, on -> s.animateSearchResults = on }
+        view.bindSwitch(R.id.showCountsSettingSwitch) { s, on -> s.showCounts = on }
     }
 
     private fun setUpSecuritySection(view: View) {

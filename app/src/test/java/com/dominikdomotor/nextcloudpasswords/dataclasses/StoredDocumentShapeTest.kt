@@ -111,6 +111,7 @@ class StoredDocumentShapeTest {
               rememberPasswordView: kotlin.Boolean
               server: kotlin.String
               serverThemeColor: kotlin.String
+              showCounts: kotlin.Boolean
               similarCharacters: kotlin.String
               themeMode: com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeMode
               themeSeedSource: com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeSeedSource
