@@ -3,6 +3,13 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
+## Unreleased
+
+### Changed
+
+- A password's details show when it was created and last changed with the time, to the second,
+  not only the day.
+
 ## 1.2.0
 
 ### Added

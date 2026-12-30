@@ -220,7 +220,8 @@ class PasswordDetailsController(
     private fun addDates(fields: LinearLayout, password: Password) {
         // An entry still waiting to be uploaded has neither yet.
         if (password.created <= 0) return
-        val format = DateFormat.getDateInstance(DateFormat.MEDIUM)
+        // To the second: two entries made a moment apart, one by a retry, are told apart by nothing else.
+        val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.MEDIUM)
         val day = { seconds: Int -> format.format(Date(seconds * MILLIS_PER_SECOND)) }
         val changed = password.edited.takeIf { it > 0 } ?: password.created
         fields.addView(
