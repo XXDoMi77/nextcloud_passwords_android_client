@@ -33,7 +33,14 @@ class FloatingSearchTest {
                     var fragmentTop = 0
                     app.act(R.id.recyclerview_passwords) { listTop = IntArray(2).also(it::getLocationInWindow)[1] }
                     app.act(R.id.fragment_passwords) { fragmentTop = IntArray(2).also(it::getLocationInWindow)[1] }
-                    assertEquals("The room the title bar took was not given to the list.", fragmentTop, listTop)
+                    // The line that counts the passwords is all that may sit above the list.
+                    var countHeight = 0
+                    app.act(R.id.passwords_count) { countHeight = if (it.isShown) it.height else 0 }
+                    assertEquals(
+                        "The room the title bar took was not given to the list.",
+                        fragmentTop + countHeight,
+                        listTop,
+                    )
                     var statusBar = 0
                     app.act(R.id.fragment_passwords) {
                         statusBar =

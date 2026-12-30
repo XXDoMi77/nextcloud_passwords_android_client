@@ -65,7 +65,9 @@ welcome.
   the login is a change to an entry there already is or a new one, and opens it in the app's editor
   to check before it is stored, with the fields a change would alter marked.
 - **Passkeys (trial):** on Android 14 and later the app can keep a website's passkey on the password
-  entry for that site and sign in with it.
+  entry for that site and sign in with it. The passkey is kept on the device first and uploaded in
+  the background, so the website does not wait for the server, and a card confirms where it went.
+  Entries that carry one get the tag "Passkey", which is how the web interface can list them.
 - **Offline caching:** passwords and favicons are stored AES-256-GCM encrypted with a key held in
   the Android Keystore, and are readable without a connection. A password created offline is kept on
   the device, marked as waiting, and uploaded with the next sync.
@@ -81,6 +83,9 @@ welcome.
   are settings.
 - **Tags and trash:** a password's tags are shown on it and chosen from a list; the Tags view narrows to one tag, and the Trash view restores a deleted password
   or deletes it for good.
+- **Counts:** the password list, each view's chip and the folder screen say how many passwords they
+  hold, a folder counting its subfolders too; a switch turns the numbers off.
+- **Language:** English or German, chosen in the settings apart from the phone's language.
 - **Swipe between tabs:** dragging sideways moves between Folders, Passwords and Settings.
 - **Searchable settings:** a search button at the top of the settings finds a setting by its name,
   its description or a related word.
@@ -96,10 +101,8 @@ welcome.
   common for a server on your own network.
 
 ### Roadmap (Planned Features)
-- View and edit custom fields.
-- Creating tags and assigning them to passwords (they are shown, and set on the web today).
+- Creating and renaming tags (they are assigned in the app, and made on the web today).
 - Share expiry dates.
-- In-app language selection.
 - Passwords API token and 2FA support (only the `PWDv1r1` challenge is implemented today).
 
 ---

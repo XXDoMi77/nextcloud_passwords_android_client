@@ -462,6 +462,7 @@ class SettingsFragment : Fragment(), BackHandler {
                 view.findViewById(R.id.settingsList),
                 view.findViewById(R.id.settingsSearchEmpty),
                 R.id.settingsSearchButton,
+                valueIds = setOf(R.id.accountCounts),
             ) {
                 getString(R.string.settings_search_empty, it)
             }

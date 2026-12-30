@@ -46,6 +46,8 @@ class AppearanceTest {
             fun pickMode(mode: ThemeMode) {
                 screen.click(R.id.appearanceSetting)
                 val label = screen.string(labelFor(mode))
+                // The dialog first: the language row behind it can read the same as a mode does.
+                screen.waitForDialog()
                 assertTrue("The theme dialog never opened.", screen.waitUntil { runCatching { screen.clickExactTextOnTop(label) }.isSuccess })
                 screen.clickButton(screen.string(R.string.save))
                 assertTrue("The mode was not stored.", screen.waitUntil { storage.settings.value.themeMode == mode })

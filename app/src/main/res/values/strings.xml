@@ -381,7 +381,7 @@
         <item quantity="other">%d folders</item>
     </plurals>
     <string name="counts_joined">%1$s · %2$s</string>
-    <string name="settings_keywords_counts">count number how many passwords folders total</string>
+    <string name="settings_keywords_counts">count counts number how many total totals</string>
     <string name="show_counts">Show counts</string>
     <string name="show_counts_description">Say how many passwords a list or a view holds. The folder rows and the totals below keep their numbers.</string>
 </resources>

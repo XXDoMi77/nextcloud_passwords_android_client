@@ -274,6 +274,9 @@ class AppDriver(val scenario: ActivityScenario<out Activity>) {
 
     fun waitForDialog() {
         require(waitUntil { dialogRoot() != null }) { "no dialog appeared" }
+        // A dialog is on screen a moment before it has the focus, and until then "the window a tap would reach"
+        // is still the screen behind it. Not required: a window that never takes the focus is still a dialog.
+        waitUntil { dialogRoot()?.hasWindowFocus() == true }
     }
 
     /**

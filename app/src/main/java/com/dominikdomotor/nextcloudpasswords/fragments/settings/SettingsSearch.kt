@@ -20,6 +20,8 @@ class SettingsSearch(
     private val emptyView: TextView,
     /** A child of the list that is neither a heading nor a row: the button that opens the search. */
     private val skippedId: Int,
+    /** Text views that show a value, not a name: a count of passwords is not what "passwords" is searched for. */
+    private val valueIds: Set<Int> = emptySet(),
     private val emptyText: (String) -> String,
 ) {
     /** Only what this search hid, so rows the screen itself keeps hidden are not brought back by clearing it. */
@@ -76,7 +78,7 @@ class SettingsSearch(
             when (view) {
                 is TextInputLayout -> append(view.hint ?: "").append(' ')
                 is EditText -> Unit
-                is TextView -> append(view.text).append(' ')
+                is TextView -> if (view.id !in valueIds) append(view.text).append(' ')
                 is ViewGroup -> for (index in 0 until view.childCount) collect(view.getChildAt(index))
             }
         }

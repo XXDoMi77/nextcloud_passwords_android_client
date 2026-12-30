@@ -379,7 +379,7 @@
         <item quantity="other">%d Ordner</item>
     </plurals>
     <string name="counts_joined">%1$s · %2$s</string>
-    <string name="settings_keywords_counts">anzahl zahl wie viele passwörter ordner gesamt</string>
+    <string name="settings_keywords_counts">anzahl zahl wie viele gesamt summe</string>
     <string name="show_counts">Anzahl anzeigen</string>
     <string name="show_counts_description">Zeigt, wie viele Passwörter eine Liste oder Ansicht enthält. Ordnerzeilen und die Summen unten behalten ihre Zahlen.</string>
 </resources>
