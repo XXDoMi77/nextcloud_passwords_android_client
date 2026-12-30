@@ -24,6 +24,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Fixed
 
+- A search in the password list no longer stays applied with its search field gone. After the app
+  had been in the background for a while, the list could come back still narrowed to the last
+  search, or empty, with no field to show or clear it. The field now comes back with its text.
 - A passkey that a website never took in, because saving it failed on the website's side, no
   longer piles up beside the one that works. Asking for a new passkey for that account offers the
   entry with the dead one first, and choosing it replaces it. And since only a working passkey

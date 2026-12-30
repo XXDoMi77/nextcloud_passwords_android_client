@@ -83,6 +83,28 @@ class PasswordsFragment : Fragment(), BackHandler {
         observeViewModel()
     }
 
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        showSearchInUse()
+    }
+
+    /**
+     * Shows the search field again when the list is still filtered by what was typed into it.
+     *
+     * The query outlives this view, in the view model, and the field's being open does not: a view made anew, after
+     * the screen was rebuilt behind another app, starts with the field hidden. That left a list narrowed to a few
+     * entries, or to none, with nothing on screen to say why or to undo it. No keyboard comes up with it; the
+     * search was not asked for just now.
+     */
+    private fun showSearchInUse() {
+        val typed = binding.passwordSearchInput.text?.toString().orEmpty()
+        val query = viewModel.query.value.ifEmpty { typed }
+        if (query.isEmpty() || searching) return
+        if (typed != query) binding.passwordSearchInput.setText(query)
+        binding.passwordSearchLayout.visibility = View.VISIBLE
+        renderSearchButton()
+    }
+
     /** Back closes the search field first; otherwise the activity decides. */
     override fun handleBack(): Boolean {
         if (_binding == null || !searching) return false
