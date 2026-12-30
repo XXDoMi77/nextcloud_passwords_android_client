@@ -7,6 +7,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Added
 
+- **A "Passkey" tag.** Every password that carries a passkey gets the tag "Passkey", and loses it
+  when the passkey is deleted. The passkey itself is in a field other clients do not show, so the
+  tag is how the Nextcloud web interface and other apps can list these passwords. The tag is made
+  the first time it is needed; passkeys saved earlier are tagged with the next sync.
 - **Language.** The app's language can be chosen in the settings, apart from the phone's: English,
   German, or following the system as before. On Android 13 and later it is the same choice the
   system's own per-app language setting shows.

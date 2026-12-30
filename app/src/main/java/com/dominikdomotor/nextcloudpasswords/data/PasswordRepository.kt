@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyTag
 import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
 import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
 import com.dominikdomotor.nextcloudpasswords.passkeys.Passkey
@@ -150,6 +151,8 @@ constructor(
         pullFolders()
         pullShares()
         pullTags()
+        // After the tags, which say whether the account has the passkey tag yet and which entries carry it.
+        tagPasskeyEntries()
         pullTrash()
         pullServerTheme()
         return ApiResult.Success(Unit)
@@ -222,6 +225,39 @@ constructor(
         api.request("tag/list", parse = { parseList<Tag>(it) })
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .map { storageManager.setTags(e2eSessionManager.decryptTags(it)) }
+
+    /** Makes a tag; the list of tags is fetched again when it worked, which is where its id comes from. */
+    private suspend fun createTag(label: String, color: String): ApiResult<Unit> {
+        val tag = e2eSessionManager.encrypt(Tag(label = label, color = color))
+        return api.call(
+                "tag/create",
+                "POST",
+                mapOf("label" to tag.label, "color" to tag.color, "cseKey" to tag.cseKey, "cseType" to tag.cseType),
+            )
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .also { if (it.isSuccess) pullTags() }
+    }
+
+    /**
+     * Gives every entry that carries a passkey the passkey tag, making the tag first where the account has none.
+     *
+     * Done here, on every sync, rather than where a passkey is saved: this way it also reaches the passkeys saved
+     * before there was a tag, and those another device made. An entry already tagged costs nothing, and nothing
+     * here may fail a sync: the tag is a convenience, and what did not work is tried again next time.
+     */
+    private suspend fun tagPasskeyEntries() {
+        val entries = storageManager.passwords.value
+        if (PasskeyTag.missingOn(entries, PasskeyTag.find(tags.value)?.id).isEmpty()) return
+        val tag =
+            PasskeyTag.find(tags.value)
+                ?: run {
+                    if (!createTag(PasskeyTag.LABEL, PasskeyTag.COLOR).isSuccess) return
+                    PasskeyTag.find(tags.value) ?: return
+                }
+        for (entry in PasskeyTag.missingOn(entries, tag.id)) {
+            if (!updatePassword(entry, entry.tags + tag.id).isSuccess) break
+        }
+    }
 
     /** The trash is not part of the list: the server only hands it out when asked for it by name. */
     suspend fun pullTrash(): ApiResult<Unit> =

@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.fragments.passwords
 
+import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyTag
 import android.annotation.SuppressLint
 import com.dominikdomotor.nextcloudpasswords.data.PasswordUrls
 import com.dominikdomotor.nextcloudpasswords.ui.offerWebPrefix
@@ -162,6 +163,11 @@ class PasswordDetailsController(
         val field = addField(fields, R.string.password_view_tags, picker.names(chosen), copyLabel = null)
         field.setEditable(true)
         field.input.isFocusable = false
+        // For a change of tags the card makes by itself, which the box has to follow.
+        entry.showTags = { ids ->
+            chosen = ids
+            field.input.setText(picker.names(ids))
+        }
         val pick = {
             picker.show(chosen) { ids ->
                 chosen = ids
@@ -230,7 +236,15 @@ class PasswordDetailsController(
                             actions.dropWaitingPasskey(passkey.id)
                             entry.change { it.copy(customFields = without) }
                         } else {
-                            actions.update(entry.change { it.copy(customFields = without) })
+                            // The tag that said "has a passkey" goes with it. Null leaves the tags alone, for
+                            // an entry that never had it.
+                            val tag = PasskeyTag.find(actions.tagsSnapshot())?.id
+                            val tags = entry.value.tags.takeIf { tag in it }?.minus(tag.orEmpty())
+                            actions.update(entry.change { it.copy(customFields = without) }, tags = tags)
+                            if (tags != null) {
+                                entry.change { it.copy(tags = tags) }
+                                entry.showTags?.invoke(tags)
+                            }
                         }
                         fields.removeView(row.action.parent as View)
                     }
@@ -426,6 +440,9 @@ class PasswordDetailsController(
 
     /** The entry a card is showing, kept up to date with what the card itself has changed. */
     private class Entry(var value: Password) {
+        /** Shows these tags in the card's tag box, where the card has one. */
+        var showTags: ((List<String>) -> Unit)? = null
+
         fun change(change: (Password) -> Password): Password = change(value).also { value = it }
     }
 

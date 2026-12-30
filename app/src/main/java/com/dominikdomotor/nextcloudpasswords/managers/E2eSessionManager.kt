@@ -164,6 +164,8 @@ constructor(
 
     fun encrypt(folder: Folder): Folder = keychain?.let { cryptoManager.encrypt(folder, it) } ?: folder
 
+    fun encrypt(tag: Tag): Tag = keychain?.let { cryptoManager.encrypt(tag, it) } ?: tag
+
     fun forgetStoredPassphrase() {
         storageManager.updateSettings { it.e2ePassphrase = "" }
     }

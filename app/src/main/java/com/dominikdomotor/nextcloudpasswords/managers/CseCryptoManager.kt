@@ -100,6 +100,16 @@ class CseCryptoManager @Inject constructor() {
         return tag.copy(label = decryptIfPresent(tag.label, key), color = decryptIfPresent(tag.color, key))
     }
 
+    fun encrypt(tag: Tag, keychain: CseKeychain): Tag {
+        val key = keychain.keys.getValue(keychain.currentKeyId)
+        return tag.copy(
+            label = encryptIfPresent(tag.label, key),
+            color = encryptIfPresent(tag.color, key),
+            cseKey = keychain.currentKeyId,
+            cseType = CSE_TYPE,
+        )
+    }
+
     fun encrypt(folder: Folder, keychain: CseKeychain): Folder {
         val key = keychain.keys.getValue(keychain.currentKeyId)
         return folder.copy(
