@@ -376,7 +376,8 @@ class OverviewActivity : BaseActivity() {
         val content =
             LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(padding, padding / 2, padding, 0)
+                // No side padding: the dialog insets its content to the line of its title.
+                setPadding(0, padding / 2, 0, 0)
             }
         // The string existed but nothing displayed it, so the one consequence worth knowing - that repeated wrong
         // attempts can cost the user this app's login - was never actually said.
