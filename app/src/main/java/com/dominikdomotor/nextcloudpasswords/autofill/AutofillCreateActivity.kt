@@ -66,7 +66,7 @@ class AutofillCreateActivity : BaseActivity() {
                     this@AutofillCreateActivity,
                     actionsViewModel.settings,
                     folderPicker,
-                    TagPicker(this@AutofillCreateActivity, actionsViewModel::tagsSnapshot),
+                    TagPicker(this@AutofillCreateActivity, actionsViewModel::tagsSnapshot, actionsViewModel),
                 ).show(
                 initial = draft,
                 onClosed = ::finish,

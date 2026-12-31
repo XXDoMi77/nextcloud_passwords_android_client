@@ -407,4 +407,12 @@
     <string name="settings_choice_message">Your Nextcloud holds settings from another installation of this app, and this device has settings of its own. The ones you choose replace the others, here and on your Nextcloud.</string>
     <string name="settings_choice_server">From Nextcloud</string>
     <string name="settings_choice_device">This device\'s</string>
+    <string name="tag_new">New tag</string>
+    <string name="tag_edit">Edit tag</string>
+    <string name="tag_edit_named">Edit the tag %1$s</string>
+    <string name="tag_delete">Delete tag</string>
+    <string name="tag_delete_question">Delete the tag \"%1$s\"? It is taken off every password that carries it.</string>
+    <string name="tag_name_required">A tag needs a name</string>
+    <string name="tag_saved">Tag saved.</string>
+    <string name="tag_deleted">Tag deleted.</string>
 </resources>

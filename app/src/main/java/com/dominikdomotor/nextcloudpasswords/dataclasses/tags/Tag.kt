@@ -11,5 +11,6 @@ data class Tag(
     @SerializedName("cseType") val cseType: String = "none",
     @SerializedName("revision") val revision: String = "",
     @SerializedName("hidden") val hidden: Boolean = false,
+    @SerializedName("favorite") val favorite: Boolean = false,
     @SerializedName("trashed") val trashed: Boolean = false,
 )

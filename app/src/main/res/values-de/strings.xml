@@ -405,4 +405,12 @@
     <string name="settings_choice_message">Auf deiner Nextcloud liegen Einstellungen einer anderen Installation dieser App, und dieses Gerät hat eigene. Die gewählten ersetzen die anderen, hier und auf deiner Nextcloud.</string>
     <string name="settings_choice_server">Von Nextcloud</string>
     <string name="settings_choice_device">Von diesem Gerät</string>
+    <string name="tag_new">Neues Tag</string>
+    <string name="tag_edit">Tag bearbeiten</string>
+    <string name="tag_edit_named">Das Tag %1$s bearbeiten</string>
+    <string name="tag_delete">Tag löschen</string>
+    <string name="tag_delete_question">Das Tag „%1$s“ löschen? Es wird von allen Passwörtern genommen, die es tragen.</string>
+    <string name="tag_name_required">Ein Tag braucht einen Namen</string>
+    <string name="tag_saved">Tag gespeichert.</string>
+    <string name="tag_deleted">Tag gelöscht.</string>
 </resources>

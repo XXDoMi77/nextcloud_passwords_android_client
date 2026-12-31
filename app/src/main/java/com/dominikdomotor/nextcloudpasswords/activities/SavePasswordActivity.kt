@@ -96,7 +96,7 @@ class SavePasswordActivity : BaseActivity() {
             this,
             actionsViewModel.settings,
             FolderPicker(this) { actionsViewModel.foldersSnapshot() },
-            TagPicker(this, actionsViewModel::tagsSnapshot),
+            TagPicker(this, actionsViewModel::tagsSnapshot, actionsViewModel),
         )
 
     private fun showEditor(draft: Password) {

@@ -159,8 +159,8 @@ class PasswordDetailsController(
      * edited. Left out on an account with no tags, where there would be nothing to choose.
      */
     private fun configureTags(fields: LinearLayout, entry: Entry) {
-        val picker = TagPicker(activity, actions::tagsSnapshot)
-        if (!picker.hasTags) return
+        val picker = TagPicker(activity, actions::tagsSnapshot, actions)
+        if (!picker.canChoose) return
         var chosen = entry.value.tags
         val field = addField(fields, R.string.password_view_tags, picker.names(chosen), copyLabel = null)
         field.setEditable(true)

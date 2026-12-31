@@ -231,7 +231,7 @@ constructor(
             .map { storageManager.setTags(e2eSessionManager.decryptTags(it)) }
 
     /** Makes a tag; the list of tags is fetched again when it worked, which is where its id comes from. */
-    private suspend fun createTag(label: String, color: String): ApiResult<Unit> {
+    suspend fun createTag(label: String, color: String): ApiResult<Unit> {
         val tag = e2eSessionManager.encrypt(Tag(label = label, color = color))
         return api.call(
                 "tag/create",
@@ -241,6 +241,40 @@ constructor(
             .also { it.failureOrNull()?.let(::handleSessionExpiry) }
             .also { if (it.isSuccess) pullTags() }
     }
+
+    /** Gives [tag] a new name or colour. */
+    suspend fun updateTag(tag: Tag, label: String, color: String): ApiResult<Unit> {
+        val encrypted = e2eSessionManager.encrypt(tag.copy(label = label, color = color))
+        return api.call(
+                "tag/update",
+                "PATCH",
+                mapOf(
+                    "id" to tag.id,
+                    "label" to encrypted.label,
+                    "color" to encrypted.color,
+                    "revision" to tag.revision,
+                    // Sent back as they are: the server takes a field an update leaves out as switched off.
+                    "favorite" to tag.favorite,
+                    "hidden" to tag.hidden,
+                    "cseKey" to encrypted.cseKey,
+                    "cseType" to encrypted.cseType,
+                ),
+            )
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .also { if (it.isSuccess) pullTags() }
+    }
+
+    /**
+     * Deletes [tag], which takes it off every password. Once, which moves it to the server's trash, where the web
+     * interface can still bring it back.
+     */
+    suspend fun deleteTag(tag: Tag): ApiResult<Unit> =
+        api.call("tag/delete", "DELETE", mapOf("id" to tag.id))
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .onSuccess {
+                pullTags()
+                pullPasswords()
+            }
 
     /**
      * Gives every entry that carries a passkey the passkey tag, making the tag first where the account has none.
@@ -612,6 +646,10 @@ constructor(
 
     /** What the server held when the question came up. */
     private var settingsOnServer: JsonObject? = null
+
+    /** The settings the two sides of [settingsChoice] differ on, by the names [SettingsSync.KEYS] gives them. */
+    fun settingsInQuestion(): List<String> =
+        settingsOnServer?.let { SettingsSync.differing(SettingsSync.snapshot(settings.value), it) }.orEmpty()
 
     /** Reconciles the shared settings with the server now, for a change the user has just made. */
     suspend fun syncSettings() = syncMutex.withLock { syncSettingsLocked() }

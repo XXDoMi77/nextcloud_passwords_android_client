@@ -9,6 +9,7 @@ import com.dominikdomotor.nextcloudpasswords.data.ShareDirection
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.dataclasses.shares.SharesItem
+import com.dominikdomotor.nextcloudpasswords.dataclasses.tags.Tag
 import com.dominikdomotor.nextcloudpasswords.managers.UiMessageManager
 import com.dominikdomotor.nextcloudpasswords.ui.SecureClipboard
 import com.dominikdomotor.nextcloudpasswords.ui.reportFailure
@@ -29,7 +30,7 @@ constructor(
     private val repository: PasswordRepository,
     private val uiMessageManager: UiMessageManager,
     private val clipboard: SecureClipboard,
-) : ViewModel() {
+) : ViewModel(), TagChanges {
     val settings: Settings
         get() = repository.settings.value
 
@@ -98,6 +99,27 @@ constructor(
     fun passwordsSnapshot() = repository.passwords.value
 
     fun tagsSnapshot() = repository.tags.value
+
+    override fun createTag(label: String, color: String, done: () -> Unit) =
+        changeTags(R.string.tag_saved, done) { repository.createTag(label, color) }
+
+    override fun updateTag(tag: Tag, label: String, color: String, done: () -> Unit) =
+        changeTags(R.string.tag_saved, done) { repository.updateTag(tag, label, color) }
+
+    override fun deleteTag(tag: Tag, done: () -> Unit) =
+        changeTags(R.string.tag_deleted, done) { repository.deleteTag(tag) }
+
+    private fun changeTags(message: Int, done: () -> Unit, change: suspend () -> ApiResult<Unit>) {
+        viewModelScope.launch {
+            when (val result = change()) {
+                is ApiResult.Success -> {
+                    uiMessageManager.show(message)
+                    done()
+                }
+                is ApiResult.Failure -> result.reportFailure(uiMessageManager)
+            }
+        }
+    }
 
     /** Changes which tags [password] carries, and nothing else about it. */
     fun setTags(password: Password, tags: List<String>) {

@@ -403,7 +403,7 @@ class PasswordsFragment : Fragment(), BackHandler {
 
     private fun folderPicker() = FolderPicker(requireActivity()) { actionsViewModel.foldersSnapshot() }
 
-    private fun tagPicker() = TagPicker(requireActivity(), actionsViewModel::tagsSnapshot)
+    private fun tagPicker() = TagPicker(requireActivity(), actionsViewModel::tagsSnapshot, actionsViewModel)
 
     private fun detailsController() =
         PasswordDetailsController(requireActivity(), actionsViewModel, folderPicker(), uiMessageManager)

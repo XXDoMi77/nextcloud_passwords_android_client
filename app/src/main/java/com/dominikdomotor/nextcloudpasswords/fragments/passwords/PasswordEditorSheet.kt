@@ -155,7 +155,7 @@ class PasswordEditorSheet(
             }
         }
         var selectedTags = initial?.tags.orEmpty()
-        if (tagPicker?.hasTags == true) {
+        if (tagPicker?.canChoose == true) {
             val tags = addField(fields, root, R.string.password_view_tags)
             tags.isFocusable = false
             tags.setText(tagPicker.names(selectedTags))

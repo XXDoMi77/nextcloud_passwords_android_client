@@ -127,7 +127,7 @@ class DialogTourTest {
                     val tags =
                         listOf("Arbeit" to "#d93025", "Privat" to "#188038", "Banken und Versicherungen" to "#0082c9")
                             .mapIndexed { index, (name, color) -> Tag(id = "tag$index", label = name, color = color) }
-                    TagPicker(a) { tags }.show(listOf("tag1")) {}
+                    TagPicker(a, { tags }).show(listOf("tag1")) {}
                 },
             "entry-chooser" to
                 { a ->
