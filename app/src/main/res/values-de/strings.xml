@@ -392,7 +392,7 @@
     <string name="tag_passkeys_on_message">Jeder Eintrag mit Passkey bekommt auf deiner Nextcloud das Tag „Passkey“, und neue Passkeys werden beim Speichern getaggt.</string>
     <string name="tag_passkeys_on_confirm">Tag hinzufügen</string>
     <string name="sync_settings">Einstellungen zwischen Geräten teilen</string>
-    <string name="sync_settings_description">Legt diese Einstellungen auch auf deiner Nextcloud ab, damit eine neue Installation und deine anderen Geräte dieselben verwenden. Anmeldung, App-Sperre und E2E-Passphrase bleiben auf diesem Gerät.</string>
+    <string name="sync_settings_description">Legt diese Einstellungen auch auf deiner Nextcloud ab, damit eine neue Installation und deine anderen Geräte dieselben verwenden. Auch die Einträge, die sich Autofill für eine Website oder App merkt, werden geteilt. Anmeldung, App-Sperre und E2E-Passphrase bleiben auf diesem Gerät.</string>
     <string name="settings_keywords_sync_settings">sync synchronisieren teilen sicherung wiederherstellen server geräte cloud</string>
     <string name="reset_settings">Einstellungen zurücksetzen</string>
     <string name="reset_settings_description">Alle Einstellungen auf den Standard zurücksetzen</string>

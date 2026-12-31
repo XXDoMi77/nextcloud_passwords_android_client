@@ -19,6 +19,9 @@ object Keys {
     /** The entry the user picked by hand for each site or app, kept out of [DATA] so the two cannot clobber. */
     const val AUTOFILL_LINKS: String = "autofill_links"
 
+    /** The same for the account's other devices, and the sites to forget; written by the app, not by autofill. */
+    const val AUTOFILL_LINKS_SHARED: String = "autofill_links_shared"
+
     /** One file per password that was created here and has not reached the server yet. */
     const val PENDING_PASSWORDS_DIRECTORY: String = "pending_passwords"
 

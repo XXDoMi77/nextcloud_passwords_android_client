@@ -95,7 +95,10 @@ constructor(
     fun rememberedAutofillChoices(): Map<String, AutofillLinkStore.Link> = autofillLinkStore.all()
 
     /** Keeps only the sites and apps still listed after the user removed some. */
-    fun keepRememberedAutofillChoices(keys: Set<String>) = autofillLinkStore.retainOnly(keys)
+    fun keepRememberedAutofillChoices(keys: Set<String>) {
+        autofillLinkStore.retainOnly(keys)
+        viewModelScope.launch { repository.shareRememberedChoices() }
+    }
 
     /** Where the labels for the remembered entries come from; the ids on disk mean nothing on their own. */
     fun passwordsForDisplay() = storageManager.passwords.value

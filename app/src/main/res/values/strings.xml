@@ -394,7 +394,7 @@
     <string name="tag_passkeys_on_message">Every entry that carries a passkey gets the tag \"Passkey\" on your Nextcloud, and new passkeys are tagged as they are saved.</string>
     <string name="tag_passkeys_on_confirm">Add tag</string>
     <string name="sync_settings">Share settings between devices</string>
-    <string name="sync_settings_description">Keeps these settings on your Nextcloud, so a new installation and your other devices use the same ones. The login, the app lock and the encryption passphrase stay on this device.</string>
+    <string name="sync_settings_description">Keeps these settings on your Nextcloud, so a new installation and your other devices use the same ones. The entries autofill remembers for a site or an app are shared too. The login, the app lock and the encryption passphrase stay on this device.</string>
     <string name="settings_keywords_sync_settings">sync synchronise share backup restore server devices cloud</string>
     <string name="reset_settings">Reset settings</string>
     <string name="reset_settings_description">Put every setting back to its default</string>

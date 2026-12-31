@@ -58,7 +58,7 @@ object AutofillRememberedDialog {
                     val info = packageName?.let { applicationInfo(packageManager, it) }
                     Remembered(
                         key = key,
-                        target = info?.loadLabel(packageManager)?.toString() ?: AutofillTarget.hostOf(key) ?: key,
+                        target = info?.loadLabel(packageManager)?.toString() ?: AutofillTarget.hostOf(key) ?: packageName ?: key,
                         entryLabel = labelsById[link.passwordId],
                         query = link.query,
                         // An app is best recognised by its launcher icon, a site by the favicon of the entry

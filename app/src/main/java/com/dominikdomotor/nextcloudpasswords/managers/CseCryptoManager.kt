@@ -119,6 +119,14 @@ class CseCryptoManager @Inject constructor() {
         )
     }
 
+    /** Seals [message] with the keychain's current key, for something that is not a password, folder or tag. */
+    fun seal(message: ByteArray, keychain: CseKeychain): ByteArray =
+        sealBytes(message, keychain.keys.getValue(keychain.currentKeyId))
+
+    /** Undoes [seal] with the key named [keyId]; null when the keychain has no such key or it does not fit. */
+    fun open(sealed: ByteArray, keychain: CseKeychain, keyId: String): ByteArray? =
+        keychain.keys[keyId]?.let { key -> runCatching { openBytes(sealed, key) }.getOrNull() }
+
     private fun deriveKey(passphrase: String, salt: ByteArray): ByteArray =
         deriveKey(passphrase.toByteArray(StandardCharsets.UTF_8), salt)
 
@@ -148,7 +156,10 @@ class CseCryptoManager @Inject constructor() {
     private fun encryptIfPresent(value: String, key: ByteArray): String =
         if (value.isEmpty()) value else encodeHex(encryptSecretBox(value, key))
 
-    private fun decryptSecretBox(encoded: ByteArray, key: ByteArray): String {
+    private fun decryptSecretBox(encoded: ByteArray, key: ByteArray): String =
+        String(openBytes(encoded, key), StandardCharsets.UTF_8)
+
+    private fun openBytes(encoded: ByteArray, key: ByteArray): ByteArray {
         require(encoded.size >= SecretBox.NONCEBYTES + SecretBox.MACBYTES) { "Invalid encrypted value" }
         val nonce = encoded.copyOfRange(0, SecretBox.NONCEBYTES)
         val ciphertext = encoded.copyOfRange(SecretBox.NONCEBYTES, encoded.size)
@@ -156,11 +167,13 @@ class CseCryptoManager @Inject constructor() {
         check(sodium.cryptoSecretBoxOpenEasy(message, ciphertext, ciphertext.size.toLong(), nonce, key)) {
             "Invalid E2E passphrase or corrupted data"
         }
-        return String(message, StandardCharsets.UTF_8)
+        return message
     }
 
-    private fun encryptSecretBox(value: String, key: ByteArray): ByteArray {
-        val message = value.toByteArray(StandardCharsets.UTF_8)
+    private fun encryptSecretBox(value: String, key: ByteArray): ByteArray =
+        sealBytes(value.toByteArray(StandardCharsets.UTF_8), key)
+
+    private fun sealBytes(message: ByteArray, key: ByteArray): ByteArray {
         val nonce = sodium.randomBytesBuf(SecretBox.NONCEBYTES)
         val ciphertext = ByteArray(message.size + SecretBox.MACBYTES)
         check(sodium.cryptoSecretBoxEasy(ciphertext, message, message.size.toLong(), nonce, key)) {

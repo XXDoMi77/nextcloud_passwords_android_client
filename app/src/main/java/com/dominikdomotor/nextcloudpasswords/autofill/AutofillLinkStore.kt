@@ -1,6 +1,8 @@
 package com.dominikdomotor.nextcloudpasswords.autofill
 
 import com.dominikdomotor.nextcloudpasswords.GF
+import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
+import com.dominikdomotor.nextcloudpasswords.data.RememberedChoices
 import com.dominikdomotor.nextcloudpasswords.managers.EncryptedFileManager
 import com.dominikdomotor.nextcloudpasswords.managers.Keys
 import com.google.gson.Gson
@@ -23,21 +25,32 @@ import jakarta.inject.Singleton
  * main process writes its own in-memory copy on every sync. A link added over here would therefore survive only until
  * the next sync over there. A separate file has one writer and cannot be clobbered. It goes with everything else when
  * the user signs out, because [EncryptedFileManager.deleteAllFiles] clears the whole directory.
+ *
+ * There are two such files, for the same reason. The one autofill writes holds what was chosen on this device.
+ * The other is the app's: what the account's other devices chose, and which sites the user said to forget, both
+ * brought here by the sync; see [RememberedChoices]. Whoever reads, reads both.
  */
 @Singleton
 class AutofillLinkStore @Inject constructor(private val encryptedFileManager: EncryptedFileManager) {
 
-    /** One remembered target. Either half can be empty: a user can pick without typing, or type without picking. */
+    /**
+     * One remembered target. Either half can be empty: a user can pick without typing, or type without picking.
+     * [at] is when it was chosen, which decides between two devices' choices; 0 in a file from before that was kept.
+     */
     data class Link(
         @SerializedName("passwordId") val passwordId: String = "",
         @SerializedName("query") val query: String = "",
+        @SerializedName("at") val at: Long = 0,
     )
 
     /** What was remembered for [targetKey], or null when nothing was. */
-    fun linkFor(targetKey: String?): Link? = targetKey?.let { read()[it] }
+    fun linkFor(targetKey: String?): Link? = targetKey?.let { all()[it] }
 
-    /** Everything remembered, for the settings screen that lists and clears it. */
-    fun all(): Map<String, Link> = read()
+    /**
+     * Everything remembered, on this device or on another of the account's: what autofill goes by, and what the
+     * settings screen lists and clears.
+     */
+    fun all(): Map<String, Link> = together().links
 
     /**
      * Records [passwordId] and [query] as what the user did for this target.
@@ -53,15 +66,50 @@ class AutofillLinkStore @Inject constructor(private val encryptedFileManager: En
         // Removed before being put back so it lands at the end. Insertion order is what makes the cap below drop the
         // target the user has gone longest without choosing for, rather than an arbitrary one.
         links.remove(targetKey)
-        links[targetKey] = Link(passwordId, query.trim())
+        links[targetKey] = Link(passwordId, query.trim(), System.currentTimeMillis())
         while (links.size > MAX_LINKS) links.remove(links.keys.first())
         write(links)
     }
 
-    /** Drops everything not named in [keep], which is how the settings screen applies its removals. */
+    /**
+     * Forgets everything not named in [keep], which is how the settings screen applies its removals.
+     *
+     * Written to the app's file and not to autofill's, which only autofill writes: each site is noted as forgotten
+     * now, and that note outranks the older choice still sitting in autofill's file. It is also what the account's
+     * other devices are told.
+     */
     fun retainOnly(keep: Set<String>) {
-        val links = read()
-        if (links.keys.retainAll(keep)) write(links)
+        val now = System.currentTimeMillis()
+        val gone = all().keys - keep
+        if (gone.isEmpty()) return
+        val shared = readShared()
+        writeShared(shared.copy(links = shared.links - gone, forgotten = shared.forgotten + gone.associateWith { now }))
+    }
+
+    /**
+     * This device's choices and the shared ones as one document, for the sync to send. Choices for an entry that
+     * is still waiting to be uploaded stay out of it: the id such an entry has means nothing anywhere else.
+     */
+    fun together(): RememberedChoices.Document {
+        val shared = readShared()
+        val own = read().filterValues { !it.passwordId.startsWith(PendingPasswordStore.PENDING_ID_PREFIX) }
+        return RememberedChoices.merge(RememberedChoices.Document(own), shared, System.currentTimeMillis())
+    }
+
+    /** Keeps what a sync came to. The app's side only: autofill's file is autofill's to write. */
+    fun keepShared(document: RememberedChoices.Document) = writeShared(document)
+
+    private fun readShared(): RememberedChoices.Document {
+        if (!encryptedFileManager.isFile(Keys.AUTOFILL_LINKS_SHARED)) return RememberedChoices.Document()
+        val json = encryptedFileManager.read(Keys.AUTOFILL_LINKS_SHARED)
+        if (json == Keys.NOT_FOUND) return RememberedChoices.Document()
+        return RememberedChoices.parse(json) ?: RememberedChoices.Document()
+    }
+
+    private fun writeShared(document: RememberedChoices.Document) {
+        if (document == readShared()) return
+        runCatching { encryptedFileManager.store(Keys.AUTOFILL_LINKS_SHARED, document.json()) }
+            .onFailure { GF.println("Autofill: could not save the shared remembered choices") }
     }
 
     private fun read(): LinkedHashMap<String, Link> {
@@ -86,6 +134,6 @@ class AutofillLinkStore @Inject constructor(private val encryptedFileManager: En
          *
          * It is read on every fill request, and a fill request is the one thing in this app that has to be quick.
          */
-        const val MAX_LINKS = 200
+        const val MAX_LINKS = RememberedChoices.MAX_LINKS
     }
 }

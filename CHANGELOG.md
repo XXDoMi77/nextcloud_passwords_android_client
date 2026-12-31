@@ -11,6 +11,10 @@ pre-release tag means the line is still settling and belongs on a testing track.
   installation and your other devices use the same ones. A device that already has settings of its own
   asks which set to keep and shows each setting that differs with both values. The login, the app lock and the encryption passphrase never leave the device.
   Can be switched off under Data & account.
+- **Remembered autofill choices are shared too.** The entry you picked by hand for a site or an app is
+  offered first on your other devices as well, and a site you tell the app to forget is forgotten on all
+  of them. On an account with end-to-end encryption the list is encrypted with the account's key before
+  it leaves the device. It follows the same switch as the settings.
 - **Reset settings** puts every setting back to its default in one step.
 - **Tags can be made and changed in the app.** Where a password's tags are chosen, "New tag" makes one
   with a name and a colour, and the pencil beside a tag renames, recolours or deletes it.

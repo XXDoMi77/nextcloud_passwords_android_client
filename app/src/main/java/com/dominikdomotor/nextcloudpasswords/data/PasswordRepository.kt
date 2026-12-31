@@ -1,5 +1,6 @@
 package com.dominikdomotor.nextcloudpasswords.data
 
+import com.dominikdomotor.nextcloudpasswords.autofill.AutofillLinkStore
 import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyTag
 import com.dominikdomotor.nextcloudpasswords.managers.PasswordGenerator
 import com.dominikdomotor.nextcloudpasswords.passkeys.PasskeyFields
@@ -50,6 +51,7 @@ constructor(
     private val e2eSessionManager: E2eSessionManager,
     private val pendingPasswords: PendingPasswordStore,
     private val pendingPasskeys: PendingPasskeyStore,
+    private val autofillLinkStore: AutofillLinkStore,
 ) {
     val passwords: StateFlow<List<Password>> = storageManager.passwords
     val folders: StateFlow<List<Folder>> = storageManager.folders
@@ -159,6 +161,7 @@ constructor(
         if (settings.value.tagPasskeys) tagPasskeyEntries() else untagPasskeyEntries()
         pullTrash()
         pullServerTheme()
+        syncRememberedChoices()
         return ApiResult.Success(Unit)
     }
 
@@ -710,6 +713,51 @@ constructor(
             settingsOnServer = null
             _settingsChoice.value = false
         }
+
+    /** Sends a change to the remembered autofill choices on its way, for one the user has just made. */
+    suspend fun shareRememberedChoices() = syncMutex.withLock { syncRememberedChoices() }
+
+    /**
+     * Brings the remembered autofill choices of this device and the account's others together; see
+     * [RememberedChoices]. They follow the switch for the settings.
+     *
+     * On an encrypted account they say which sites the user has passwords for, which the server is not to know,
+     * so they go there sealed with the account's key, or not at all while that key is not at hand.
+     */
+    private suspend fun syncRememberedChoices() {
+        if (!settings.value.loggedIn || !settings.value.syncSettings) return
+        val secrecy = e2eSessionManager.secrecy()
+        if (secrecy == E2eSessionManager.Secrecy.Unknown) return
+        val sealed = secrecy as? E2eSessionManager.Secrecy.Sealed
+        val listed = listClientSettings() ?: return
+
+        val stored = listed[RememberedChoices.HEADER] as? String
+        val header = ClientBlob.Header.parse(stored)
+        val remote =
+            when {
+                stored == null -> RememberedChoices.Document()
+                // From a version to come, half written, or sealed with a key that is not here: left alone.
+                header == null -> return
+                else ->
+                    ClientBlob.unpack(header, header.pieceNames(RememberedChoices.HEADER).map { listed[it] as? String }, sealed?.open)
+                        ?.let(RememberedChoices::parse) ?: return
+            }
+        val merged = RememberedChoices.merge(autofillLinkStore.together(), remote, System.currentTimeMillis())
+        // Also when the content is the same but lies there readable on an account that has since been encrypted.
+        val asItShouldBe = stored != null && header?.sealed == (sealed != null)
+        if (merged != remote || (!asItShouldBe && (stored != null || merged != RememberedChoices.Document()))) {
+            val named = ClientBlob.pack(merged.json(), sealed?.seal).named(RememberedChoices.HEADER)
+            val sent = api.call("settings/set", "POST", named).also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            if (sent.isSuccess) {
+                listed.keys
+                    .filter { it.startsWith("${RememberedChoices.HEADER}.") && it !in named }
+                    .takeIf { it.isNotEmpty() }
+                    ?.let { api.call("settings/reset", "POST", it) }
+            }
+        }
+        // Kept whether or not it could be sent: what the other devices chose is of use here either way.
+        autofillLinkStore.keepShared(merged)
+    }
 
     /** Stops or starts sharing the settings. Starting forgets what was agreed, so the two sides are compared anew. */
     fun setSettingsSync(on: Boolean) {

@@ -1,6 +1,7 @@
 package com.dominikdomotor.nextcloudpasswords.managers
 
 import com.dominikdomotor.nextcloudpasswords.data.ApiResult
+import com.dominikdomotor.nextcloudpasswords.data.ClientBlob
 import com.dominikdomotor.nextcloudpasswords.data.FailureReason
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
@@ -165,6 +166,30 @@ constructor(
     fun encrypt(folder: Folder): Folder = keychain?.let { cryptoManager.encrypt(folder, it) } ?: folder
 
     fun encrypt(tag: Tag): Tag = keychain?.let { cryptoManager.encrypt(tag, it) } ?: tag
+
+    /** How something the app keeps on the server for itself is kept from the server on this account. */
+    sealed interface Secrecy {
+        /** The account is not encrypted; the server reads its passwords anyway. */
+        data object Plain : Secrecy
+
+        /** With the account's key. */
+        class Sealed(val seal: ClientBlob.Seal, val open: (keyId: String, ByteArray) -> ByteArray?) : Secrecy
+
+        /** It is not known yet whether the account is encrypted, or its key is not at hand: nothing may be sent. */
+        data object Unknown : Secrecy
+    }
+
+    fun secrecy(): Secrecy {
+        val chain = keychain
+        return when {
+            chain != null ->
+                Secrecy.Sealed(ClientBlob.Seal(chain.currentKeyId) { cryptoManager.seal(it, chain) }) { keyId, sealed ->
+                    cryptoManager.open(sealed, chain, keyId)
+                }
+            unencryptedAccountChecked -> Secrecy.Plain
+            else -> Secrecy.Unknown
+        }
+    }
 
     fun forgetStoredPassphrase() {
         storageManager.updateSettings { it.e2ePassphrase = "" }
