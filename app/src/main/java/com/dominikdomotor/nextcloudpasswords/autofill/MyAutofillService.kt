@@ -262,15 +262,24 @@ class MyAutofillService : AutofillService() {
                     )
                 )
             }
-            // Nothing matched and there is a form to fill: most likely a sign-up, or a login never saved.
-            if (matches.isEmpty() && (fields.usernameIds.isNotEmpty() || fields.passwordIds.isNotEmpty())) {
+            // A form to fill can be a sign-up, a login never saved, or a second account on a site that already
+            // has one: so the offer to make a login is there whether or not something matched, after the rest.
+            if (fields.usernameIds.isNotEmpty() || fields.passwordIds.isNotEmpty()) {
                 val typed = typedText(structure)
                 val typedUsername = fields.usernameIds.firstNotNullOfOrNull { typed[it]?.takeIf(String::isNotBlank) }
                 val label = labelFor(structure, fields)
                 val address = addressFor(structure, fields)
                 fillableIds.forEach { id ->
                     response.addDataset(
-                        createLoginDataset(id, fields, inlineRequest, 1, label, address, typedUsername.orEmpty())
+                        createLoginDataset(
+                            id,
+                            fields,
+                            inlineRequest,
+                            matches.size + 1,
+                            label,
+                            address,
+                            typedUsername.orEmpty(),
+                        )
                     )
                 }
             }
@@ -376,7 +385,7 @@ class MyAutofillService : AutofillService() {
             ?: structure.activityComponent.packageName.takeUnless(::isBrowser)?.let(PasswordUrls::forApp).orEmpty()
 
     /**
-     * The row that offers to create a login, shown where nothing matched: signing up somewhere new.
+     * The row that offers to create a login: signing up somewhere new, or a second account where one is known.
      *
      * It opens the create sheet with the site, its address, the username typed so far and a generated password, and
      * saving there fills the form.
@@ -566,7 +575,10 @@ class MyAutofillService : AutofillService() {
             // on the icon is what keeps them apart, and it replaces the layout's fixed "password" on every row.
             action?.let { setContentDescription(AppR.id.autofill_presentation_icon, it) }
 
-            val favicon = password?.id?.let(faviconStore::peek)
+            // An entry whose icon has not been downloaded gets the letter the server would draw for it, so its
+            // rows look the same before the download as after.
+            val favicon =
+                password?.let { faviconStore.peek(it.id) ?: AutofillPresentationIcon.letter(it.url, it.label) }
             // The key badge carries the entry's security rating, in the colours the password list already uses, so the
             // meaning carries over. The person badge has no rating to show and takes the row's own text colour.
             val badgeColor =

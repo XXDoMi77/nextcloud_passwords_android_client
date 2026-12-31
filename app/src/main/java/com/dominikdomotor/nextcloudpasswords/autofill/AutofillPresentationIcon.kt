@@ -66,6 +66,29 @@ internal object AutofillPresentationIcon {
         return output
     }
 
+    /**
+     * The icon for an entry whose own has not been downloaded: its letter, the way the server draws one.
+     *
+     * See [LetterIcon]. It takes the place of the favicon in every row, so the rows of an entry look as they
+     * always do, badge and all.
+     */
+    fun letter(url: String, label: String): Bitmap {
+        val letter = LetterIcon.letterFor(url, label)
+        val color = LetterIcon.color(letter)
+        val output = createBitmap(SIZE, SIZE)
+        val canvas = Canvas(output)
+        canvas.drawColor(OPAQUE or LetterIcon.background(color))
+        val paint =
+            Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                this.color = OPAQUE or color
+                textSize = SIZE * LETTER_FRACTION
+                textAlign = Paint.Align.CENTER
+            }
+        // Centred on the letter's own height: the baseline sits half of ascent plus descent below the middle.
+        canvas.drawText(letter.uppercase(), SIZE / 2f, SIZE / 2f - (paint.ascent() + paint.descent()) / 2, paint)
+        return output
+    }
+
     /** Comfortably above the 24dp the row draws it at, so it stays sharp on a dense screen. */
     private const val SIZE = 96
 
@@ -75,4 +98,6 @@ internal object AutofillPresentationIcon {
     /** Rounded rather than square-cornered; at this size a hard box reads as a crop of the favicon. */
     private const val CORNER_FRACTION = 0.3f
     private const val GLYPH_INSET = 0.12f
+    private const val LETTER_FRACTION = 0.56f
+    private const val OPAQUE = 0xff000000.toInt()
 }

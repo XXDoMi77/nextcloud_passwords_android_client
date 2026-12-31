@@ -23,6 +23,13 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Changed
 
+- **Autofill always offers "Create login".** It used to appear only when no saved password matched, so
+  a second account for a site could not be made from the form. It now sits below the matches and the
+  search.
+- **An autofill suggestion whose site icon is not on the device yet shows a letter icon,** the same one
+  the Passwords server draws. Its "fill both" row used to show a key and looked like the password-only
+  row below it.
+
 - **The back gesture shows what it will do** before you let go. A password's card slides down with
   the gesture instead of shrinking, and the card for a new or edited password now moves as well.
   Dialogs draw back a little, and back from Folders or Settings starts the slide to the password list.
