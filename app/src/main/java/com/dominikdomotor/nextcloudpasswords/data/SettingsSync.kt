@@ -49,6 +49,7 @@ object SettingsSync {
             "autofillWordsRevision",
             "autofillUsernameWords",
             "autofillPasswordWords",
+            "autofillBlockedApps",
             "allowScreenshots",
             "hidePasswords",
             "clearClipboard",
@@ -99,6 +100,10 @@ object SettingsSync {
         val fresh = snapshot(Settings())
         return KEYS.filterNot { it in REVISIONS }.all { local.get(it) == fresh.get(it) }
     }
+
+    /** The settings on which [local] and [remote] differ, by name, for telling the user what a choice changes. */
+    fun differing(local: JsonObject, remote: JsonObject): List<String> =
+        KEYS.filterNot { it in REVISIONS }.filter { remote.has(it) && remote.get(it) != local.get(it) }
 
     fun plan(base: JsonObject?, local: JsonObject, remote: JsonObject?): Step {
         if (remote == null) return Step.Push(local)
@@ -169,6 +174,8 @@ object SettingsSync {
             (read.autofillUsernameWords as List<String?>?)?.filterNotNull() ?: target.autofillUsernameWords
         target.autofillPasswordWords =
             (read.autofillPasswordWords as List<String?>?)?.filterNotNull() ?: target.autofillPasswordWords
+        target.autofillBlockedApps =
+            (read.autofillBlockedApps as List<String?>?)?.filterNotNull() ?: target.autofillBlockedApps
         target.allowScreenshots = read.allowScreenshots
         target.hidePasswords = read.hidePasswords
         target.clearClipboard = read.clearClipboard

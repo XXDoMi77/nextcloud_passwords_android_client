@@ -152,10 +152,12 @@ class OverviewActivity : BaseActivity() {
                 launch {
                     // Only redirect once the store has actually been read, or a cold start would
                     // bounce to the login screen before the saved session is known.
-                    viewModel.loaded.collect { loaded -> if (loaded && viewModel.signedOut.value) goToLogin() }
+                    viewModel.loaded.collect { loaded -> if (loaded && viewModel.isSignedOut()) goToLogin() }
                 }
                 launch {
-                    viewModel.signedOut.collect { signedOut -> if (signedOut && viewModel.loaded.value) goToLogin() }
+                    viewModel.signedOut.collect { signedOut ->
+                        if (signedOut && viewModel.loaded.value && viewModel.isSignedOut()) goToLogin()
+                    }
                 }
                 launch {
                     viewModel.loaded.first { it }
@@ -185,7 +187,15 @@ class OverviewActivity : BaseActivity() {
         settingsDialog =
             AppDialog(this)
                 .title(R.string.settings_choice_title)
-                .message(R.string.settings_choice_message)
+                .message(
+                    // Which settings the choice is about, by the names they have on the settings screen.
+                    getString(R.string.settings_choice_message) +
+                        viewModel
+                            .settingsInQuestion()
+                            .mapNotNull(SETTING_NAMES::get)
+                            .distinct()
+                            .joinToString("", prefix = "\n") { "\n\u2022 " + getString(it) }
+                )
                 .button(R.string.settings_choice_device) { viewModel.chooseSettings(fromServer = false) }
                 .button(R.string.settings_choice_server) { viewModel.chooseSettings(fromServer = true) }
                 .onDismiss { settingsDialog = null }
@@ -408,6 +418,39 @@ class OverviewActivity : BaseActivity() {
     }
 
     private companion object {
+        /** What each shared setting is called on the settings screen; several belong to one row there. */
+        val SETTING_NAMES =
+            mapOf(
+                "passwordLength" to R.string.password_length,
+                "includeSymbols" to R.string.include_symbols,
+                "includedSymbolCharacters" to R.string.included_symbol_characters,
+                "excludeSimilarCharacters" to R.string.exclude_similar_characters,
+                "similarCharacters" to R.string.similar_characters,
+                "expandBottomSheet" to R.string.expand_bottom_sheet,
+                "animateSearchResults" to R.string.animate_search_results,
+                "showCounts" to R.string.show_counts,
+                "tagPasskeys" to R.string.tag_passkeys,
+                "floatingSearchButton" to R.string.floating_search,
+                "passwordViews" to R.string.password_views,
+                "defaultPasswordView" to R.string.password_views,
+                "passwordViewsAtTop" to R.string.password_views,
+                "rememberPasswordView" to R.string.password_views,
+                "inlineAutofillSuggestions" to R.string.inline_autofill_suggestions,
+                "autofillManualFallback" to R.string.manual_autofill_fallback,
+                "autofillMatchRelatedSites" to R.string.autofill_related_sites,
+                "autofillUsernameWords" to R.string.autofill_hint_words,
+                "autofillPasswordWords" to R.string.autofill_hint_words,
+                "autofillBlockedApps" to R.string.autofill_blocked_apps,
+                "allowScreenshots" to R.string.allow_screenshots,
+                "hidePasswords" to R.string.hide_passwords,
+                "clearClipboard" to R.string.clear_clipboard,
+                "clipboardClearSeconds" to R.string.clipboard_delay,
+                "accentColorOverride" to R.string.accent_colour,
+                "themeSeedSource" to R.string.theme_setting,
+                "themeMode" to R.string.theme_setting,
+                "tintedText" to R.string.tinted_text,
+            )
+
         /** Left to right as the bottom bar shows them, which is what decides the slide direction. */
         val TAB_ORDER = listOf(R.id.navigation_folders, R.id.navigation_passwords, R.id.navigation_settings)
 

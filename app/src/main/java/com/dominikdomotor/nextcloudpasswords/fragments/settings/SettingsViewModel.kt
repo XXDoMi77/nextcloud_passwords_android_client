@@ -72,10 +72,8 @@ constructor(
      * are not settings in that sense and stay.
      */
     fun resetSettings() {
-        update {
-            SettingsSync.applyTo(it, SettingsSync.snapshot(Settings()))
-            it.autofillBlockedApps = emptyList()
-        }
+        update { SettingsSync.applyTo(it, SettingsSync.snapshot(Settings())) }
+        storageManager.bringDefaultsUpToDate()
         uiMessageManager.show(R.string.reset_settings_done)
     }
 

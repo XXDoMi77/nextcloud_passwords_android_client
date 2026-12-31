@@ -233,6 +233,12 @@ constructor(
         encryptedFileManager.store(Keys.DATA, Gson().toJson(data))
     }
 
+    /**
+     * Brings settings that were just put back to their defaults up to this version, as a first start does: the
+     * defaults are those of the first release, and what later ones added to the lists comes from here.
+     */
+    fun bringDefaultsUpToDate() = mutate { migrateLegacyDefaults() }
+
     private fun migrateLegacyDefaults() {
         if (data.settings.includedSymbols == Settings.LEGACY_DEFAULT_SYMBOLS) {
             data.settings.includedSymbols = Settings.DEFAULT_SYMBOLS

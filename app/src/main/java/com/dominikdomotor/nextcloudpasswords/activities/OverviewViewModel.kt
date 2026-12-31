@@ -46,10 +46,21 @@ constructor(
             .map { !it.loggedIn && !it.loginInProgress }
             .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
+    /**
+     * Whether there is no account, read from the store as it is now.
+     *
+     * [signedOut] follows the store a moment behind. Right after the stored data has been read it can still say
+     * what was true before, that nobody is signed in, and going by it then sent a signed-in user to the login
+     * screen on a slow start.
+     */
+    fun isSignedOut(): Boolean = repository.settings.value.let { !it.loggedIn && !it.loginInProgress }
+
     val passphraseRequired = repository.passphraseRequired
 
     /** Whether the user has to choose between this device's settings and the ones the server holds. */
     val settingsChoice = repository.settingsChoice
+
+    fun settingsInQuestion(): List<String> = repository.settingsInQuestion()
 
     fun chooseSettings(fromServer: Boolean) {
         viewModelScope.launch { repository.chooseSettings(fromServer) }

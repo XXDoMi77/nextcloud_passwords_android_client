@@ -19,6 +19,7 @@ class SettingsSyncTest {
             passwordViews = listOf(PasswordView.FAVORITES),
             autofillUsernameWords = listOf("benutzer", "größe"),
             accentColorOverride = "#112233",
+            autofillBlockedApps = listOf("org.example.bank"),
         )
 
     @Test
@@ -83,6 +84,13 @@ class SettingsSyncTest {
         val local = SettingsSync.snapshot(Settings(passwordLength = 12))
         assertEquals(SettingsSync.Step.Ask, SettingsSync.plan(null, local, SettingsSync.snapshot(changed())))
         assertEquals(SettingsSync.Step.Keep(local), SettingsSync.plan(null, local, local))
+    }
+
+    @Test
+    fun `the settings two sides differ on are named, and counters are not among them`() {
+        val local = SettingsSync.snapshot(Settings(passwordLength = 12, passwordViewsRevision = 1))
+        val remote = SettingsSync.snapshot(Settings(showCounts = false, passwordViewsRevision = 5))
+        assertEquals(listOf("passwordLength", "showCounts"), SettingsSync.differing(local, remote))
     }
 
     @Test

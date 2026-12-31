@@ -9,9 +9,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 - **Settings shared between devices.** The app's settings are kept on your Nextcloud as well, so a new
   installation and your other devices use the same ones. A device that already has settings of its own
-  asks which set to keep. The login, the app lock and the encryption passphrase never leave the device.
+  asks which set to keep and lists the settings that differ. The login, the app lock and the encryption passphrase never leave the device.
   Can be switched off under Data & account.
 - **Reset settings** puts every setting back to its default in one step.
+- **Tags can be made and changed in the app.** Where a password's tags are chosen, "New tag" makes one
+  with a name and a colour, and the pencil beside a tag renames, recolours or deletes it.
 - **A switch for the Passkey tag** under Data & account. Turning it off takes the tag off every entry
   and deletes it; turning it on puts it back. Either way the app asks first.
 
@@ -24,6 +26,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
   Language and password-views dialogs no longer set their content a second step in from the title.
 - **Clearer wording** for a few settings and messages, such as "Open details at full height" in place
   of "Expand bottom sheet", and some German grammar slips.
+
+### Fixed
+
+- **A slow start could show the sign-in screen to someone who was signed in.** The app decided before
+  it had finished reading its stored data. Starting it again helped; now it waits.
 
 ## 1.3.0
 
