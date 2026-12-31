@@ -3,6 +3,13 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
+## Unreleased
+
+### Changed
+
+- **Clearer wording** for a few settings and messages, such as "Open details at full height" in place
+  of "Expand bottom sheet", and some German grammar slips.
+
 ## 1.3.0
 
 ### Added
