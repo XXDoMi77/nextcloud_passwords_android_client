@@ -501,7 +501,8 @@ class SettingsFragment : Fragment(), BackHandler {
                 view.findViewById(R.id.settingsList),
                 view.findViewById(R.id.settingsSearchEmpty),
                 R.id.settingsSearchButton,
-                valueIds = setOf(R.id.accountCounts),
+                // What a row says about the account or the app is not a name to find a setting by.
+                valueIds = setOf(R.id.accountCounts, R.id.appVersionText),
             ) {
                 getString(R.string.settings_search_empty, it)
             }
