@@ -113,6 +113,7 @@ class StoredDocumentShapeTest {
               serverThemeColor: kotlin.String
               showCounts: kotlin.Boolean
               similarCharacters: kotlin.String
+              tagPasskeys: kotlin.Boolean
               themeMode: com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeMode
               themeSeedSource: com.dominikdomotor.nextcloudpasswords.dataclasses.ThemeSeedSource
               tintedText: kotlin.Boolean

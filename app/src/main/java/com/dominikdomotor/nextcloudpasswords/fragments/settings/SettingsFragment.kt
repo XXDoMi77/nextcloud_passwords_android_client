@@ -84,6 +84,7 @@ class SettingsFragment : Fragment(), BackHandler {
                 .showCompact()
         }
         view.findViewById<ConstraintLayout>(R.id.donateSetting).setOnClickListener { openDonationPage() }
+        setUpPasskeyTagging(view)
         view.findViewById<ConstraintLayout>(R.id.logoutSetting).setOnClickListener { confirmLogout() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -122,6 +123,7 @@ class SettingsFragment : Fragment(), BackHandler {
         view.findViewById<SwitchCompat>(R.id.animateSearchResultsSettingSwitch).isChecked =
             settings.animateSearchResults
         view.findViewById<SwitchCompat>(R.id.showCountsSettingSwitch).isChecked = settings.showCounts
+        view.findViewById<SwitchCompat>(R.id.tagPasskeysSettingSwitch).isChecked = settings.tagPasskeys
         view.findViewById<SwitchCompat>(R.id.excludeSimilarCharactersSettingSwitch).isChecked =
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
@@ -324,6 +326,28 @@ class SettingsFragment : Fragment(), BackHandler {
         view.bindSwitch(R.id.expandBottomSheetSettingSwitch) { s, on -> s.expandBottomSheet = on }
         view.bindSwitch(R.id.animateSearchResultsSettingSwitch) { s, on -> s.animateSearchResults = on }
         view.bindSwitch(R.id.showCountsSettingSwitch) { s, on -> s.showCounts = on }
+    }
+
+    /**
+     * The switch for the passkey tag asks first, either way: it changes entries on the server, for every device.
+     *
+     * The switch goes back to where it was unless the change is confirmed, so it never shows what was not done.
+     */
+    private fun setUpPasskeyTagging(view: View) {
+        val switch = view.findViewById<SwitchCompat>(R.id.tagPasskeysSettingSwitch)
+        view.bindSwitchRow(R.id.tagPasskeysSettingSwitch) { on ->
+            var confirmed = false
+            AppDialog(requireActivity())
+                .title(if (on) R.string.tag_passkeys_on_title else R.string.tag_passkeys_off_title)
+                .message(if (on) R.string.tag_passkeys_on_message else R.string.tag_passkeys_off_message)
+                .button(R.string.cancel)
+                .button(if (on) R.string.tag_passkeys_on_confirm else R.string.tag_passkeys_off_confirm, destructive = !on) {
+                    confirmed = true
+                    viewModel.setPasskeyTagging(on)
+                }
+                .onDismiss { if (!confirmed) switch.isChecked = viewModel.settings.value.tagPasskeys }
+                .showCompact()
+        }
     }
 
     private fun setUpSecuritySection(view: View) {

@@ -5,6 +5,11 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ## Unreleased
 
+### Added
+
+- **A switch for the Passkey tag** under Data & account. Turning it off takes the tag off every entry
+  and deletes it; turning it on puts it back. Either way the app asks first.
+
 ### Changed
 
 - **Clearer wording** for a few settings and messages, such as "Open details at full height" in place

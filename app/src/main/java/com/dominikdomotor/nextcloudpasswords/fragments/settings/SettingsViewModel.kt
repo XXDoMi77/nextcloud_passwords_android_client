@@ -89,6 +89,12 @@ constructor(
         uiMessageManager.show(R.string.e2e_passphrase_forgotten)
     }
 
+    /** Stores the choice and syncs at once, which is what puts the tag on the entries or takes it off them. */
+    fun setPasskeyTagging(on: Boolean) {
+        storageManager.updateSettings { it.tagPasskeys = on }
+        viewModelScope.launch { repository.sync(showProgress = true) }
+    }
+
     fun clearCaches() {
         viewModelScope.launch {
             repository.clearCaches()

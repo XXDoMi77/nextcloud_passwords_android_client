@@ -22,6 +22,8 @@ data class Settings(
     @SerializedName("animateSearchResults") var animateSearchResults: Boolean = true,
     /** Whether the lists say how many passwords they hold, above them and on each view's chip. */
     @SerializedName("showCounts") var showCounts: Boolean = true,
+    /** Whether entries that carry a passkey are given the "Passkey" tag, for the clients that list by tag. */
+    @SerializedName("tagPasskeys") var tagPasskeys: Boolean = true,
     /**
      * Whether the password list is searched from a floating button, within reach of the thumb, and has no title
      * bar; off puts the search back in a title bar.

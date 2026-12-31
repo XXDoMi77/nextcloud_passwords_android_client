@@ -152,7 +152,7 @@ constructor(
         pullShares()
         pullTags()
         // After the tags, which say whether the account has the passkey tag yet and which entries carry it.
-        tagPasskeyEntries()
+        if (settings.value.tagPasskeys) tagPasskeyEntries() else untagPasskeyEntries()
         pullTrash()
         pullServerTheme()
         return ApiResult.Success(Unit)
@@ -257,6 +257,27 @@ constructor(
         for (entry in PasskeyTag.missingOn(entries, tag.id)) {
             if (!updatePassword(entry, entry.tags + tag.id).isSuccess) break
         }
+    }
+
+    /**
+     * Takes the passkey tag off every entry and deletes it, for an account whose owner switched the tagging off.
+     *
+     * On every sync like its counterpart, so what failed is tried again, and so a tag another device put back
+     * before it heard of the choice goes too. The tag is only deleted once no entry of this account carries it.
+     */
+    private suspend fun untagPasskeyEntries() {
+        val tag = PasskeyTag.find(tags.value) ?: return
+        for (entry in PasskeyTag.carriedBy(storageManager.passwords.value, tag.id)) {
+            if (!updatePassword(entry, entry.tags - tag.id).isSuccess) return
+        }
+        // Twice: the first delete only moves a tag to the server's trash, where it would sit for good.
+        repeat(2) {
+            val deleted =
+                api.call("tag/delete", "DELETE", mapOf("id" to tag.id))
+                    .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            if (!deleted.isSuccess) return
+        }
+        pullTags()
     }
 
     /** The trash is not part of the list: the server only hands it out when asked for it by name. */

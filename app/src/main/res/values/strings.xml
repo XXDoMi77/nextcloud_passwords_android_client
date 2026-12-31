@@ -384,4 +384,13 @@
     <string name="settings_keywords_counts">count counts number how many total totals</string>
     <string name="show_counts">Show counts</string>
     <string name="show_counts_description">Say how many passwords a list or a view holds. The folder rows and the totals below keep their numbers.</string>
+    <string name="tag_passkeys">Tag entries with a passkey</string>
+    <string name="tag_passkeys_description">Gives every entry that carries a passkey the tag \"Passkey\", so other clients such as the web interface can list them</string>
+    <string name="settings_keywords_tag_passkeys">passkey tag label mark web client list</string>
+    <string name="tag_passkeys_off_title">Remove the Passkey tag?</string>
+    <string name="tag_passkeys_off_message">The tag \"Passkey\" is taken off every entry and deleted from your Nextcloud. The passkeys themselves stay and keep working. Other clients can then no longer tell which entries carry a passkey.</string>
+    <string name="tag_passkeys_off_confirm">Remove tag</string>
+    <string name="tag_passkeys_on_title">Tag entries with a passkey?</string>
+    <string name="tag_passkeys_on_message">Every entry that carries a passkey gets the tag \"Passkey\" on your Nextcloud, and new passkeys are tagged as they are saved.</string>
+    <string name="tag_passkeys_on_confirm">Add tag</string>
 </resources>

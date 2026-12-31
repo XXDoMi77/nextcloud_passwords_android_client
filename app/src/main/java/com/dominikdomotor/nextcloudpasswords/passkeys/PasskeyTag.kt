@@ -34,4 +34,8 @@ object PasskeyTag {
                 PasskeyFields.read(entry.customFields) != null &&
                 (tagId == null || tagId !in entry.tags)
         }
+
+    /** The entries that carry the tag with [tagId] and can be changed on the server, for taking it off again. */
+    fun carriedBy(entries: List<Password>, tagId: String): List<Password> =
+        entries.filter { it.editable && !it.trashed && !PendingPasswordStore.isPending(it) && tagId in it.tags }
 }

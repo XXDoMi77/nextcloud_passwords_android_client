@@ -382,4 +382,13 @@
     <string name="settings_keywords_counts">anzahl zahl wie viele gesamt summe</string>
     <string name="show_counts">Anzahl anzeigen</string>
     <string name="show_counts_description">Zeigt, wie viele Passwörter eine Liste oder Ansicht enthält. Ordnerzeilen und die Summen unten behalten ihre Zahlen.</string>
+    <string name="tag_passkeys">Einträge mit Passkey taggen</string>
+    <string name="tag_passkeys_description">Gibt jedem Eintrag mit Passkey das Tag „Passkey“, damit andere Clients wie die Weboberfläche sie auflisten können</string>
+    <string name="settings_keywords_tag_passkeys">passkey tag schlagwort markieren web client liste</string>
+    <string name="tag_passkeys_off_title">Passkey-Tag entfernen?</string>
+    <string name="tag_passkeys_off_message">Das Tag „Passkey“ wird von allen Einträgen genommen und auf deiner Nextcloud gelöscht. Die Passkeys selbst bleiben und funktionieren weiter. Andere Clients erkennen dann nicht mehr, welche Einträge einen Passkey haben.</string>
+    <string name="tag_passkeys_off_confirm">Tag entfernen</string>
+    <string name="tag_passkeys_on_title">Einträge mit Passkey taggen?</string>
+    <string name="tag_passkeys_on_message">Jeder Eintrag mit Passkey bekommt auf deiner Nextcloud das Tag „Passkey“, und neue Passkeys werden beim Speichern getaggt.</string>
+    <string name="tag_passkeys_on_confirm">Tag hinzufügen</string>
 </resources>

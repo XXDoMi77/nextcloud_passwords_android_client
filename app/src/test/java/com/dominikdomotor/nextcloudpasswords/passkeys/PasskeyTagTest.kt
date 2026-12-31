@@ -27,6 +27,15 @@ class PasskeyTagTest {
     }
 
     @Test
+    fun `the tag is taken off the entries that carry it and can be changed`() {
+        val tagged = Password(id = "1", customFields = fields, tags = listOf("t", "u"), editable = true)
+        val byHand = Password(id = "2", tags = listOf("t"), editable = true)
+        val other = Password(id = "3", tags = listOf("u"), editable = true)
+        val readOnly = Password(id = "4", tags = listOf("t"), editable = false)
+        assertEquals(listOf(tagged, byHand), PasskeyTag.carriedBy(listOf(tagged, byHand, other, readOnly), "t"))
+    }
+
+    @Test
     fun `an entry that cannot be changed on the server is left alone`() {
         val readOnly = Password(id = "1", customFields = fields, editable = false)
         val trashed = Password(id = "2", customFields = fields, trashed = true, editable = true)
