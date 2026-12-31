@@ -3,14 +3,14 @@
 Notable changes per release. Versions follow [semantic versioning](https://semver.org); a
 pre-release tag means the line is still settling and belongs on a testing track.
 
-## Unreleased
+## 1.4.0
 
 ### Added
 
 - **Settings shared between devices.** The app's settings are kept on your Nextcloud as well, so a new
   installation and your other devices use the same ones. A device that already has settings of its own
-  asks which set to keep and shows each setting that differs with both values. The login, the app lock and the encryption passphrase never leave the device.
-  Can be switched off under Data & account.
+  asks which set to keep and shows each setting that differs with both values. The login, the app
+  lock and the encryption passphrase never leave the device. Can be switched off under Data & account.
 - **Remembered autofill choices are shared too.** The entry you picked by hand for a site or an app is
   offered first on your other devices as well, and a site you tell the app to forget is forgotten on all
   of them. On an account with end-to-end encryption the list is encrypted with the account's key before
@@ -30,7 +30,6 @@ pre-release tag means the line is still settling and belongs on a testing track.
 - **An autofill suggestion whose site icon is not on the device yet shows a letter icon,** the same one
   the Passwords server draws. Its "fill both" row used to show a key and looked like the password-only
   row below it.
-
 - **The back gesture shows what it will do** before you let go. A password's card slides down with
   the gesture instead of shrinking, and the card for a new or edited password now moves as well.
   Dialogs draw back a little, and back from Folders or Settings starts the slide to the password list.
@@ -43,6 +42,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 - **A slow start could show the sign-in screen to someone who was signed in.** The app decided before
   it had finished reading its stored data. Starting it again helped; now it waits.
+- **Uninstalled apps in the remembered choices** are listed by their package name without the
+  internal "app:" prefix.
 
 ## 1.3.0
 

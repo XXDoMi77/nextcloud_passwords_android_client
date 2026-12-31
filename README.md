@@ -54,7 +54,8 @@ welcome.
   where the fields sit, inline (keyboard) suggestions, a searchable picker, a manual fallback for
   unrecognised fields, and a per-app blocklist. Every suggestion can fill both fields, only the
   username or only the password, so a field the app read wrongly can still be filled. An entry picked
-  from the search is remembered for that site or app and offered first next time. Chrome 121 and
+  from the search is remembered for that site or app and offered first next time, on your other
+  devices too. Chrome 121 and
   later ignore a third-party autofill service until it is enabled in Chrome's own settings, and the
   app's settings walk you through that. An entry saved for one address of a site is offered on its
   other addresses too (`www.example.com` on `accounts.example.com`), which a switch turns off.
@@ -81,8 +82,14 @@ welcome.
 - **Views:** a row of chips narrows the list to favourites, passwords shared with you or by you, weak
   ones, tagged ones or the trash; which views are offered, where the list starts and where the row sits
   are settings.
-- **Tags and trash:** a password's tags are shown on it and chosen from a list; the Tags view narrows to one tag, and the Trash view restores a deleted password
-  or deletes it for good.
+- **Tags and trash:** a password's tags are shown on it and chosen from a list, where tags can also be
+  made, renamed, recoloured and deleted; the Tags view narrows to one tag, and the Trash view restores
+  a deleted password or deletes it for good.
+- **Settings on all your devices:** the app's settings and the remembered autofill choices are kept on
+  your Nextcloud, so a new installation and your other devices use the same ones. The login, the app
+  lock and the encryption passphrase stay on the device, and on an account with end-to-end encryption
+  the remembered choices are encrypted with the account's key. A switch turns it off, and "Reset
+  settings" puts everything back to its default.
 - **Counts:** the password list, each view's chip and the folder screen say how many passwords they
   hold, a folder counting its subfolders too; a switch turns the numbers off.
 - **Language:** English or German, chosen in the settings apart from the phone's language.
@@ -101,7 +108,6 @@ welcome.
   common for a server on your own network.
 
 ### Roadmap (Planned Features)
-- Creating and renaming tags (they are assigned in the app, and made on the web today).
 - Share expiry dates.
 - Passwords API token and 2FA support (only the `PWDv1r1` challenge is implemented today).
 
