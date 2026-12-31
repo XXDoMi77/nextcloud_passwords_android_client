@@ -2452,6 +2452,24 @@
 
             </androidx.constraintlayout.widget.ConstraintLayout>
 
+            <!-- In a frame of its own: a bare text here would be taken for a section heading by the search. -->
+            <FrameLayout
+                android:id="@+id/appVersionSetting"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/appVersionText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="24dp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textIsSelectable="true"
+                    android:textSize="14sp" />
+            </FrameLayout>
+
         </LinearLayout>
     </ScrollView>
 

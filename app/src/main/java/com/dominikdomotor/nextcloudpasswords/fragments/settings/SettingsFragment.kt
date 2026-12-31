@@ -31,6 +31,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.dominikdomotor.nextcloudpasswords.BuildConfig
 import com.dominikdomotor.nextcloudpasswords.R
 import com.dominikdomotor.nextcloudpasswords.activities.AutofillInspectorActivity
 import com.dominikdomotor.nextcloudpasswords.autofill.debug.AutofillCaptureStore
@@ -173,6 +174,9 @@ class SettingsFragment : Fragment(), BackHandler {
         val (modeLabel, sourceLabel) = AppearanceDialog.summaryFor(settings.themeMode, settings.themeSeedSource)
         view.findViewById<TextView>(R.id.appearanceSettingDescription).text =
             getString(R.string.theme_setting_description, getString(modeLabel), getString(sourceLabel))
+
+        view.findViewById<TextView>(R.id.appVersionText).text =
+            getString(R.string.app_version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE)
 
         view.findViewById<TextView>(R.id.languageSettingDescription).text =
             LanguageDialog.chosen()?.name ?: getString(R.string.appearance_mode_system)
