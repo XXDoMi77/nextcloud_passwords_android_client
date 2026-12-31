@@ -162,12 +162,34 @@ class OverviewActivity : BaseActivity() {
                     offerForgottenLogin()
                 }
                 launch {
+                    viewModel.settingsChoice.collect { asked ->
+                        if (asked && settingsDialog?.isShowing != true) askWhichSettings()
+                    }
+                }
+                launch {
                     viewModel.passphraseRequired.collect { required ->
                         if (required && e2eDialog?.isShowing != true) showE2ePassphraseDialog()
                     }
                 }
             }
         }
+    }
+
+    private var settingsDialog: AppDialog? = null
+
+    /**
+     * Asked once, when a device that already has settings of its own first meets an account that has some stored.
+     * Closing it without an answer changes nothing on either side, and it is asked again the next time the app starts.
+     */
+    private fun askWhichSettings() {
+        settingsDialog =
+            AppDialog(this)
+                .title(R.string.settings_choice_title)
+                .message(R.string.settings_choice_message)
+                .button(R.string.settings_choice_device) { viewModel.chooseSettings(fromServer = false) }
+                .button(R.string.settings_choice_server) { viewModel.chooseSettings(fromServer = true) }
+                .onDismiss { settingsDialog = null }
+                .showCompact()
     }
 
     private fun goToLogin() {

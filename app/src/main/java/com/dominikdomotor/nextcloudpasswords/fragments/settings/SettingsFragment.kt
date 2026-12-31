@@ -85,6 +85,16 @@ class SettingsFragment : Fragment(), BackHandler {
         }
         view.findViewById<ConstraintLayout>(R.id.donateSetting).setOnClickListener { openDonationPage() }
         setUpPasskeyTagging(view)
+        view.bindSwitchRow(R.id.syncSettingsSettingSwitch) { on -> viewModel.setSettingsSync(on) }
+        view.findViewById<ConstraintLayout>(R.id.resetSettingsSetting).setOnClickListener {
+            val shared = viewModel.settings.value.syncSettings
+            AppDialog(requireActivity())
+                .title(R.string.reset_settings)
+                .message(if (shared) R.string.reset_settings_message_shared else R.string.reset_settings_message)
+                .button(R.string.cancel)
+                .button(R.string.reset_settings_confirm, destructive = true) { viewModel.resetSettings() }
+                .showCompact()
+        }
         view.findViewById<ConstraintLayout>(R.id.logoutSetting).setOnClickListener { confirmLogout() }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -124,6 +134,7 @@ class SettingsFragment : Fragment(), BackHandler {
             settings.animateSearchResults
         view.findViewById<SwitchCompat>(R.id.showCountsSettingSwitch).isChecked = settings.showCounts
         view.findViewById<SwitchCompat>(R.id.tagPasskeysSettingSwitch).isChecked = settings.tagPasskeys
+        view.findViewById<SwitchCompat>(R.id.syncSettingsSettingSwitch).isChecked = settings.syncSettings
         view.findViewById<SwitchCompat>(R.id.excludeSimilarCharactersSettingSwitch).isChecked =
             settings.excludeSimilarCharacters
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots

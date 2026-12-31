@@ -18,6 +18,7 @@ import com.dominikdomotor.nextcloudpasswords.managers.network.FaviconDownloader
 import com.dominikdomotor.nextcloudpasswords.managers.network.PasswordsApiClient
 import com.google.gson.Gson
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.google.gson.reflect.TypeToken
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
@@ -128,6 +129,9 @@ constructor(
             E2eSessionResult.UNSUPPORTED_CHALLENGE -> return ApiResult.Failure(FailureReason.UNSUPPORTED_CHALLENGE)
             E2eSessionResult.FAILED -> return ApiResult.Failure(FailureReason.NETWORK)
         }
+
+        // First of all: a setting changed on another device, the passkey tag for one, decides what the rest does.
+        syncSettingsLocked()
 
         // Before the pull, so what was waiting comes back in the list the server sends.
         uploadPendingPasswords()
@@ -594,6 +598,109 @@ constructor(
         return api.request("share/partners?search=$encoded&limit=$safeLimit") {
             Gson().fromJson(it, object : TypeToken<Map<String, String>>() {}.type) ?: emptyMap()
         }
+    }
+
+    // ------------------------------------------------------------------ settings
+
+    private val _settingsChoice = MutableStateFlow(false)
+
+    /**
+     * True while the user has to say whose settings count: this device has some of its own, the server holds
+     * others, and they have never been reconciled. Answered with [chooseSettings].
+     */
+    val settingsChoice: StateFlow<Boolean> = _settingsChoice.asStateFlow()
+
+    /** What the server held when the question came up. */
+    private var settingsOnServer: JsonObject? = null
+
+    /** Reconciles the shared settings with the server now, for a change the user has just made. */
+    suspend fun syncSettings() = syncMutex.withLock { syncSettingsLocked() }
+
+    /**
+     * Brings the shared settings of this device and the server together; see [SettingsSync].
+     *
+     * Nothing here may fail a sync. What did not work is tried again with the next one, and a store that cannot
+     * be read, half written by another device at this moment, is left alone until then.
+     */
+    private suspend fun syncSettingsLocked() {
+        val current = settings.value
+        if (!current.loggedIn || !current.syncSettings) return
+        val listed = listClientSettings() ?: return
+        val remote =
+            when (val stored = SettingsSync.decode(listed)) {
+                SettingsSync.Stored.Unreadable -> return
+                SettingsSync.Stored.Nothing -> null
+                is SettingsSync.Stored.Values -> stored.values
+            }
+        val local = SettingsSync.snapshot(current)
+        when (val step = SettingsSync.plan(SettingsSync.parse(current.settingsSyncBase), local, remote)) {
+            is SettingsSync.Step.Keep -> agreeOn(step.values)
+            is SettingsSync.Step.Push -> if (storeClientSettings(step.values, listed)) agreeOn(step.values)
+            is SettingsSync.Step.Apply ->
+                if (!step.push || storeClientSettings(step.values, listed)) {
+                    storageManager.updateSettings { SettingsSync.applyTo(it, step.values) }
+                    agreeOn(step.values)
+                }
+            SettingsSync.Step.Ask -> {
+                settingsOnServer = remote
+                _settingsChoice.value = true
+            }
+        }
+    }
+
+    /** Settles [settingsChoice]: with [fromServer] this device takes the server's settings, without it sends its own. */
+    suspend fun chooseSettings(fromServer: Boolean) =
+        syncMutex.withLock {
+            val remote = settingsOnServer ?: return@withLock
+            val local = SettingsSync.snapshot(settings.value)
+            if (fromServer) {
+                storageManager.updateSettings { SettingsSync.applyTo(it, remote) }
+                agreeOn(remote)
+            } else {
+                val values = SettingsSync.overwrite(remote, local)
+                val listed = listClientSettings() ?: return@withLock
+                if (!storeClientSettings(values, listed)) return@withLock
+                agreeOn(values)
+            }
+            settingsOnServer = null
+            _settingsChoice.value = false
+        }
+
+    /** Stops or starts sharing the settings. Starting forgets what was agreed, so the two sides are compared anew. */
+    fun setSettingsSync(on: Boolean) {
+        storageManager.updateSettings {
+            it.syncSettings = on
+            it.settingsSyncBase = ""
+        }
+        if (!on) _settingsChoice.value = false
+    }
+
+    private fun agreeOn(values: JsonObject) {
+        val json = Gson().toJson(values)
+        if (settings.value.settingsSyncBase != json) storageManager.updateSettings { it.settingsSyncBase = json }
+    }
+
+    /** The account's client settings by name; null when they could not be fetched. */
+    private suspend fun listClientSettings(): Map<String, Any?>? =
+        api.request("settings/list", "POST", mapOf("scopes" to listOf("client"))) { json ->
+                // An account with none gets an empty list for an answer, not an empty object.
+                val listed = JsonParser.parseString(json)
+                if (!listed.isJsonObject) emptyMap()
+                else listed.asJsonObject.entrySet().associate { (name, value) ->
+                    name to value.takeIf { it.isJsonPrimitive }?.asString
+                }
+            }
+            .also { it.failureOrNull()?.let(::handleSessionExpiry) }
+            .valueOrNull()
+
+    private suspend fun storeClientSettings(values: JsonObject, listed: Map<String, Any?>): Boolean {
+        val encoded = SettingsSync.encode(values)
+        val stored =
+            api.call("settings/set", "POST", encoded).also { it.failureOrNull()?.let(::handleSessionExpiry) }
+        if (!stored.isSuccess) return false
+        // Pieces of a longer copy than this one. Leaving them does no harm, so whether this works is not checked.
+        SettingsSync.leftOver(listed, encoded).takeIf { it.isNotEmpty() }?.let { api.call("settings/reset", "POST", it) }
+        return true
     }
 
     // ------------------------------------------------------------------ account

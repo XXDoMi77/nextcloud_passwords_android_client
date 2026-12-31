@@ -81,6 +81,13 @@ data class Settings(
     @SerializedName("themeMode") var themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** Whether text carries the seed's hue too, or stays a shade of black and white. Off is the readable default. */
     @SerializedName("tintedText") var tintedText: Boolean = false,
+    /** Whether the settings are kept on the server too and shared with the account's other devices. */
+    @SerializedName("syncSettings") var syncSettings: Boolean = true,
+    /**
+     * The shared settings as this device and the server last agreed on them, as JSON; empty before the first time.
+     * What changed on either side is told from it; see [com.dominikdomotor.nextcloudpasswords.data.SettingsSync].
+     */
+    @SerializedName("settingsSyncBase") var settingsSyncBase: String = "",
     @SerializedName("loginInProgress") var loginInProgress: Boolean = false,
     /**
      * The server the in-flight login was started against, or empty when none is.

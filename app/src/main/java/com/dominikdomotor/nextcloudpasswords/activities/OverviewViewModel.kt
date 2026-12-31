@@ -48,6 +48,13 @@ constructor(
 
     val passphraseRequired = repository.passphraseRequired
 
+    /** Whether the user has to choose between this device's settings and the ones the server holds. */
+    val settingsChoice = repository.settingsChoice
+
+    fun chooseSettings(fromServer: Boolean) {
+        viewModelScope.launch { repository.chooseSettings(fromServer) }
+    }
+
     init {
         viewModelScope.launch {
             repository.load()

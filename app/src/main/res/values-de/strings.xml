@@ -391,4 +391,18 @@
     <string name="tag_passkeys_on_title">Einträge mit Passkey taggen?</string>
     <string name="tag_passkeys_on_message">Jeder Eintrag mit Passkey bekommt auf deiner Nextcloud das Tag „Passkey“, und neue Passkeys werden beim Speichern getaggt.</string>
     <string name="tag_passkeys_on_confirm">Tag hinzufügen</string>
+    <string name="sync_settings">Einstellungen zwischen Geräten teilen</string>
+    <string name="sync_settings_description">Legt diese Einstellungen auch auf deiner Nextcloud ab, damit eine neue Installation und deine anderen Geräte dieselben verwenden. Anmeldung, App-Sperre und E2E-Passphrase bleiben auf diesem Gerät.</string>
+    <string name="settings_keywords_sync_settings">sync synchronisieren teilen sicherung wiederherstellen server geräte cloud</string>
+    <string name="reset_settings">Einstellungen zurücksetzen</string>
+    <string name="reset_settings_description">Alle Einstellungen auf den Standard zurücksetzen</string>
+    <string name="settings_keywords_reset">zurücksetzen standard werkseinstellungen wiederherstellen</string>
+    <string name="reset_settings_message">Alle Einstellungen werden auf den Standard zurückgesetzt. Du bleibst angemeldet, und die App-Sperre bleibt, wie sie ist.</string>
+    <string name="reset_settings_message_shared">Alle Einstellungen werden auf den Standard zurückgesetzt. Du bleibst angemeldet, und die App-Sperre bleibt, wie sie ist.\n\nDeine Einstellungen werden zwischen Geräten geteilt. Sie werden daher auch auf deiner Nextcloud und auf deinen anderen Geräten zurückgesetzt.</string>
+    <string name="reset_settings_confirm">Zurücksetzen</string>
+    <string name="reset_settings_done">Einstellungen zurückgesetzt.</string>
+    <string name="settings_choice_title">Welche Einstellungen sollen gelten?</string>
+    <string name="settings_choice_message">Auf deiner Nextcloud liegen Einstellungen einer anderen Installation dieser App, und dieses Gerät hat eigene. Die gewählten ersetzen die anderen, hier und auf deiner Nextcloud.</string>
+    <string name="settings_choice_server">Von Nextcloud</string>
+    <string name="settings_choice_device">Von diesem Gerät</string>
 </resources>
