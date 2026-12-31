@@ -48,8 +48,6 @@ object LanguageDialog {
             .scrollingContent(
                 LinearLayout(context).apply {
                     orientation = LinearLayout.VERTICAL
-                    val side = context.resources.getDimensionPixelSize(R.dimen.spacing_horizontal)
-                    updatePadding(left = side, right = side)
                     addView(group)
                 }
             )

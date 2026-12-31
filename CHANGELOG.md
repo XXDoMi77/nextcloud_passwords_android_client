@@ -12,6 +12,8 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Changed
 
+- **Dialogs follow Material's layout**: title, content and buttons share one 24dp inset. The Theme,
+  Language and password-views dialogs no longer set their content a second step in from the title.
 - **Clearer wording** for a few settings and messages, such as "Open details at full height" in place
   of "Expand bottom sheet", and some German grammar slips.
 

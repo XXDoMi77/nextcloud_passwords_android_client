@@ -39,10 +39,6 @@ object AppearanceDialog {
         dialog.scrollingContent(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                updatePadding(
-                    left = context.resources.getDimensionPixelSize(R.dimen.spacing_horizontal),
-                    right = context.resources.getDimensionPixelSize(R.dimen.spacing_horizontal),
-                )
                 addView(heading(context, R.string.appearance_mode))
                 modeGroup = radioGroup(context, modes.map { context.getString(labelFor(it)) }, modes.indexOf(mode))
                 addView(modeGroup)

@@ -38,10 +38,6 @@ object PasswordViewsDialog {
         dialog.scrollingContent(
             LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                updatePadding(
-                    left = context.resources.getDimensionPixelSize(R.dimen.spacing_horizontal),
-                    right = context.resources.getDimensionPixelSize(R.dimen.spacing_horizontal),
-                )
                 addView(AppearanceDialog.heading(context, R.string.password_views_offer))
                 PasswordViews.OPTIONAL.forEach { view ->
                     val box =

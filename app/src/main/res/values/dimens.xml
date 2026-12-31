@@ -24,11 +24,18 @@
         The gap above a dialog's body, in its two cases.
 
         Under a title the body is the second half of a sentence the title started, and Material puts 16dp between
-        them; the title carries 4dp of that below itself, so the body adds the rest. With no title above it the body
+        them; the title carries 12dp of that below itself, so the body adds the rest. With no title above it the body
         is the first thing in the dialog and needs a full inset from the rounded edge instead.
     -->
-    <dimen name="spacing_dialog_body_under_title">12dp</dimen>
-    <dimen name="spacing_dialog_body_alone">20dp</dimen>
+    <dimen name="spacing_dialog_body_under_title">4dp</dimen>
+    <dimen name="spacing_dialog_body_alone">24dp</dimen>
+    <!--
+        Material's inset for a dialog: the title, the content and the buttons all start and end on it. The
+        button row's own padding is that less the margin each button carries.
+    -->
+    <dimen name="dialog_inset">24dp</dimen>
+    <dimen name="dialog_title_bottom">12dp</dimen>
+    <dimen name="dialog_button_row_side">18dp</dimen>
     <dimen name="radius_group">20dp</dimen>
     <dimen name="radius_item">4dp</dimen>
     <!-- Between the rows of a grouped block that is built by hand rather than by a list with a divider. -->
