@@ -113,6 +113,22 @@ class SettingsSyncTest {
     }
 
     @Test
+    fun `a setting changed while its upload was on the way is not put back`() {
+        val base = SettingsSync.snapshot(Settings())
+        val compared = SettingsSync.snapshot(Settings(showCounts = false))
+        val remote = SettingsSync.snapshot(Settings(passwordLength = 40))
+        val step = SettingsSync.plan(base, compared, remote) as SettingsSync.Step.Apply
+
+        // Changed by the user after the comparison, before the answer came back.
+        val now = Settings(showCounts = true, hidePasswords = false)
+        SettingsSync.applyTo(now, SettingsSync.incoming(compared, step.values))
+
+        assertEquals(40, now.passwordLength)
+        assertTrue(now.showCounts)
+        assertFalse(now.hidePasswords)
+    }
+
+    @Test
     fun `a setting only a newer version knows is carried along`() {
         val base = SettingsSync.snapshot(Settings())
         val remote = SettingsSync.snapshot(Settings()).apply { add("fromTheFuture", JsonPrimitive(7)) }

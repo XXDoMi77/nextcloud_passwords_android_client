@@ -686,7 +686,8 @@ constructor(
             is SettingsSync.Step.Push -> if (storeClientSettings(step.values, listed)) agreeOn(step.values)
             is SettingsSync.Step.Apply ->
                 if (!step.push || storeClientSettings(step.values, listed)) {
-                    storageManager.updateSettings { SettingsSync.applyTo(it, step.values) }
+                    val incoming = SettingsSync.incoming(local, step.values)
+                    if (incoming.size() > 0) storageManager.updateSettings { SettingsSync.applyTo(it, incoming) }
                     agreeOn(step.values)
                 }
             SettingsSync.Step.Ask -> {

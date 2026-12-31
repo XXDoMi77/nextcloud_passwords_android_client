@@ -132,6 +132,16 @@ object SettingsSync {
             }
         }
 
+    /**
+     * What in [values] is news to a device whose settings were [local] when they were compared: the part to put
+     * into its settings.
+     *
+     * Only that part. The comparison is followed by a trip to the server, and a setting the user changes
+     * meanwhile must not be put back to what it was when the trip began.
+     */
+    fun incoming(local: JsonObject, values: JsonObject): JsonObject =
+        JsonObject().apply { KEYS.forEach { key -> values.get(key)?.takeIf { it != local.get(key) }?.let { add(key, it) } } }
+
     /** [values] with the settings of this device put over them: what is sent when the user keeps this device's. */
     fun overwrite(values: JsonObject, local: JsonObject): JsonObject =
         values.deepCopy().apply { KEYS.forEach { key -> local.get(key)?.let { add(key, it) } } }
