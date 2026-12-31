@@ -20,6 +20,7 @@ import java.util.Date
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.ui.slideDownWithBack
 import com.dominikdomotor.nextcloudpasswords.data.PendingPasswordStore
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.CseCryptoManager
@@ -147,6 +148,7 @@ class PasswordDetailsController(
 
         dialog.setContentView(view)
         dialog.openAtHeightFor(actions.settings)
+        dialog.slideDownWithBack { dialog.cancel() }
         dialog.show()
     }
 

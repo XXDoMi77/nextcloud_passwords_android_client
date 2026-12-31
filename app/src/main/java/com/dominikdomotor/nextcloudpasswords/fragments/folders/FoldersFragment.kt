@@ -95,6 +95,9 @@ class FoldersFragment : Fragment(), BackHandler {
     /** Back walks up the folder tree first; at the root the activity decides. */
     override fun handleBack(): Boolean = viewModel.navigateUp()
 
+    override val handlesBack: Boolean
+        get() = viewModel.canNavigateUp.value
+
     /**
      * One collector for the whole view lifecycle.
      *

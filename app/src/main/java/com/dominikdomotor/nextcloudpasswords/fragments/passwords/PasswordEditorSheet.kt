@@ -17,8 +17,8 @@ import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.activity.OnBackPressedCallback
 import com.dominikdomotor.nextcloudpasswords.R
+import com.dominikdomotor.nextcloudpasswords.ui.slideDownWithBack
 import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.folders.Folder
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
@@ -219,13 +219,7 @@ class PasswordEditorSheet(
         closeButton.setOnClickListener { confirmAndClose() }
         // Back has to ask as well. The sheet is deliberately not cancelable, so without this the key press
         // was simply swallowed and a half-filled password looked impossible to leave.
-        dialog.onBackPressedDispatcher.addCallback(
-            object : OnBackPressedCallback(true) {
-                override fun handleOnBackPressed() {
-                    confirmAndClose()
-                }
-            }
-        )
+        dialog.slideDownWithBack { confirmAndClose() }
         behavior.addBottomSheetCallback(
             object : BottomSheetBehavior.BottomSheetCallback() {
                 override fun onStateChanged(bottomSheet: View, newState: Int) {

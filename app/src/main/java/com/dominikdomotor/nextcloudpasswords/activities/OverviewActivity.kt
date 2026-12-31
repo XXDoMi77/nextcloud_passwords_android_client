@@ -8,6 +8,9 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import kotlin.math.abs
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.BackEventCompat
 import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -89,18 +92,47 @@ class OverviewActivity : BaseActivity() {
      * only from there does it leave the app.
      */
     private fun setUpBackNavigation() {
-        onBackPressedDispatcher.addCallback(this) {
-            val visible = supportFragmentManager.findFragmentByTag(tagFor(selectedTabId))
-            if ((visible as? BackHandler)?.handleBack() == true) return@addCallback
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                /** Whether this gesture is being shown as the move back to the password list. */
+                private var previewing = false
 
-            if (selectedTabId != R.id.navigation_passwords) {
-                binding.navView.selectedItemId = R.id.navigation_passwords
-                return@addCallback
-            }
+                override fun handleOnBackStarted(backEvent: BackEventCompat) {
+                    val steps = TAB_ORDER.indexOf(R.id.navigation_passwords) - TAB_ORDER.indexOf(selectedTabId)
+                    previewing = abs(steps) == 1 && visibleTab()?.handlesBack != true && tabSwipe.beginPreview(steps)
+                }
 
-            confirmExit()
-        }
+                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                    if (previewing) tabSwipe.preview(backEvent.progress)
+                }
+
+                override fun handleOnBackCancelled() {
+                    if (previewing) tabSwipe.endPreview(committed = false)
+                    previewing = false
+                }
+
+                override fun handleOnBackPressed() {
+                    if (previewing) {
+                        previewing = false
+                        tabSwipe.endPreview(committed = true)
+                        return
+                    }
+                    if (visibleTab()?.handleBack() == true) return
+
+                    if (selectedTabId != R.id.navigation_passwords) {
+                        binding.navView.selectedItemId = R.id.navigation_passwords
+                        return
+                    }
+
+                    confirmExit()
+                }
+            },
+        )
     }
+
+    private fun visibleTab(): BackHandler? =
+        supportFragmentManager.findFragmentByTag(tagFor(selectedTabId)) as? BackHandler
 
     /** Leaving a password manager by accident is annoying, so back from the list asks first. */
     private fun confirmExit() {

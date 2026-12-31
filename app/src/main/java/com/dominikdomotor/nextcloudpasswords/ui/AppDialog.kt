@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.ComponentDialog
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.StringRes
 import androidx.core.graphics.drawable.toDrawable
@@ -200,11 +201,32 @@ class AppDialog(private val activity: Activity) {
      * Return true when the press was used for something — the folder picker walks up a level — and false to let the
      * dialog close as usual.
      */
-    fun onBack(handler: () -> Boolean) = apply {
+    fun onBack(handler: () -> Boolean) = apply { backHandler = handler }
+
+    private var backHandler: () -> Boolean = { false }
+
+    /**
+     * Back closes the dialog, unless [onBack] has a use for it, and the gesture shows that before it is let go:
+     * the dialog draws back a little, as the platform's own do.
+     */
+    private fun previewBack() {
         dialog.onBackPressedDispatcher.addCallback(
             object : OnBackPressedCallback(true) {
+                override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+                    root.animate().cancel()
+                    val scale = 1f - DIALOG_BACK_SCALE * backEvent.progress
+                    root.scaleX = scale
+                    root.scaleY = scale
+                }
+
+                override fun handleOnBackCancelled() = settle()
+
                 override fun handleOnBackPressed() {
-                    if (!handler()) dialog.dismiss()
+                    if (backHandler()) settle() else dialog.cancel()
+                }
+
+                private fun settle() {
+                    root.animate().scaleX(1f).scaleY(1f).setDuration(SETTLE_MILLIS).start()
                 }
             }
         )
@@ -241,6 +263,7 @@ class AppDialog(private val activity: Activity) {
             body.setPadding(body.paddingLeft, top, body.paddingRight, body.paddingBottom)
         }
         dialog.setContentView(root)
+        previewBack()
         dialog.window?.apply {
             // The rounded surface is drawn by the content's own background.
             setBackgroundDrawable(Color.TRANSPARENT.toDrawable())

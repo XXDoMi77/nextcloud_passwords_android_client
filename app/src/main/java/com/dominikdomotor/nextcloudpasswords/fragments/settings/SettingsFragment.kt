@@ -562,6 +562,9 @@ class SettingsFragment : Fragment(), BackHandler {
     }
 
     /** Back leaves the search first, and only then the tab. */
+    override val handlesBack: Boolean
+        get() = searching
+
     override fun handleBack(): Boolean {
         if (!searching) return false
         closeSearch()

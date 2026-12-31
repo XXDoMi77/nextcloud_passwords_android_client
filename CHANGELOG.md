@@ -12,6 +12,9 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 ### Changed
 
+- **The back gesture shows what it will do** before you let go. A password's card slides down with
+  the gesture instead of shrinking, and the card for a new or edited password now moves as well.
+  Dialogs draw back a little, and back from Folders or Settings starts the slide to the password list.
 - **Dialogs follow Material's layout**: title, content and buttons share one 24dp inset. The Theme,
   Language and password-views dialogs no longer set their content a second step in from the title.
 - **Clearer wording** for a few settings and messages, such as "Open details at full height" in place

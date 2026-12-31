@@ -43,6 +43,7 @@ class TabSwipe(
     private var watching = false
     private var dragging = false
     private var settling = false
+    private var previewing = false
 
     /** Where the drag was taken over, so the tabs do not jump by the distance it took to be sure. */
     private var dragOriginX = 0f
@@ -59,7 +60,7 @@ class TabSwipe(
      */
     fun onTouch(event: MotionEvent, cancelOthers: (MotionEvent) -> Unit): Boolean {
         // Until the tabs have come to rest they are not to be grabbed again; the touch goes nowhere.
-        if (settling) return true
+        if (settling || previewing) return true
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 downX = event.x
@@ -155,6 +156,37 @@ class TabSwipe(
     /** True when the arriving tab comes in from the right-hand side, which is a drag to the left. */
     private fun arrivesFromEnd(): Boolean = (steps > 0) != (host.layoutDirection == View.LAYOUT_DIRECTION_RTL)
 
+    /**
+     * The back gesture towards the tab [wanted] along, shown as the start of the same move a drag makes.
+     *
+     * False where there is nothing to show it with; the gesture then just does what it does when let go.
+     */
+    fun beginPreview(wanted: Int): Boolean {
+        if (settling || dragging || previewing) return false
+        val from = current() ?: return false
+        val to = neighbour(wanted) ?: return false
+        steps = wanted
+        leaving = from
+        arriving = to
+        previewing = true
+        to.visibility = View.VISIBLE
+        return true
+    }
+
+    /** Moves the two tabs to where a back gesture [fraction] of the way across puts them. */
+    fun preview(fraction: Float) {
+        if (!previewing) return
+        val reach = host.width * PREVIEW_FRACTION * fraction
+        place(if (arrivesFromEnd()) -reach else reach)
+    }
+
+    /** Lets go of a back gesture: the move is finished when it was [committed], and undone when it was not. */
+    fun endPreview(committed: Boolean) {
+        if (!previewing) return
+        previewing = false
+        settleFrom(leaving ?: return, committed)
+    }
+
     private fun release(cancelled: Boolean) {
         dragging = false
         val from = leaving ?: return
@@ -167,7 +199,14 @@ class TabSwipe(
         val flungBack = if (towardsEnd) speed > flingVelocity else speed < -flingVelocity
         // Past the middle, or thrown that way; and never against a throw back the other way.
         val finish = !cancelled && !flungBack && (flungOn || abs(offset) > width * COMMIT_FRACTION)
+        settleFrom(from, finish)
+    }
 
+    /** Runs the two tabs the rest of the way, or back to where they were. */
+    private fun settleFrom(from: View, finish: Boolean) {
+        val width = host.width.toFloat()
+        val towardsEnd = arrivesFromEnd()
+        val offset = from.translationX
         val target = if (!finish) 0f else if (towardsEnd) -width else width
         val remaining = abs(target - offset) / width.coerceAtLeast(1f)
         settling = true
@@ -217,5 +256,8 @@ class TabSwipe(
 
         /** The time to settle across the whole width; a shorter way left takes proportionally less. */
         const val SETTLE_MILLIS = 250
+
+        /** How far across a back gesture brings the next tab at most, before it is let go. */
+        const val PREVIEW_FRACTION = 0.3f
     }
 }

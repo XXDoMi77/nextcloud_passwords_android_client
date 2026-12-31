@@ -14,4 +14,7 @@ package com.dominikdomotor.nextcloudpasswords.fragments
 interface BackHandler {
     /** Returns true when the tab consumed the back press. */
     fun handleBack(): Boolean
+
+    /** Whether [handleBack] has a use for the next back press, asked before the gesture is finished. */
+    val handlesBack: Boolean
 }

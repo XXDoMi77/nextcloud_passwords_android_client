@@ -106,6 +106,9 @@ class PasswordsFragment : Fragment(), BackHandler {
     }
 
     /** Back closes the search field first; otherwise the activity decides. */
+    override val handlesBack: Boolean
+        get() = _binding != null && searching
+
     override fun handleBack(): Boolean {
         if (_binding == null || !searching) return false
         closeSearch()
