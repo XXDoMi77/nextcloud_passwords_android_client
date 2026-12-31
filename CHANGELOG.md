@@ -9,7 +9,7 @@ pre-release tag means the line is still settling and belongs on a testing track.
 
 - **Settings shared between devices.** The app's settings are kept on your Nextcloud as well, so a new
   installation and your other devices use the same ones. A device that already has settings of its own
-  asks which set to keep and lists the settings that differ. The login, the app lock and the encryption passphrase never leave the device.
+  asks which set to keep and shows each setting that differs with both values. The login, the app lock and the encryption passphrase never leave the device.
   Can be switched off under Data & account.
 - **Reset settings** puts every setting back to its default in one step.
 - **Tags can be made and changed in the app.** Where a password's tags are chosen, "New tag" makes one

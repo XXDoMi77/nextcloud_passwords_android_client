@@ -413,4 +413,16 @@
     <string name="tag_name_required">Ein Tag braucht einen Namen</string>
     <string name="tag_saved">Tag gespeichert.</string>
     <string name="tag_deleted">Tag gelöscht.</string>
+    <string name="setting_on">an</string>
+    <string name="setting_off">aus</string>
+    <string name="settings_choice_here">Dieses Gerät: %1$s</string>
+    <string name="settings_choice_there">Nextcloud: %1$s</string>
+    <plurals name="setting_word_count">
+        <item quantity="one">%d Wort</item>
+        <item quantity="other">%d Wörter</item>
+    </plurals>
+    <plurals name="setting_app_count">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
 </resources>

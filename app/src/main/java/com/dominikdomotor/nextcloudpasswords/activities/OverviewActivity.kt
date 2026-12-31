@@ -1,6 +1,11 @@
 package com.dominikdomotor.nextcloudpasswords.activities
 
 import android.content.Intent
+import com.dominikdomotor.nextcloudpasswords.fragments.settings.SettingsDifferences
+import android.text.style.StyleSpan
+import android.text.Spanned
+import android.text.SpannableStringBuilder
+import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
 import android.view.MotionEvent
@@ -187,19 +192,24 @@ class OverviewActivity : BaseActivity() {
         settingsDialog =
             AppDialog(this)
                 .title(R.string.settings_choice_title)
-                .message(
-                    // Which settings the choice is about, by the names they have on the settings screen.
-                    getString(R.string.settings_choice_message) +
-                        viewModel
-                            .settingsInQuestion()
-                            .mapNotNull(SETTING_NAMES::get)
-                            .distinct()
-                            .joinToString("", prefix = "\n") { "\n\u2022 " + getString(it) }
-                )
+                .message(settingsQuestion())
                 .button(R.string.settings_choice_device) { viewModel.chooseSettings(fromServer = false) }
                 .button(R.string.settings_choice_server) { viewModel.chooseSettings(fromServer = true) }
                 .onDismiss { settingsDialog = null }
                 .showCompact()
+    }
+
+    /** The question's text: what is being asked, then each setting that differs with both of its values. */
+    private fun settingsQuestion(): CharSequence {
+        val text = SpannableStringBuilder(getString(R.string.settings_choice_message))
+        val (here, there) = viewModel.settingsInQuestion() ?: return text
+        SettingsDifferences.between(this, here, there).forEach { difference ->
+            text.append("\n\n")
+            text.append(difference.name, StyleSpan(Typeface.BOLD), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            text.append("\n").append(getString(R.string.settings_choice_here, difference.here))
+            text.append("\n").append(getString(R.string.settings_choice_there, difference.there))
+        }
+        return text
     }
 
     private fun goToLogin() {
@@ -418,39 +428,6 @@ class OverviewActivity : BaseActivity() {
     }
 
     private companion object {
-        /** What each shared setting is called on the settings screen; several belong to one row there. */
-        val SETTING_NAMES =
-            mapOf(
-                "passwordLength" to R.string.password_length,
-                "includeSymbols" to R.string.include_symbols,
-                "includedSymbolCharacters" to R.string.included_symbol_characters,
-                "excludeSimilarCharacters" to R.string.exclude_similar_characters,
-                "similarCharacters" to R.string.similar_characters,
-                "expandBottomSheet" to R.string.expand_bottom_sheet,
-                "animateSearchResults" to R.string.animate_search_results,
-                "showCounts" to R.string.show_counts,
-                "tagPasskeys" to R.string.tag_passkeys,
-                "floatingSearchButton" to R.string.floating_search,
-                "passwordViews" to R.string.password_views,
-                "defaultPasswordView" to R.string.password_views,
-                "passwordViewsAtTop" to R.string.password_views,
-                "rememberPasswordView" to R.string.password_views,
-                "inlineAutofillSuggestions" to R.string.inline_autofill_suggestions,
-                "autofillManualFallback" to R.string.manual_autofill_fallback,
-                "autofillMatchRelatedSites" to R.string.autofill_related_sites,
-                "autofillUsernameWords" to R.string.autofill_hint_words,
-                "autofillPasswordWords" to R.string.autofill_hint_words,
-                "autofillBlockedApps" to R.string.autofill_blocked_apps,
-                "allowScreenshots" to R.string.allow_screenshots,
-                "hidePasswords" to R.string.hide_passwords,
-                "clearClipboard" to R.string.clear_clipboard,
-                "clipboardClearSeconds" to R.string.clipboard_delay,
-                "accentColorOverride" to R.string.accent_colour,
-                "themeSeedSource" to R.string.theme_setting,
-                "themeMode" to R.string.theme_setting,
-                "tintedText" to R.string.tinted_text,
-            )
-
         /** Left to right as the bottom bar shows them, which is what decides the slide direction. */
         val TAB_ORDER = listOf(R.id.navigation_folders, R.id.navigation_passwords, R.id.navigation_settings)
 

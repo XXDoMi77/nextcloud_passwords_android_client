@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dominikdomotor.nextcloudpasswords.data.AutofillSaveDraft
 import com.dominikdomotor.nextcloudpasswords.data.PasswordRepository
+import com.dominikdomotor.nextcloudpasswords.dataclasses.Settings
 import com.dominikdomotor.nextcloudpasswords.dataclasses.passwords.Password
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionManager
 import com.dominikdomotor.nextcloudpasswords.managers.E2eSessionResult
@@ -60,7 +61,9 @@ constructor(
     /** Whether the user has to choose between this device's settings and the ones the server holds. */
     val settingsChoice = repository.settingsChoice
 
-    fun settingsInQuestion(): List<String> = repository.settingsInQuestion()
+    /** This device's settings and the server's, the two sides of [settingsChoice]; null when nothing is asked. */
+    fun settingsInQuestion(): Pair<Settings, Settings>? =
+        repository.settingsAsOnServer()?.let { repository.settings.value to it }
 
     fun chooseSettings(fromServer: Boolean) {
         viewModelScope.launch { repository.chooseSettings(fromServer) }

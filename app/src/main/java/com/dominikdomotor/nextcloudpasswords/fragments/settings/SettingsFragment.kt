@@ -140,7 +140,7 @@ class SettingsFragment : Fragment(), BackHandler {
         view.findViewById<SwitchCompat>(R.id.allowScreenshotsSettingSwitch).isChecked = settings.allowScreenshots
         view.findViewById<SwitchCompat>(R.id.hidePasswordsSettingSwitch).isChecked = settings.hidePasswords
         view.findViewById<SwitchCompat>(R.id.floatingSearchSettingSwitch).isChecked = settings.floatingSearchButton
-        view.findViewById<TextView>(R.id.passwordViewsSettingDescription).text = passwordViewsSummary(settings)
+        view.findViewById<TextView>(R.id.passwordViewsSettingDescription).text = SettingsDifferences.passwordViewsSummary(requireContext(), settings)
         view.findViewById<SwitchCompat>(R.id.tintedTextSettingSwitch).isChecked = settings.tintedText
         view.findViewById<SwitchCompat>(R.id.clearClipboardSettingSwitch).isChecked = settings.clearClipboard
 
@@ -601,21 +601,6 @@ class SettingsFragment : Fragment(), BackHandler {
         search = null
         searching = false
         super.onDestroyView()
-    }
-
-    /** The line under the views row: what is offered, where the list starts, and where the row sits. */
-    private fun passwordViewsSummary(settings: Settings): String {
-        val offered = PasswordViews.offered(settings.passwordViews) - PasswordView.ALL
-        if (offered.isEmpty()) return getString(R.string.password_views_description_off)
-        val start =
-            if (settings.rememberPasswordView) getString(R.string.password_views_start_last_inline)
-            else getString(PasswordViews.showing(offered + PasswordView.ALL, null, settings.defaultPasswordView).label)
-        return getString(
-            if (settings.passwordViewsAtTop) R.string.password_views_description_top
-            else R.string.password_views_description_bottom,
-            offered.joinToString { getString(it.label) },
-            start,
-        )
     }
 
     private fun showAppearanceDialog() {

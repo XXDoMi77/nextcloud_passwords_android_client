@@ -647,9 +647,16 @@ constructor(
     /** What the server held when the question came up. */
     private var settingsOnServer: JsonObject? = null
 
-    /** The settings the two sides of [settingsChoice] differ on, by the names [SettingsSync.KEYS] gives them. */
-    fun settingsInQuestion(): List<String> =
-        settingsOnServer?.let { SettingsSync.differing(SettingsSync.snapshot(settings.value), it) }.orEmpty()
+    /**
+     * What this device's settings would be with the server's put over them: the other side of [settingsChoice],
+     * for showing what an answer changes. Null when nothing is being asked.
+     */
+    fun settingsAsOnServer(): Settings? =
+        settingsOnServer?.let { remote ->
+            Gson().fromJson(Gson().toJson(settings.value), Settings::class.java).also {
+                SettingsSync.applyTo(it, remote)
+            }
+        }
 
     /** Reconciles the shared settings with the server now, for a change the user has just made. */
     suspend fun syncSettings() = syncMutex.withLock { syncSettingsLocked() }
